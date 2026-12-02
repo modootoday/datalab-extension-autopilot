@@ -81,6 +81,20 @@ describe("state-machine bootstrap-state.json persistence", () => {
       writeFileSync(stateFilePath(ws), JSON.stringify({ completedPhases: "corrupt" }), "utf8");
       assert.equal(run("status", "--workspace", ws).status, 1);
 
+      writeFileSync(stateFilePath(ws), "{}", "utf8");
+      const emptyObj = run("init", "--workspace", ws);
+      assert.equal(emptyObj.status, 1);
+      assert.match(emptyObj.stderr, /Corrupt bootstrap-state\.json/);
+
+      writeFileSync(
+        stateFilePath(ws),
+        JSON.stringify({ ...createInitialState(ws), completedPhases: [0], confirm1: "not-an-object" }),
+        "utf8",
+      );
+      const badConfirm = run("status", "--workspace", ws);
+      assert.equal(badConfirm.status, 1);
+      assert.match(badConfirm.stderr, /confirm1 must be null or a JSON object/);
+
       writeFileSync(stateFilePath(ws), "{corrupt", "utf8");
       assert.equal(run("status", "--workspace", ws).status, 1);
     } finally {

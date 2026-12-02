@@ -1,6 +1,45 @@
-import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
-import { dirname, join, relative, resolve } from "node:path";
+import { existsSync, lstatSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+
+/**
+ * True when `targetPath` resolves strictly inside (or equal to) `rootDir`,
+ * rejecting cross-drive Windows paths and `..` traversal.
+ * @param {string} rootDir
+ * @param {string} targetPath
+ * @returns {boolean}
+ */
+export function isPathInside(rootDir, targetPath) {
+  const root = resolve(rootDir);
+  const abs = resolve(targetPath);
+  const rel = relative(root, abs).replace(/\\/g, "/");
+  return rel === "" || (!rel.startsWith("..") && !isAbsolute(rel) && !/^[A-Za-z]:/.test(rel));
+}
+
+/**
+ * True when `absPath` exists as a regular non-symlink file.
+ * @param {string} absPath
+ * @returns {boolean}
+ */
+export function isRegularFile(absPath) {
+  try {
+    return lstatSync(absPath).isFile();
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Known text file check so NUL-byte smuggling in code/doc files never bypasses scanners.
+ * @param {string} relPath
+ * @returns {boolean}
+ */
+export function isKnownTextPath(relPath) {
+  const base = relPath.split("/").pop() ?? "";
+  if (["CODEOWNERS", "LICENSE", ".gitignore", ".gitattributes", ".editorconfig"].includes(base)) return true;
+  if (base.startsWith(".env")) return true;
+  return /\.(mjs|js|ts|json|md|yml|yaml|toml|sh|ps1|svg|txt|css|html|xml|csv)$/i.test(base);
+}
 
 /**
  * Resolve repository root relative to a module inside scripts/.

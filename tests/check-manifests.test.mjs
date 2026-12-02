@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -46,7 +47,7 @@ describe("check-manifests and release-bump", () => {
       writeJson(join(tmp, "plugin.json"), p);
 
       const claudeMp = readJson(join(tmp, ".claude-plugin/marketplace.json"));
-      claudeMp.plugins[0].source = "../";
+      claudeMp.plugins.push({ name: "evil-extra", version: "9.9.9", source: "../../outside", author: { name: "x" } });
       writeJson(join(tmp, ".claude-plugin/marketplace.json"), claudeMp);
 
       const codex = readJson(join(tmp, ".agents/plugins/marketplace.json"));
@@ -60,8 +61,22 @@ describe("check-manifests and release-bump", () => {
       assert.equal(res.errors.some((e) => e.includes('must not declare "skills"')), true);
       assert.equal(res.errors.some((e) => e.includes("forbidden root manifest key")), true);
       assert.equal(res.errors.some((e) => e.includes("logo file not found")), true);
+      assert.equal(res.errors.some((e) => e.includes("evil-extra")), true);
       assert.equal(res.errors.some((e) => e.includes("valid in-repo source directory")), true);
       assert.equal(res.errors.some((e) => e.includes("datalab-autopilot")), true);
+
+      // null JSON root must produce structured error (no TypeError)
+      writeFileSync(join(tmp, "plugin.json"), "null\n");
+      const nullRes = checkManifests(tmp);
+      assert.equal(nullRes.ok, false);
+      assert.equal(nullRes.errors.some((e) => e.includes("plugin.json must contain a JSON object")), true);
+
+      // Strict CLI flag checks
+      const mpCli = join(ROOT, "scripts/check-manifests.mjs");
+      const bumpCli = join(ROOT, "scripts/release-bump.mjs");
+      assert.equal(spawnSync(process.execPath, [mpCli, "--tag=v0.1.0", "--tag=v9.9.9"]).status, 1);
+      assert.equal(spawnSync(process.execPath, [mpCli, "--unknown-flag", "bogus"]).status, 1);
+      assert.equal(spawnSync(process.execPath, [bumpCli, "0.2.0", "--dry-run", "--unknown-flag"]).status, 1);
     } finally {
       rmSync(tmp, { recursive: true, force: true });
     }

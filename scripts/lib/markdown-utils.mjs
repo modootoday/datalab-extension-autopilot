@@ -1,4 +1,60 @@
 /**
+ * Mask CommonMark fenced code blocks (any length >= 3 of ``` or ~~~) with
+ * identical-length spaces (preserving newlines). Keeps inline code intact.
+ * @param {string} text
+ * @returns {string}
+ */
+export function maskFencedCode(text) {
+  if (typeof text !== "string") return "";
+  const lines = text.split("\n");
+  let fenceChar = null;
+  let fenceLen = 0;
+
+  return lines
+    .map((line) => {
+      if (!fenceChar) {
+        const open = line.match(/^[ \t]{0,3}(`{3,}|~{3,})/);
+        if (open && !(open[1][0] === "`" && line.slice(open[0].length).includes("`"))) {
+          fenceChar = open[1][0];
+          fenceLen = open[1].length;
+          return " ".repeat(line.length);
+        }
+        return line;
+      }
+      const closeRe = new RegExp(`^[ \\t]{0,3}${fenceChar}{${fenceLen},}[ \\t]*$`);
+      if (closeRe.test(line)) {
+        fenceChar = null;
+        fenceLen = 0;
+      }
+      return " ".repeat(line.length);
+    })
+    .join("\n");
+}
+
+/**
+ * Mask CommonMark fenced code blocks AND inline code spans with identical-length spaces.
+ * @param {string} text
+ * @returns {string}
+ */
+export function maskMarkdownCode(text) {
+  return maskFencedCode(text).replace(/(`+)([^`\n]+?)\1/g, (m) => " ".repeat(m.length));
+}
+
+function stripHtmlCommentsOutsideCode(markdown) {
+  const masked = maskMarkdownCode(markdown);
+  const re = /<!--[\s\S]*?-->/g;
+  let cursor = 0;
+  let out = "";
+  let m;
+  while ((m = re.exec(masked)) !== null) {
+    out += markdown.slice(cursor, m.index);
+    cursor = re.lastIndex;
+  }
+  out += markdown.slice(cursor);
+  return out;
+}
+
+/**
  * Compute GitHub-flavored Markdown (github-slugger compatible) heading anchor slugs.
  * Preserves underscores and single-space-to-dash mapping (so " — " yields "--").
  * @param {string} md
@@ -6,7 +62,7 @@
  */
 export function extractHeadingSlugs(md) {
   if (typeof md !== "string") return new Set();
-  const stripped = md.replace(/\r\n/g, "\n").replace(/```[\s\S]*?```/g, "");
+  const stripped = maskFencedCode(md.replace(/\r\n/g, "\n"));
   const slugs = new Set();
   const seen = new Map();
   for (const line of stripped.split("\n")) {
@@ -27,46 +83,48 @@ export function extractHeadingSlugs(md) {
   return slugs;
 }
 
+function pushLinkToken(rawToken, links) {
+  const token = String(rawToken ?? "").trim().replace(/^<|>$/g, "").split(/\s+/)[0];
+  if (!token || /^(?:https?:|mailto:|file:|data:|javascript:|tel:)/i.test(token)) return;
+  const hashIdx = token.indexOf("#");
+  const filePart = hashIdx === -1 ? token : token.slice(0, hashIdx);
+  const anchor = hashIdx === -1 ? "" : token.slice(hashIdx + 1);
+  links.push({ token, filePart, anchor });
+}
+
 /**
- * Extract non-URL markdown links `{ token, filePart, anchor }` outside code blocks/inline code.
+ * Extract non-URL markdown inline links, reference definitions, and HTML href/src links
+ * outside fenced code blocks and inline code spans.
  * @param {string} markdown
  * @returns {Array<{ token: string, filePart: string, anchor: string }>}
  */
 export function extractMarkdownLinks(markdown) {
   if (typeof markdown !== "string") return [];
-  const stripped = markdown.replace(/```[\s\S]*?```/g, "").replace(/`[^`\n]+`/g, "");
+  const stripped = maskMarkdownCode(markdown.replace(/\r\n/g, "\n"));
   const links = [];
-  const re = /\[[^\]]*\]\(([^)]+)\)/g;
-  let m;
-  while ((m = re.exec(stripped)) !== null) {
-    const token = m[1].trim().split(/\s+/)[0];
-    if (!token || /^(https?:|mailto:|file:)/i.test(token)) continue;
-    const hashIdx = token.indexOf("#");
-    const filePart = hashIdx === -1 ? token : token.slice(0, hashIdx);
-    const anchor = hashIdx === -1 ? "" : token.slice(hashIdx + 1);
-    links.push({ token, filePart, anchor });
+
+  for (const m of stripped.matchAll(/\[[^\]]*\]\(([^)]+)\)/g)) {
+    pushLinkToken(m[1], links);
+  }
+  for (const m of stripped.matchAll(/^[ \t]{0,3}\[[^\]]+\]:[ \t]*<?([^>\s]+)>?/gm)) {
+    pushLinkToken(m[1], links);
+  }
+  for (const m of stripped.matchAll(/\b(?:href|src)\s*=\s*(?:"([^"]+)"|'([^']+)')/gi)) {
+    pushLinkToken(m[1] ?? m[2], links);
   }
   return links;
 }
 
-function maskMarkdownCode(text) {
-  const blank = (m) => " ".repeat(m.length);
-  return text
-    .replace(/```[\s\S]*?```/g, blank)
-    .replace(/~~~[\s\S]*?~~~/g, blank)
-    .replace(/`[^`\n]+`/g, blank);
-}
-
 /**
- * Strip balanced top-level `<details>...</details>` blocks after removing HTML comments.
- * Ignores `<details>` tags inside fenced code blocks or inline code spans.
- * Reports errors for missing, unclosed, stray-closed, or nested `<details>` tags.
+ * Strip balanced top-level `<details>...</details>` blocks after stripping HTML comments
+ * outside code blocks. Ignores `<details>` tags and comments inside arbitrary-length
+ * fenced code blocks and inline code spans.
  * @param {string} markdown
  * @returns {{ ok: boolean, blockCount: number, stripped: string, error?: string }}
  */
 export function stripBalancedDetails(markdown) {
   if (typeof markdown !== "string") return { ok: false, blockCount: 0, stripped: "", error: "invalid markdown" };
-  const text = markdown.replace(/<!--[\s\S]*?-->/g, "");
+  const text = stripHtmlCommentsOutsideCode(markdown.replace(/\r\n/g, "\n"));
   const scanText = maskMarkdownCode(text);
   const tagRe = /<details\b[^>]*>|<\/details>/gi;
   let depth = 0;

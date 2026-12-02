@@ -11,12 +11,12 @@ const SAVE_FLAGS = new Set(["--workspace", "--phase", "--key", "--json", "--live
 const SIMPLE_FLAGS = new Set(["--workspace"]);
 
 const isPlainObject = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+const isValidPhase = (p) => typeof p === "number" && Number.isFinite(p) && VALID_PHASES.includes(p);
+const isNonEmptyStr = (v) => typeof v === "string" && v.trim().length > 0;
 const stripBom = (s) => s.replace(/^\uFEFF/, "");
 
 function assertWorkspace(workspaceRoot) {
-  if (typeof workspaceRoot !== "string" || !workspaceRoot.trim()) {
-    throw new Error("Flag --workspace requires a non-empty path");
-  }
+  if (!isNonEmptyStr(workspaceRoot)) throw new Error("Flag --workspace requires a non-empty path");
   return resolve(workspaceRoot);
 }
 
@@ -50,7 +50,7 @@ export function stateFilePath(workspaceRoot) {
 
 /**
  * Read persisted bootstrap state, returning null if absent.
- * Strips optional UTF-8 BOM and rejects corrupt JSON or invalid completedPhases entries.
+ * Strips optional UTF-8 BOM and rejects corrupt JSON, missing schema fields, or invalid checkpoints.
  * @param {string} workspaceRoot
  */
 export function readBootstrapState(workspaceRoot) {
@@ -62,17 +62,22 @@ export function readBootstrapState(workspaceRoot) {
   } catch (err) {
     throw new Error(`Corrupt bootstrap-state.json at ${file}: ${err.message}`);
   }
-  if (!isPlainObject(parsed)) {
-    throw new Error(`Corrupt bootstrap-state.json at ${file}: root must be a JSON object`);
+  if (!isPlainObject(parsed)) throw new Error(`Corrupt bootstrap-state.json at ${file}: root must be a JSON object`);
+  if (!Array.isArray(parsed.completedPhases)) {
+    throw new Error(`Corrupt bootstrap-state.json at ${file}: completedPhases must be an array`);
   }
-  if (parsed.completedPhases !== undefined) {
-    if (!Array.isArray(parsed.completedPhases)) {
-      throw new Error(`Corrupt bootstrap-state.json at ${file}: completedPhases must be an array`);
+  for (const entry of parsed.completedPhases) {
+    if (!isValidPhase(entry)) {
+      throw new Error(`Corrupt bootstrap-state.json at ${file}: invalid completedPhases entry "${String(entry)}"`);
     }
-    for (const entry of parsed.completedPhases) {
-      if (typeof entry !== "number" || !Number.isFinite(entry) || !VALID_PHASES.includes(entry)) {
-        throw new Error(`Corrupt bootstrap-state.json at ${file}: invalid completedPhases entry "${String(entry)}"`);
-      }
+  }
+  if (parsed.schemaVersion !== 1 || !isNonEmptyStr(parsed.workspaceRoot) || !isNonEmptyStr(parsed.pluginRoot) || !isNonEmptyStr(parsed.liveMode)) {
+    throw new Error(`Corrupt bootstrap-state.json at ${file}: missing required schema fields`);
+  }
+  for (const key of ["confirm1", "confirm2", "confirm3", "handoffState"]) {
+    const val = parsed[key];
+    if (val !== undefined && val !== null && !isPlainObject(val)) {
+      throw new Error(`Corrupt bootstrap-state.json at ${file}: ${key} must be null or a JSON object`);
     }
   }
   return parsed;
@@ -103,45 +108,28 @@ export function updateBootstrapState(workspaceRoot, patch) {
   const completed = new Set(current.completedPhases ?? []);
 
   if (patch.phase !== undefined) {
-    if (typeof patch.phase !== "number" || !Number.isFinite(patch.phase) || !VALID_PHASES.includes(patch.phase)) {
+    if (!isValidPhase(patch.phase)) {
       throw new Error(`Invalid phase "${patch.phase}". Expected one of: ${VALID_PHASES.join(", ")}`);
     }
     completed.add(patch.phase);
   }
+  const next = { ...current, completedPhases: [...completed].sort((a, b) => a - b) };
 
-  const next = {
-    ...current,
-    completedPhases: [...completed].sort((a, b) => a - b),
-  };
-
-  if (patch.key === undefined && patch.value !== undefined) {
-    throw new Error("Flag --json requires --key");
-  }
+  if (patch.key === undefined && patch.value !== undefined) throw new Error("Flag --json requires --key");
   if (patch.key !== undefined) {
-    if (!CHECKPOINT_KEYS.has(patch.key)) {
-      throw new Error(`Unsupported checkpoint key "${patch.key}"`);
-    }
-    if (patch.value === undefined) {
-      throw new Error(`Missing --json value for checkpoint key "${patch.key}"`);
-    }
-    if (!isPlainObject(patch.value)) {
-      throw new Error(`Checkpoint "${patch.key}" value must be a JSON object`);
-    }
+    if (!CHECKPOINT_KEYS.has(patch.key)) throw new Error(`Unsupported checkpoint key "${patch.key}"`);
+    if (patch.value === undefined) throw new Error(`Missing --json value for checkpoint key "${patch.key}"`);
+    if (!isPlainObject(patch.value)) throw new Error(`Checkpoint "${patch.key}" value must be a JSON object`);
     next[patch.key] = patch.value;
   }
   if (patch.liveMode !== undefined) {
-    if (typeof patch.liveMode !== "string" || !patch.liveMode.trim()) {
-      throw new Error("Flag --live-mode requires a non-empty value");
-    }
+    if (!isNonEmptyStr(patch.liveMode)) throw new Error("Flag --live-mode requires a non-empty value");
     next.liveMode = patch.liveMode.trim();
   }
   if (patch.handoffState !== undefined) {
-    if (!isPlainObject(patch.handoffState)) {
-      throw new Error("Flag --handoff value must be a JSON object");
-    }
+    if (!isPlainObject(patch.handoffState)) throw new Error("Flag --handoff value must be a JSON object");
     next.handoffState = patch.handoffState;
   }
-
   return writeBootstrapState(workspaceRoot, next);
 }
 
@@ -171,9 +159,7 @@ function parseCliFlags(args, allowed) {
       out.set(flag, token.slice(eq + 1));
     } else {
       const next = args[i + 1];
-      if (next === undefined || next.startsWith("--")) {
-        throw new Error(`Flag ${flag} requires a value`);
-      }
+      if (next === undefined || next.startsWith("--")) throw new Error(`Flag ${flag} requires a value`);
       out.set(flag, next);
       i += 1;
     }
@@ -182,7 +168,7 @@ function parseCliFlags(args, allowed) {
 }
 
 function parseJsonObjectFlag(name, raw) {
-  if (!raw || !raw.trim()) throw new Error(`Flag ${name} requires a non-empty JSON object`);
+  if (!isNonEmptyStr(raw)) throw new Error(`Flag ${name} requires a non-empty JSON object`);
   let parsed;
   try {
     parsed = JSON.parse(stripBom(raw));
@@ -221,8 +207,7 @@ function runCli() {
     if (!/^\d+(?:\.\d+)?$/.test(raw.trim())) throw new Error(`Invalid --phase value "${raw}"`);
     phase = Number(raw);
   }
-  const hasMutation = flags.has("--phase") || flags.has("--key") || flags.has("--live-mode") || flags.has("--handoff");
-  if (!hasMutation && !flags.has("--json")) {
+  if (!flags.has("--phase") && !flags.has("--key") && !flags.has("--live-mode") && !flags.has("--handoff") && !flags.has("--json")) {
     throw new Error("save requires at least one of --phase, --key/--json, --live-mode, or --handoff");
   }
   const state = updateBootstrapState(ws, {

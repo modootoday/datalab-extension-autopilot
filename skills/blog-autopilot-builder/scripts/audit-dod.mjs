@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { existsSync, lstatSync, readdirSync, readFileSync } from "node:fs";
-import { join, relative, resolve } from "node:path";
+import { isAbsolute, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ALLOWED_PLUGIN_FIELDS = new Set([
@@ -108,10 +108,12 @@ function checkManifestsAndConfigs(pRoot, errors) {
     if (!/^\d+\.\d+\.\d+$/.test(String(plugin.version ?? ""))) {
       errors.push(`$P/plugin.json requires SemVer version (got "${plugin.version ?? ""}")`);
     }
-    const logoAbs = plugin.logo ? resolve(pRoot, String(plugin.logo)) : "";
+    const logoStr = typeof plugin.logo === "string" ? plugin.logo.trim() : "";
+    const logoUnsafe = !logoStr || isAbsolute(logoStr) || /^[A-Za-z]:/.test(logoStr) || logoStr.startsWith("\\\\");
+    const logoAbs = logoUnsafe ? "" : resolve(pRoot, logoStr);
     const logoRel = logoAbs ? relative(pRoot, logoAbs).replace(/\\/g, "/") : "";
     const logoSt = logoAbs ? safeLstat(logoAbs) : null;
-    if (!plugin.logo || logoRel.startsWith("..") || !logoSt?.isFile()) {
+    if (logoUnsafe || !logoRel || logoRel.startsWith("..") || isAbsolute(logoRel) || /^[A-Za-z]:/.test(logoRel) || !logoSt?.isFile()) {
       errors.push(`$P/plugin.json requires valid in-bundle logo file (got "${plugin.logo ?? ""}")`);
     }
     const prompts = plugin.suggestedPrompts;

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { cpSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, it } from "node:test";
@@ -48,6 +48,8 @@ describe("check-governance 5-pillar invariants", () => {
       const bannedRef = ["datalab", "harness"].join("-");
       writeFileSync(join(tmp, "README.md"), `leak ${fakeKey} and ${bannedRef}\n`);
       writeFileSync(join(tmp, ".github", "CODEOWNERS"), `* @myso-kr # ${fakeGh}\r\n`);
+      mkdirSync(join(tmp, ".spec", "adr", "subdir.adr.md"), { recursive: true });
+      writeFileSync(join(tmp, "scripts", "smuggled.mjs"), Buffer.from(`\x00// ${fakeGh}\r\n`, "utf8"));
 
       const res = checkGovernance(`${tmp}/`);
       assert.equal(res.ok, false);
@@ -56,6 +58,9 @@ describe("check-governance 5-pillar invariants", () => {
       assert.equal(res.errors.some((e) => e.includes("SRP line cap exceeded")), true);
       assert.equal(res.errors.some((e) => e.includes("CRLF") && e.includes("CODEOWNERS")), true);
       assert.equal(res.errors.some((e) => e.includes("GitHub PAT") && e.includes("CODEOWNERS")), true);
+      assert.equal(res.errors.some((e) => e.includes("non-file ADR entry forbidden")), true);
+      assert.equal(res.errors.some((e) => e.includes("NUL byte forbidden") && e.includes("smuggled.mjs")), true);
+      assert.equal(res.errors.some((e) => e.includes("GitHub PAT") && e.includes("smuggled.mjs")), true);
       assert.equal(res.errors.some((e) => e.includes("OpenAI Secret Key")), true);
       assert.equal(res.errors.some((e) => e.includes("Disallowed external skill reference")), true);
     } finally {

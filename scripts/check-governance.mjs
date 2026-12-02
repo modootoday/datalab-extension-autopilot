@@ -6,6 +6,8 @@ import {
   countLines,
   findSymlinks,
   isDirectRun,
+  isKnownTextPath,
+  isRegularFile,
   parseFrontmatter,
   readJson,
   readText,
@@ -62,7 +64,7 @@ export function checkGovernance(rootDir) {
   const errors = [];
 
   for (const rel of REQUIRED_GOVERNANCE_FILES) {
-    if (!existsSync(join(rootDir, rel))) errors.push(`missing required governance file: ${rel}`);
+    if (!isRegularFile(join(rootDir, rel))) errors.push(`missing required governance file: ${rel}`);
   }
   for (const link of findSymlinks(rootDir)) {
     errors.push(`unexpected symlink in repository: ${link}`);
@@ -79,7 +81,7 @@ export function checkGovernance(rootDir) {
 
 function checkRootPackage(rootDir, errors) {
   const pkgPath = join(rootDir, "package.json");
-  if (!existsSync(pkgPath)) return;
+  if (!isRegularFile(pkgPath)) return;
   let pkg;
   try {
     pkg = readJson(pkgPath);
@@ -87,20 +89,24 @@ function checkRootPackage(rootDir, errors) {
     errors.push(`invalid JSON in package.json: ${err.message}`);
     return;
   }
-  const deps = Object.keys(pkg?.dependencies ?? {});
+  if (pkg === null || typeof pkg !== "object" || Array.isArray(pkg)) {
+    errors.push("package.json must contain a JSON object");
+    return;
+  }
+  const deps = Object.keys(pkg.dependencies ?? {});
   if (deps.length > 0) errors.push(`package.json must have 0 runtime dependencies (found: ${deps.join(", ")})`);
-  if (pkg?.type !== "module") errors.push('package.json must set "type": "module"');
+  if (pkg.type !== "module") errors.push('package.json must set "type": "module"');
 }
 
 function checkInstructionBudgets(rootDir, errors) {
   const agentsPath = join(rootDir, "AGENTS.md");
-  if (existsSync(agentsPath)) {
+  if (isRegularFile(agentsPath)) {
     const bytes = byteSize(agentsPath);
     if (bytes > MAX_AGENTS_MD_BYTES) errors.push(`AGENTS.md is ${bytes} bytes (max ${MAX_AGENTS_MD_BYTES})`);
     if (readText(agentsPath).startsWith("---\n")) errors.push("AGENTS.md must be plain markdown without YAML frontmatter");
   }
   const claudePath = join(rootDir, "CLAUDE.md");
-  if (existsSync(claudePath)) {
+  if (isRegularFile(claudePath)) {
     const bytes = byteSize(claudePath);
     if (bytes > MAX_CLAUDE_MD_BYTES) errors.push(`CLAUDE.md is ${bytes} bytes (max ${MAX_CLAUDE_MD_BYTES}; keep thin pointer)`);
     if (!readText(claudePath).startsWith("@AGENTS.md")) errors.push("CLAUDE.md must begin with @AGENTS.md pointer");
@@ -109,16 +115,23 @@ function checkInstructionBudgets(rootDir, errors) {
 
 function checkAdrsAndEvals(rootDir, errors) {
   const adrDir = join(rootDir, ".spec", "adr");
-  const adrs = existsSync(adrDir) ? readdirSync(adrDir).filter((f) => f.endsWith(".adr.md")) : [];
-  const activeAdrs = adrs.filter((f) => parseFrontmatter(readText(join(adrDir, f)))?.data?.status === "active");
-  if (activeAdrs.length < 1) errors.push("expected at least 1 active ADR under .spec/adr/*.adr.md");
+  const adrEntries = existsSync(adrDir) ? readdirSync(adrDir, { withFileTypes: true }).filter((d) => d.name.endsWith(".adr.md")) : [];
+  let activeCount = 0;
+  for (const entry of adrEntries) {
+    if (!entry.isFile()) {
+      errors.push(`non-file ADR entry forbidden: .spec/adr/${entry.name}`);
+      continue;
+    }
+    if (parseFrontmatter(readText(join(adrDir, entry.name)))?.data?.status === "active") activeCount += 1;
+  }
+  if (activeCount < 1) errors.push("expected at least 1 active ADR under .spec/adr/*.adr.md");
 
   const evalsDir = join(rootDir, "evals");
   const cases = existsSync(evalsDir)
     ? readdirSync(evalsDir, { withFileTypes: true })
         .filter((d) => {
           const p = join(evalsDir, d.name, "prompt.md");
-          return d.isDirectory() && existsSync(p) && readText(p).trim().length >= 20;
+          return d.isDirectory() && isRegularFile(p) && readText(p).trim().length >= 20;
         })
         .map((d) => d.name)
     : [];
@@ -145,10 +158,15 @@ function scanFilesAndLineEndings(rootDir, errors) {
   const files = walkFiles(rootDir);
   let scanned = 0;
   for (const file of files) {
-    const rawBuf = readFileSync(file);
-    if (rawBuf.includes(0x00)) continue;
-    scanned += 1;
     const rel = relative(rootDir, file).replace(/\\/g, "/");
+    const rawBuf = readFileSync(file);
+    const hasNul = rawBuf.includes(0x00);
+    const knownText = isKnownTextPath(rel);
+    if (hasNul && !knownText) continue;
+    scanned += 1;
+    if (hasNul && knownText) {
+      errors.push(`NUL byte forbidden in text file ${rel}`);
+    }
     if (rawBuf.length >= 3 && rawBuf[0] === 0xef && rawBuf[1] === 0xbb && rawBuf[2] === 0xbf) {
       errors.push(`UTF-8 BOM forbidden in ${rel}`);
     }
@@ -164,6 +182,10 @@ function scanFilesAndLineEndings(rootDir, errors) {
 }
 
 if (isDirectRun(import.meta.url)) {
+  if (process.argv.length > 2) {
+    console.error("check-governance: FAIL: unexpected arguments (usage: node scripts/check-governance.mjs)");
+    process.exit(1);
+  }
   const rootDir = repoRootFrom(import.meta.url, 1);
   const result = checkGovernance(rootDir);
   if (!result.ok) {

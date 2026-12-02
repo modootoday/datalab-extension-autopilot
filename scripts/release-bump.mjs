@@ -110,18 +110,41 @@ export function bumpReleaseVersion(rootDir, nextVersion, opts = {}) {
   return { ok: true, updated };
 }
 
+function parseBumpArgs(args) {
+  let dryRun = false;
+  let version = "";
+  for (const arg of args) {
+    if (arg === "--dry-run") {
+      if (dryRun) throw new Error('Duplicate flag "--dry-run"');
+      dryRun = true;
+    } else if (arg.startsWith("--")) {
+      throw new Error(`Unknown flag "${arg}"`);
+    } else if (version) {
+      throw new Error(`Unexpected extra argument "${arg}"`);
+    } else {
+      version = arg;
+    }
+  }
+  if (!version) throw new Error("Missing target SemVer version <X.Y.Z>");
+  return { version, dryRun };
+}
+
 if (isDirectRun(import.meta.url)) {
-  const rootDir = repoRootFrom(import.meta.url, 1);
-  const args = process.argv.slice(2);
-  const dryRun = args.includes("--dry-run");
-  const version = args.find((a) => !a.startsWith("--")) ?? "";
-  const result = bumpReleaseVersion(rootDir, version, { dryRun });
-  if (!result.ok) {
-    console.error(`release-bump: FAIL: ${result.error}`);
+  try {
+    const rootDir = repoRootFrom(import.meta.url, 1);
+    const { version, dryRun } = parseBumpArgs(process.argv.slice(2));
+    const result = bumpReleaseVersion(rootDir, version, { dryRun });
+    if (!result.ok) {
+      console.error(`release-bump: FAIL: ${result.error}`);
+      console.error("Usage: npm run release:bump -- <X.Y.Z> [--dry-run]");
+      process.exit(1);
+    }
+    console.log(
+      `release-bump: ${dryRun ? "DRY-RUN" : "UPDATED"} v${version} across ${result.updated.length} files`,
+    );
+  } catch (err) {
+    console.error(`release-bump: FAIL: ${err.message}`);
     console.error("Usage: npm run release:bump -- <X.Y.Z> [--dry-run]");
     process.exit(1);
   }
-  console.log(
-    `release-bump: ${dryRun ? "DRY-RUN" : "UPDATED"} v${version} across ${result.updated.length} files`,
-  );
 }

@@ -37,7 +37,7 @@ metadata:
   level: L5
   install: optional
 ---
-See [missing](references/nope.md), [bad-anchor](references/ok.md#does-not-exist), and [escape](../../package.json).
+See [missing](references/nope.md), [bad-anchor](references/ok.md#does-not-exist), [escape](../../package.json), and [cross-drive](Z:/outside/file.md).
 `,
       );
       const res = checkSkills(tmp);
@@ -48,7 +48,7 @@ See [missing](references/nope.md), [bad-anchor](references/ok.md#does-not-exist)
       assert.equal(res.errors.some((e) => e.includes("metadata.requires.bin")), true);
       assert.equal(res.errors.some((e) => e.includes("broken markdown link")), true);
       assert.equal(res.errors.some((e) => e.includes("broken markdown anchor")), true);
-      assert.equal(res.errors.some((e) => e.includes("escapes skill root")), true);
+      assert.equal(res.errors.filter((e) => e.includes("escapes skill root")).length, 2);
     } finally {
       rmSync(tmp, { recursive: true, force: true });
     }

@@ -1,9 +1,11 @@
 #!/usr/bin/env node
 import { existsSync, readdirSync } from "node:fs";
-import { dirname, join, relative, resolve } from "node:path";
+import { dirname, isAbsolute, join, resolve } from "node:path";
 import {
   countLines,
   isDirectRun,
+  isPathInside,
+  isRegularFile,
   parseFrontmatter,
   readJson,
   readText,
@@ -128,13 +130,13 @@ function validateMarkdownLinks(skillDir, errors) {
   for (const mdFile of mdFiles) {
     for (const { token, filePart, anchor } of extractMarkdownLinks(readText(mdFile))) {
       totalLinks += 1;
+      const unsafePath = Boolean(filePart) && (isAbsolute(filePart) || /^[A-Za-z]:/.test(filePart));
       const target = filePart ? resolve(dirname(mdFile), filePart) : mdFile;
-      const relFromSkill = relative(skillRoot, target).replace(/\\/g, "/");
-      if (relFromSkill.startsWith("..")) {
+      if (unsafePath || !isPathInside(skillRoot, target)) {
         errors.push(`markdown link escapes skill root in ${mdFile.replace(/\\/g, "/")}: ${token}`);
       } else if (!existsSync(target)) {
         errors.push(`broken markdown link in ${mdFile.replace(/\\/g, "/")}: ${token}`);
-      } else if (anchor && target.endsWith(".md") && !slugsFor(target).has(anchor.toLowerCase())) {
+      } else if (anchor && target.endsWith(".md") && (!isRegularFile(target) || !slugsFor(target).has(anchor.toLowerCase()))) {
         errors.push(`broken markdown anchor in ${mdFile.replace(/\\/g, "/")}: ${token}`);
       }
     }
@@ -143,6 +145,10 @@ function validateMarkdownLinks(skillDir, errors) {
 }
 
 if (isDirectRun(import.meta.url)) {
+  if (process.argv.length > 2) {
+    console.error("check-skills: FAIL: unexpected arguments (usage: node scripts/check-skills.mjs)");
+    process.exit(1);
+  }
   const rootDir = repoRootFrom(import.meta.url, 1);
   const result = checkSkills(rootDir);
   if (!result.ok) {

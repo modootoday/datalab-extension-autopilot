@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 import { existsSync } from "node:fs";
 import { dirname, isAbsolute, relative, resolve } from "node:path";
-import { isDirectRun, readText, walkFiles } from "./lib/fs-utils.mjs";
+import { isDirectRun, isPathInside, isRegularFile, readText, walkFiles } from "./lib/fs-utils.mjs";
 import { extractHeadingSlugs, extractMarkdownLinks } from "./lib/markdown-utils.mjs";
 
 /**
- * Verify every relative Markdown link and `#anchor` inside a staged release directory.
+ * Verify every relative Markdown/HTML link and `#anchor` inside a staged release directory.
  * Ensures links stay inside `stageDir`, targets exist, and heading slugs match.
  * @param {string} stageDir
  * @returns {{ ok: boolean, filesChecked: number, linksChecked: number, errors: string[] }}
@@ -28,13 +28,13 @@ export function checkStagedLinks(stageDir) {
     const rel = relative(root, abs).replace(/\\/g, "/");
     for (const { token, filePart, anchor } of extractMarkdownLinks(readText(abs))) {
       linksChecked += 1;
+      const unsafe = Boolean(filePart) && (isAbsolute(filePart) || /^[A-Za-z]:/.test(filePart));
       const target = filePart ? resolve(dirname(abs), filePart) : abs;
-      const targetRel = relative(root, target).replace(/\\/g, "/");
-      if (targetRel.startsWith("..") || isAbsolute(targetRel)) {
+      if (unsafe || !isPathInside(root, target)) {
         errors.push(`staged link escapes archive root in ${rel}: ${token}`);
       } else if (!existsSync(target)) {
         errors.push(`broken staged link in ${rel}: ${token}`);
-      } else if (anchor && target.endsWith(".md") && !slugsFor(target).has(anchor.toLowerCase())) {
+      } else if (anchor && target.endsWith(".md") && (!isRegularFile(target) || !slugsFor(target).has(anchor.toLowerCase()))) {
         errors.push(`broken staged anchor in ${rel}: ${token}`);
       }
     }
@@ -43,8 +43,12 @@ export function checkStagedLinks(stageDir) {
 }
 
 if (isDirectRun(import.meta.url)) {
-  const stageDir = process.argv[2];
-  const result = checkStagedLinks(stageDir);
+  const args = process.argv.slice(2);
+  if (args.length !== 1 || !args[0].trim() || args[0].startsWith("--")) {
+    console.error("check-staged-links: FAIL: Usage: node scripts/check-staged-links.mjs <stageDir>");
+    process.exit(1);
+  }
+  const result = checkStagedLinks(args[0]);
   if (!result.ok) {
     for (const err of result.errors) console.error(`check-staged-links: FAIL: ${err}`);
     process.exit(1);

@@ -92,8 +92,19 @@ describe("audit-dod workspace verification", () => {
       mkdirSync(deep, { recursive: true });
       writeFileSync(join(deep, "leak.sh"), `${["NID", "AUT"].join("_")}=abcdefghijklmno12345\n`);
 
+      writeFileSync(
+        join(pRoot, "plugin.json"),
+        JSON.stringify({
+          name: "datalab-blog-autopilot",
+          version: "0.1.0",
+          logo: "Z:/external/logo.svg",
+          suggestedPrompts: ["블로그 상태 확인"],
+        }),
+      );
+
       const res = auditGeneratedWorkspace(ws);
       assert.equal(res.ok, false);
+      assert.equal(res.errors.some((e) => e.includes("in-bundle logo file")), true);
       assert.equal(res.errors.some((e) => e.includes("profiles")), true);
       assert.equal(res.errors.some((e) => e.includes("Invalid non-file rule entry")), true);
       assert.equal(res.errors.some((e) => e.includes("Invalid JSON")), true);

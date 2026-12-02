@@ -1,7 +1,16 @@
 #!/usr/bin/env node
 import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { dirname, join, relative, resolve } from "node:path";
-import { isDirectRun, readJson, readText, repoRootFrom, walkFiles } from "./lib/fs-utils.mjs";
+import { dirname, isAbsolute, join, relative, resolve } from "node:path";
+import {
+  isDirectRun,
+  isKnownTextPath,
+  isPathInside,
+  isRegularFile,
+  readJson,
+  readText,
+  repoRootFrom,
+  walkFiles,
+} from "./lib/fs-utils.mjs";
 import { extractHeadingSlugs, extractMarkdownLinks, stripBalancedDetails } from "./lib/markdown-utils.mjs";
 
 const REQUIRED_PUBLIC_FILES = [
@@ -50,14 +59,14 @@ export { extractHeadingSlugs };
 
 /**
  * Audit public-facing repository surfaces, consumer readability, cost/safety disclosures,
- * valid CODEOWNERS, zero local path leaks, anchor links, and P1-P5 eval coverage.
+ * valid CODEOWNERS, zero local path leaks, bounded anchor links, and P1-P5 eval coverage.
  * @param {string} rootDir
  */
 export function checkPublicSurface(rootDir) {
   const errors = [];
 
   for (const rel of REQUIRED_PUBLIC_FILES) {
-    if (!existsSync(join(rootDir, rel))) errors.push(`missing required public file: ${rel}`);
+    if (!isRegularFile(join(rootDir, rel))) errors.push(`missing required public file: ${rel}`);
   }
 
   checkReadmeFrontDoor(rootDir, errors);
@@ -72,7 +81,7 @@ export function checkPublicSurface(rootDir) {
 
 function checkReadmeFrontDoor(rootDir, errors) {
   const readmePath = join(rootDir, "README.md");
-  if (!existsSync(readmePath)) return;
+  if (!isRegularFile(readmePath)) return;
   const details = stripBalancedDetails(readText(readmePath));
   if (!details.ok) {
     errors.push(`README.md must contain balanced <details>...</details> developer appendix (${details.error})`);
@@ -102,7 +111,7 @@ function checkReadmeFrontDoor(rootDir, errors) {
 function checkPluginCardPrompts(rootDir, errors) {
   for (const rel of ["plugin.json"]) {
     const abs = join(rootDir, rel);
-    if (!existsSync(abs)) continue;
+    if (!isRegularFile(abs)) continue;
     let parsed;
     try {
       parsed = readJson(abs);
@@ -110,7 +119,11 @@ function checkPluginCardPrompts(rootDir, errors) {
       errors.push(`invalid JSON in ${rel}: ${err.message}`);
       continue;
     }
-    const prompts = parsed?.suggestedPrompts;
+    if (parsed === null || typeof parsed !== "object" || Array.isArray(parsed)) {
+      errors.push(`${rel} must contain a JSON object`);
+      continue;
+    }
+    const prompts = parsed.suggestedPrompts;
     if (!Array.isArray(prompts) || prompts.length < 1 || prompts.length > 3) {
       errors.push(`${rel} requires 1..3 non-empty suggestedPrompts`);
       continue;
@@ -128,7 +141,7 @@ function checkPluginCardPrompts(rootDir, errors) {
 
 function checkCodeowners(rootDir, errors) {
   const abs = join(rootDir, ".github/CODEOWNERS");
-  if (!existsSync(abs)) return;
+  if (!isRegularFile(abs)) return;
   const txt = readText(abs);
   if (txt.includes("@modootoday/maintainers")) {
     errors.push(".github/CODEOWNERS references non-existent team @modootoday/maintainers");
@@ -148,13 +161,16 @@ function checkPublicDocLinks(rootDir, errors) {
   };
   for (const rel of PUBLIC_MD_DOCS) {
     const abs = join(rootDir, rel);
-    if (!existsSync(abs)) continue;
+    if (!isRegularFile(abs)) continue;
     count += 1;
     for (const { token, filePart, anchor } of extractMarkdownLinks(readText(abs))) {
+      const unsafe = Boolean(filePart) && (isAbsolute(filePart) || /^[A-Za-z]:/.test(filePart));
       const target = filePart ? resolve(dirname(abs), filePart) : abs;
-      if (!existsSync(target)) {
+      if (unsafe || !isPathInside(rootDir, target)) {
+        errors.push(`relative link escapes repository root in ${rel}: ${token}`);
+      } else if (!existsSync(target)) {
         errors.push(`broken relative link in ${rel}: ${token}`);
-      } else if (anchor && target.endsWith(".md") && !slugsFor(target).has(anchor.toLowerCase())) {
+      } else if (anchor && target.endsWith(".md") && (!isRegularFile(target) || !slugsFor(target).has(anchor.toLowerCase()))) {
         errors.push(`broken markdown anchor in ${rel}: ${token}`);
       }
     }
@@ -168,11 +184,13 @@ function checkPersonaEvals(rootDir, errors) {
     const dir = join(rootDir, "evals", slug);
     const promptPath = join(dir, "prompt.md");
     const gradersDir = join(dir, "graders");
-    if (!existsSync(promptPath) || readText(promptPath).trim().length < 20) {
+    if (!isRegularFile(promptPath) || readText(promptPath).trim().length < 20) {
       errors.push(`evals/${slug}/prompt.md missing or too short (<20 chars)`);
       continue;
     }
-    const graders = existsSync(gradersDir) ? readdirSync(gradersDir).filter((f) => f.endsWith(".md")) : [];
+    const graders = existsSync(gradersDir)
+      ? readdirSync(gradersDir, { withFileTypes: true }).filter((d) => d.isFile() && d.name.endsWith(".md")).map((d) => d.name)
+      : [];
     if (graders.length === 0) {
       errors.push(`evals/${slug}/graders/ missing .md grader`);
       continue;
@@ -195,7 +213,7 @@ function scanLocalPathLeaks(rootDir, errors) {
     const rel = relative(rootDir, file).replace(/\\/g, "/");
     if (rel.startsWith("tests/")) continue;
     const rawBuf = readFileSync(file);
-    if (rawBuf.includes(0x00)) continue;
+    if (rawBuf.includes(0x00) && !isKnownTextPath(rel)) continue;
     if (LOCAL_PATH_LEAK_RE.test(rawBuf.toString("utf8").replace(/\r\n/g, "\n"))) {
       errors.push(`developer local machine path leaked in ${rel}`);
     }
@@ -203,6 +221,10 @@ function scanLocalPathLeaks(rootDir, errors) {
 }
 
 if (isDirectRun(import.meta.url)) {
+  if (process.argv.length > 2) {
+    console.error("check-public-surface: FAIL: unexpected arguments (usage: node scripts/check-public-surface.mjs)");
+    process.exit(1);
+  }
   const rootDir = repoRootFrom(import.meta.url, 1);
   const result = checkPublicSurface(rootDir);
   if (!result.ok) {

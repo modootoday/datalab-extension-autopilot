@@ -1,33 +1,23 @@
 #!/usr/bin/env node
 import { existsSync, statSync } from "node:fs";
-import { isAbsolute, join, relative, resolve } from "node:path";
-import { isDirectRun, readJson, repoRootFrom } from "./lib/fs-utils.mjs";
+import { isAbsolute, join, resolve } from "node:path";
+import { isDirectRun, isPathInside, isRegularFile, readJson, repoRootFrom } from "./lib/fs-utils.mjs";
 
 const isDir = (p) => existsSync(p) && statSync(p).isDirectory();
-const isFile = (p) => existsSync(p) && statSync(p).isFile();
+const isPlainObj = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 
 function isInsideRoot(rootDir, candidate) {
   if (typeof candidate !== "string" || !candidate.trim()) return false;
-  const abs = resolve(rootDir, candidate);
-  const rel = relative(rootDir, abs).replace(/\\/g, "/");
-  return rel === "" || (!rel.startsWith("..") && !isAbsolute(rel));
+  if (isAbsolute(candidate) || /^[A-Za-z]:/.test(candidate) || candidate.startsWith("\\\\")) return false;
+  return isPathInside(rootDir, resolve(rootDir, candidate));
 }
 
 export const EXPECTED_PLUGIN_NAME = "datalab-extension-autopilot";
 export const EXPECTED_MARKETPLACE_NAME = "datalab-autopilot";
 export const FORBIDDEN_MARKETPLACE_NAMES = new Set(["modootoday"]);
 export const DENIED_ROOT_KEYS = new Set([
-  "trust",
-  "includeTools",
-  "excludeTools",
-  "env",
-  "cwd",
-  "hooks",
-  "commands",
-  "agents",
-  "alwaysAllow",
-  "autoApprove",
-  "mcpServers",
+  "trust", "includeTools", "excludeTools", "env", "cwd",
+  "hooks", "commands", "agents", "alwaysAllow", "autoApprove", "mcpServers",
 ]);
 
 const VERSIONED_MANIFESTS = [
@@ -36,17 +26,8 @@ const VERSIONED_MANIFESTS = [
   ".codex-plugin/plugin.json",
   "gemini-extension.json",
 ];
-
-const SKILLS_PATH_MANIFESTS = new Set([
-  ".claude-plugin/plugin.json",
-  ".codex-plugin/plugin.json",
-]);
-
-const ALL_MANIFESTS = [
-  ...VERSIONED_MANIFESTS,
-  ".claude-plugin/marketplace.json",
-  ".agents/plugins/marketplace.json",
-];
+const SKILLS_PATH_MANIFESTS = new Set([".claude-plugin/plugin.json", ".codex-plugin/plugin.json"]);
+const ALL_MANIFESTS = [...VERSIONED_MANIFESTS, ".claude-plugin/marketplace.json", ".agents/plugins/marketplace.json"];
 
 /**
  * Recursively find denied keys inside a manifest object.
@@ -60,7 +41,7 @@ export function findDeniedKeys(value, at, found = []) {
     value.forEach((item, idx) => findDeniedKeys(item, `${at}[${idx}]`, found));
     return found;
   }
-  if (value === null || typeof value !== "object") return found;
+  if (!isPlainObj(value)) return found;
   for (const [key, inner] of Object.entries(value)) {
     if (DENIED_ROOT_KEYS.has(key)) found.push(`${at}.${key}`);
     findDeniedKeys(inner, `${at}.${key}`, found);
@@ -77,7 +58,7 @@ export function findDeniedKeys(value, at, found = []) {
 export function checkManifests(rootDir, opts = {}) {
   const errors = [];
   const pkgPath = join(rootDir, "package.json");
-  if (!existsSync(pkgPath)) {
+  if (!isRegularFile(pkgPath)) {
     return { ok: false, version: "", errors: ["package.json is missing"] };
   }
   let pkg;
@@ -86,7 +67,10 @@ export function checkManifests(rootDir, opts = {}) {
   } catch (err) {
     return { ok: false, version: "", errors: [`invalid JSON in package.json: ${err.message}`] };
   }
-  const version = String(pkg?.version ?? "");
+  if (!isPlainObj(pkg)) {
+    return { ok: false, version: "", errors: ["package.json must contain a JSON object"] };
+  }
+  const version = String(pkg.version ?? "");
 
   if (!/^\d+\.\d+\.\d+$/.test(version)) {
     errors.push(`package.json version must be SemVer X.Y.Z (got "${version}")`);
@@ -101,7 +85,7 @@ export function checkManifests(rootDir, opts = {}) {
   const parsedMap = new Map();
   for (const rel of ALL_MANIFESTS) {
     const abs = join(rootDir, rel);
-    if (!existsSync(abs)) {
+    if (!isRegularFile(abs)) {
       errors.push(`missing required manifest: ${rel}`);
       continue;
     }
@@ -110,6 +94,10 @@ export function checkManifests(rootDir, opts = {}) {
       data = readJson(abs);
     } catch (err) {
       errors.push(`invalid JSON in ${rel}: ${err.message}`);
+      continue;
+    }
+    if (!isPlainObj(data)) {
+      errors.push(`${rel} must contain a JSON object`);
       continue;
     }
     parsedMap.set(rel, data);
@@ -141,7 +129,7 @@ function validateVersionedManifest(rootDir, rel, data, version, errors) {
     if ("skills" in data) {
       errors.push('plugin.json must not declare "skills" under Agent Plugins 1.0.0 schema (skills/<name>/SKILL.md auto-loads)');
     }
-    if (!isInsideRoot(rootDir, data.logo) || !isFile(resolve(rootDir, data.logo))) {
+    if (!isInsideRoot(rootDir, data.logo) || !isRegularFile(resolve(rootDir, data.logo))) {
       errors.push(`${rel} logo file not found inside repo: ${data.logo ?? ""}`);
     }
     const prompts = data.suggestedPrompts;
@@ -154,22 +142,41 @@ function validateVersionedManifest(rootDir, rel, data, version, errors) {
   }
 }
 
+function validateMarketplaceEntries(rootDir, rel, mp, version, kind, errors) {
+  if (!Array.isArray(mp.plugins) || mp.plugins.length === 0) {
+    errors.push(`${rel} plugins must be a non-empty array`);
+    return;
+  }
+  const seen = new Set();
+  for (const [idx, entry] of mp.plugins.entries()) {
+    if (!isPlainObj(entry) || typeof entry.name !== "string" || !entry.name.trim()) {
+      errors.push(`${rel} plugins[${idx}] must be an object with non-empty name`);
+      continue;
+    }
+    if (seen.has(entry.name)) errors.push(`${rel} duplicate plugin entry "${entry.name}"`);
+    seen.add(entry.name);
+    if (entry.version !== version) errors.push(`${rel} plugins[${idx}] (${entry.name}) version ${entry.version} != ${version}`);
+    if (kind === "claude") {
+      if (!entry.author?.name) errors.push(`${rel} plugins[${idx}] requires author.name`);
+      if (!isInsideRoot(rootDir, entry.source) || !isDir(resolve(rootDir, entry.source))) {
+        errors.push(`${rel} plugins[${idx}] requires valid in-repo source directory (got "${entry.source ?? ""}")`);
+      }
+    } else if (!isPlainObj(entry.source) || !entry.source.source || !isPlainObj(entry.policy) || !entry.policy.installation) {
+      errors.push(`${rel} plugins[${idx}] requires Codex source & policy objects`);
+    } else if (entry.source.source === "local" && (!isInsideRoot(rootDir, entry.source.path) || !isDir(resolve(rootDir, entry.source.path)))) {
+      errors.push(`${rel} plugins[${idx}] local source directory invalid or escapes repo: "${entry.source.path ?? ""}"`);
+    }
+  }
+  if (!seen.has(EXPECTED_PLUGIN_NAME)) errors.push(`${rel} missing plugin "${EXPECTED_PLUGIN_NAME}"`);
+}
+
 function validateMarketplaces(rootDir, parsedMap, version, errors) {
   const claudeMp = parsedMap.get(".claude-plugin/marketplace.json");
   if (claudeMp) {
     if (FORBIDDEN_MARKETPLACE_NAMES.has(claudeMp.name) || claudeMp.name !== EXPECTED_MARKETPLACE_NAME) {
       errors.push(`.claude-plugin/marketplace.json name must be "${EXPECTED_MARKETPLACE_NAME}" (got "${claudeMp.name}")`);
     }
-    const entry = Array.isArray(claudeMp.plugins) ? claudeMp.plugins.find((p) => p?.name === EXPECTED_PLUGIN_NAME) : null;
-    if (!entry) {
-      errors.push(`.claude-plugin/marketplace.json missing plugin "${EXPECTED_PLUGIN_NAME}"`);
-    } else {
-      if (entry.version !== version) errors.push(`.claude-plugin/marketplace.json plugin version ${entry.version} != ${version}`);
-      if (!entry.author?.name) errors.push(".claude-plugin/marketplace.json plugin entry requires author.name");
-      if (!isInsideRoot(rootDir, entry.source) || !isDir(resolve(rootDir, entry.source))) {
-        errors.push(`.claude-plugin/marketplace.json requires valid in-repo source directory (got "${entry.source ?? ""}")`);
-      }
-    }
+    validateMarketplaceEntries(rootDir, ".claude-plugin/marketplace.json", claudeMp, version, "claude", errors);
   }
 
   const codexMp = parsedMap.get(".agents/plugins/marketplace.json");
@@ -180,33 +187,28 @@ function validateMarketplaces(rootDir, parsedMap, version, errors) {
     if (!codexMp.interface?.displayName) {
       errors.push(".agents/plugins/marketplace.json requires interface.displayName for Codex CLI");
     }
-    const entry = Array.isArray(codexMp.plugins) ? codexMp.plugins.find((p) => p?.name === EXPECTED_PLUGIN_NAME) : null;
-    if (!entry) {
-      errors.push(`.agents/plugins/marketplace.json missing plugin "${EXPECTED_PLUGIN_NAME}"`);
-    } else {
-      if (entry.version !== version) errors.push(`.agents/plugins/marketplace.json plugin version ${entry.version} != ${version}`);
-      if (!entry.source?.source || !entry.policy?.installation) {
-        errors.push(".agents/plugins/marketplace.json plugin entry requires Codex source & policy objects");
-      } else if (
-        entry.source.source === "local" &&
-        (!isInsideRoot(rootDir, entry.source.path) || !isDir(resolve(rootDir, entry.source.path)))
-      ) {
-        errors.push(`.agents/plugins/marketplace.json local source directory invalid or escapes repo: "${entry.source.path ?? ""}"`);
-      }
-    }
+    validateMarketplaceEntries(rootDir, ".agents/plugins/marketplace.json", codexMp, version, "codex", errors);
   }
 }
 
+function parseCliOpts(args) {
+  if (args.length === 0) return {};
+  if (args.length === 1 && args[0].startsWith("--tag=")) return { tag: args[0].slice(6) };
+  if (args.length === 2 && args[0] === "--tag" && !args[1].startsWith("--")) return { tag: args[1] };
+  throw new Error("Usage: node scripts/check-manifests.mjs [--tag <vX.Y.Z>]");
+}
+
 if (isDirectRun(import.meta.url)) {
-  const rootDir = repoRootFrom(import.meta.url, 1);
-  const eqArg = process.argv.find((a) => a.startsWith("--tag="));
-  const tagIdx = process.argv.indexOf("--tag");
-  const hasTagFlag = eqArg !== undefined || tagIdx !== -1;
-  const tagArg = eqArg ? eqArg.slice(6) : tagIdx !== -1 ? process.argv[tagIdx + 1] : undefined;
-  const result = checkManifests(rootDir, hasTagFlag ? { tag: tagArg ?? "" } : {});
-  if (!result.ok) {
-    for (const err of result.errors) console.error(`check-manifests: FAIL: ${err}`);
+  try {
+    const rootDir = repoRootFrom(import.meta.url, 1);
+    const result = checkManifests(rootDir, parseCliOpts(process.argv.slice(2)));
+    if (!result.ok) {
+      for (const err of result.errors) console.error(`check-manifests: FAIL: ${err}`);
+      process.exit(1);
+    }
+    console.log(`check-manifests: PASS (${ALL_MANIFESTS.length} manifests agree at v${result.version})`);
+  } catch (err) {
+    console.error(`check-manifests: FAIL: ${err.message}`);
     process.exit(1);
   }
-  console.log(`check-manifests: PASS (${ALL_MANIFESTS.length} manifests agree at v${result.version})`);
 }
