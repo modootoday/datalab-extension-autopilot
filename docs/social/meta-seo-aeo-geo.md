@@ -33,7 +33,7 @@ GitHub 커스텀 Social Preview(`og:image` / `twitter:image:src`)는 GitHub 웹 
 별도 소개 페이지나 GitHub Pages에 연결할 때 그대로 복사해 사용할 수 있는 SEO + Open Graph + Twitter Card 정본입니다.
 
 ```html
-<title>데이터랩 블로그 오토파일럿 빌더 — 네이버 블로그 무인 임시저장 로컬 자동화 (무료 MIT)</title>
+<title>데이터랩툴즈 블로그 오토파일럿 빌더 — 네이버 블로그 무인 임시저장 로컬 자동화 (무료 MIT)</title>
 <meta
   name="description"
   content="코딩 없이 AI 앱에 한 줄만 붙여넣으면 네이버 블로그 무인 임시저장·5탭 검수 보드·초상권 모자이크·EXIF 제거 환경을 자동 구축합니다. 자동 발행 영구 차단, 100% 무료 MIT 오픈소스."
@@ -60,7 +60,7 @@ GitHub 커스텀 Social Preview(`og:image` / `twitter:image:src`)는 GitHub 웹 
 <meta property="og:image:height" content="640" />
 <meta
   property="og:image:alt"
-  content="데이터랩 블로그 오토파일럿 빌더 — 네이버 블로그 무인 임시저장, 자동 발행 영구 차단, 100% 무료 MIT"
+  content="데이터랩툴즈 블로그 오토파일럿 빌더 — 네이버 블로그 무인 임시저장, 자동 발행 영구 차단, 100% 무료 MIT"
 />
 
 <!-- X (Twitter) Card -->
@@ -76,7 +76,7 @@ GitHub 커스텀 Social Preview(`og:image` / `twitter:image:src`)는 GitHub 웹 
 />
 <meta
   name="twitter:image:alt"
-  content="데이터랩 블로그 오토파일럿 빌더 — Claude, Codex, Gemini, Antigravity 호환 네이버 블로그 무인 임시저장 플러그인"
+  content="데이터랩툴즈 블로그 오토파일럿 빌더 — Claude, Codex, Gemini, Antigravity 호환 네이버 블로그 무인 임시저장 플러그인"
 />
 ```
 
@@ -100,7 +100,7 @@ GitHub 커스텀 Social Preview(`og:image` / `twitter:image:src`)는 GitHub 웹 
     {
       "@type": "SoftwareApplication",
       "@id": "https://github.com/modootoday/datalab-extension-autopilot#app",
-      "name": "데이터랩 블로그 오토파일럿 빌더 (DataLab Blog Autopilot Builder)",
+      "name": "데이터랩툴즈 블로그 오토파일럿 빌더 (DataLab Tools Blog Autopilot Builder)",
       "alternateName": "datalab-extension-autopilot",
       "applicationCategory": "DeveloperApplication",
       "applicationSubCategory": "Blog Content Automation Plugin",

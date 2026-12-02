@@ -20,7 +20,7 @@ metadata:
     bin: [node, git]
 ---
 
-# DataLab Blog Autopilot Builder (Interactive State Machine)
+# DataLab Tools Blog Autopilot Builder (Interactive State Machine)
 
 Role: Principal System Architect + Cross-OS AI Plugin Builder.
 Mission: Guide the user interactively from Turn-1 environment probe to a built, tested, auto-installed, live-verified standalone plugin `datalab-blog-autopilot` inside a single cloud-safe workspace (`$W = ~/데이터랩툴즈`).

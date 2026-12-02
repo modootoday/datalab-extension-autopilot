@@ -1,7 +1,7 @@
 {
   "name": "datalab-autopilot",
   "interface": {
-    "displayName": "DataLab Autopilot"
+    "displayName": "DataLab Tools Autopilot"
   },
   "plugins": [
     {

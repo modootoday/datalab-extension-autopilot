@@ -1,23 +1,48 @@
 :root {
   color-scheme: light dark;
-  --bg: light-dark(#fafaf8, #0d1117);
-  --surface: light-dark(#ffffff, #131921);
-  --surface-subtle: light-dark(#f3f5f7, #161d27);
-  --ink: light-dark(#14191f, #eef3f8);
-  --ink-muted: light-dark(#525e6c, #96a3b3);
-  --border: light-dark(#dfe5ec, #26313e);
-  --border-strong: light-dark(#c6d0dc, #374557);
-  --brand: #03c75a;
-  --brand-ink: light-dark(#008a3c, #34e07c);
-  --brand-soft: light-dark(#ecfdf3, rgba(3, 199, 90, 0.14));
-  --brand-border: light-dark(#a9ebc5, rgba(3, 199, 90, 0.36));
-  --danger-ink: light-dark(#c81e1e, #f87171);
-  --danger-soft: light-dark(#fef2f2, rgba(248, 113, 113, 0.12));
-  --link: light-dark(#0969da, #58a6ff);
-  --shadow-sm: light-dark(0 1px 2px rgba(16, 24, 40, 0.05), 0 1px 2px rgba(0, 0, 0, 0.35));
-  --shadow-md: light-dark(0 10px 30px -12px rgba(16, 24, 40, 0.12), 0 12px 32px -12px rgba(0, 0, 0, 0.55));
-  --radius: 12px;
-  --radius-sm: 8px;
+  /* Official DataLab Tools --dt-* brand tokens (from @modootoday/datalab-extension-contract-design-tokens) */
+  --dt-color-accent-default: #03c75a;
+  --dt-color-accent-strong: #02b350;
+  --dt-color-accent-fg: light-dark(#046b32, #03c75a);
+  --dt-color-accent-fg-pressed: light-dark(#045e2c, #34d399);
+  --dt-color-accent-soft: light-dark(#f3faf5, rgba(3, 199, 90, 0.14));
+  --dt-color-accent-border: light-dark(#d9eadf, rgba(3, 199, 90, 0.34));
+  --dt-color-surface-default: light-dark(#ffffff, #131c31);
+  --dt-color-surface-subtle: light-dark(#f8fafc, #0f172a);
+  --dt-color-surface-muted: light-dark(#f1f5f9, #1e293b);
+  --dt-color-text-default: light-dark(#0f172a, #f8fafc);
+  --dt-color-text-subtle: light-dark(#475569, #cbd5e1);
+  --dt-color-text-muted: light-dark(#64748b, #94a3b8);
+  --dt-color-border-subtle: light-dark(#e2e8f0, #1e293b);
+  --dt-color-border-default: light-dark(#cbd5e1, #334155);
+  --dt-color-border-strong: light-dark(#94a3b8, #475569);
+  --dt-color-state-danger-fg: light-dark(#b91c1c, #fca5a5);
+  --dt-color-state-danger-soft: light-dark(#fef2f2, rgba(239, 68, 68, 0.14));
+  --dt-radius-md: 8px;
+  --dt-radius-lg: 12px;
+  --dt-radius-control: 10px;
+  --dt-control-ring: 0 0 0 3px rgba(3, 199, 90, 0.16);
+
+  /* Semantic aliases */
+  --bg: var(--dt-color-surface-subtle);
+  --surface: var(--dt-color-surface-default);
+  --surface-subtle: var(--dt-color-surface-muted);
+  --ink: var(--dt-color-text-default);
+  --ink-muted: var(--dt-color-text-subtle);
+  --border: var(--dt-color-border-subtle);
+  --border-strong: var(--dt-color-border-default);
+  --brand: var(--dt-color-accent-default);
+  --brand-ink: var(--dt-color-accent-fg);
+  --brand-soft: var(--dt-color-accent-soft);
+  --brand-border: var(--dt-color-accent-border);
+  --danger-ink: var(--dt-color-state-danger-fg);
+  --danger-soft: var(--dt-color-state-danger-soft);
+  --link: var(--dt-color-accent-fg);
+  --link-hover: var(--dt-color-accent-fg-pressed);
+  --shadow-sm: light-dark(0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 2px rgba(0, 0, 0, 0.35));
+  --shadow-md: light-dark(0 12px 30px -12px rgba(15, 23, 42, 0.12), 0 14px 34px -12px rgba(0, 0, 0, 0.55));
+  --radius: var(--dt-radius-lg);
+  --radius-sm: var(--dt-radius-md);
   --max-w: 920px;
 }
 
@@ -69,7 +94,8 @@ body {
 }
 
 a { color: var(--link); text-decoration: none; }
-a:hover { text-decoration: underline; text-underline-offset: 3px; }
+a:hover { color: var(--link-hover); text-decoration: underline; text-underline-offset: 3px; }
+:focus-visible { outline: none; box-shadow: var(--dt-control-ring); border-radius: 6px; }
 code {
   font-family: ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, Consolas, monospace;
   font-size: 0.875em;
@@ -135,15 +161,24 @@ pre code {
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 9px;
   color: var(--ink);
-  font-weight: 700;
-  font-size: 15px;
+  font-weight: 800;
+  font-size: 16px;
   letter-spacing: -0.02em;
   white-space: nowrap;
 }
-.brand:hover { text-decoration: none; }
-.brand img { width: 26px; height: 26px; border-radius: 7px; display: block; }
+.brand:hover { text-decoration: none; color: var(--ink); }
+.brand img {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  display: block;
+  border: 1px solid light-dark(transparent, rgba(255, 255, 255, 0.16));
+}
+.brand-word { display: inline-flex; align-items: baseline; gap: 4px; }
+.brand-word b { font-weight: 800; color: var(--ink); }
+.brand-word span { font-weight: 700; font-size: 14px; color: var(--brand-ink); }
 .nav-links {
   display: flex;
   align-items: center;

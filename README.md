@@ -3,10 +3,10 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./assets/readme-hero-dark.svg" />
     <source media="(prefers-color-scheme: light)" srcset="./assets/readme-hero-light.svg" />
-    <img src="./assets/readme-hero-light.svg" width="100%" alt="데이터랩 블로그 오토파일럿 빌더 — 코딩 없이 한 줄 복사로 완성하는 네이버 블로그 무인 임시저장 환경" />
+    <img src="./assets/readme-hero-light.svg" width="100%" alt="데이터랩툴즈 블로그 오토파일럿 빌더 — 코딩 없이 한 줄 복사로 완성하는 네이버 블로그 무인 임시저장 환경" />
   </picture>
 
-<h1>데이터랩 블로그 오토파일럿 빌더</h1>
+<h1>데이터랩툴즈 블로그 오토파일럿 빌더</h1>
 
 `Windows` · `macOS` · `Linux` · `MIT 무료` &nbsp;|&nbsp;
 <a href="https://autopilot.datalab.tools/" target="_blank" rel="noopener noreferrer"><strong>공식 안내 페이지 ↗</strong></a> ·
@@ -125,7 +125,7 @@ claude plugin install datalab-extension-autopilot@datalab-autopilot --scope user
 codex plugin marketplace add https://github.com/modootoday/datalab-extension-autopilot
 codex plugin add datalab-extension-autopilot@datalab-autopilot
 ```
-> 설치 후 ChatGPT Desktop의 **Codex 탭**에서 새 스레드를 열면 `DataLab Blog Autopilot Builder` 플러그인과 시작 프롬프트를 바로 사용할 수 있습니다.
+> 설치 후 ChatGPT Desktop의 **Codex 탭**에서 새 스레드를 열면 `DataLab Tools Blog Autopilot Builder` 플러그인과 시작 프롬프트를 바로 사용할 수 있습니다.
 
 ### Gemini CLI
 ```bash

@@ -1,17 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 326" width="860" height="326" role="img" aria-label="데이터랩 블로그 오토파일럿 빌더 히어로 배너 (light)">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 326" width="860" height="326" role="img" aria-label="데이터랩툴즈 블로그 오토파일럿 빌더 히어로 배너 (light)">
   <defs>
     <linearGradient id="brandGrad" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#03C75A" />
       <stop offset="100%" stop-color="#0B6BCB" />
     </linearGradient>
     <linearGradient id="titleAccent" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#03A64A" />
-      <stop offset="100%" stop-color="#0969DA" />
+      <stop offset="0%" stop-color="#03C75A" />
+      <stop offset="100%" stop-color="#046B32" />
     </linearGradient>
     <linearGradient id="scanSweep" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#03A64A" stop-opacity="0" />
-      <stop offset="50%" stop-color="#03A64A" stop-opacity="0.14" />
-      <stop offset="100%" stop-color="#03A64A" stop-opacity="0" />
+      <stop offset="0%" stop-color="#03C75A" stop-opacity="0" />
+      <stop offset="50%" stop-color="#03C75A" stop-opacity="0.14" />
+      <stop offset="100%" stop-color="#03C75A" stop-opacity="0" />
     </linearGradient>
     <clipPath id="termClip">
       <rect x="476" y="8" width="380" height="310" rx="16" />
@@ -34,108 +34,107 @@
   <!-- Transparent outer canvas: blends natively with GitHub Light / Dark -->
   <g transform="translate(4, 12)">
     <!-- Eyebrow Pill -->
-    <rect x="0" y="0" width="302" height="28" rx="14" fill="#ECFDF3" stroke="#6EE7B7" />
-    <circle class="pulse" cx="16" cy="14" r="4" fill="#03A64A" />
-    <text x="28" y="18" class="mono" font-size="11" font-weight="700" fill="#046C32">CROSS-OS · WIN · MACOS · LINUX</text>
+    <rect x="0" y="0" width="302" height="28" rx="14" fill="#F3FAF5" stroke="#D9EADF" />
+    <circle class="pulse" cx="16" cy="14" r="4" fill="#03C75A" />
+    <text x="28" y="18" class="mono" font-size="11" font-weight="700" fill="#046B32">CROSS-OS · WIN · MACOS · LINUX</text>
 
-    <!-- Brand Mark + Title -->
+    <!-- Brand Mark (Official DataLab Tools SVG) + Title -->
     <g transform="translate(0, 44)">
-      <rect x="0" y="3" width="56" height="56" rx="14" fill="url(#brandGrad)" />
-      <rect x="13" y="18" width="30" height="24" rx="4" fill="none" stroke="#FFFFFF" stroke-width="2.8" />
-      <line x1="19" y1="27" x2="37" y2="27" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" />
-      <line x1="19" y1="34" x2="29" y2="34" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" />
-      <circle cx="36" cy="34" r="3" fill="#FFFFFF" />
-      <line x1="28" y1="10" x2="28" y2="15" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" opacity="0.85" />
-      <line x1="28" y1="45" x2="28" y2="50" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" opacity="0.85" />
+      <g transform="translate(0, 3) scale(0.11328125)">
+        <rect width="512" height="512" rx="112" fill="#0F172A" stroke="none" stroke-width="14" />
+        <g transform="translate(0,512) scale(0.1,-0.1)" fill="#FFFFFF" stroke="none">
+          <path d="M440 5109 c-132 -19 -256 -93 -334 -199 -56 -75 -84 -151 -97 -254 -6 -51 -9 -855 -7 -2156 l3 -2075 22 -65 c55 -162 177 -282 337 -333 l71 -22 2125 0 2125 0 71 22 c163 52 285 174 337 338 l22 70 0 2125 0 2125 -22 71 c-51 160 -171 282 -333 337 l-65 22 -2100 1 c-1155 1 -2125 -2 -2155 -7z m2945 -980 c291 -27 587 -123 745 -241 232 -174 392 -431 407 -654 23 -337 -306 -924 -786 -1404 -170 -170 -263 -246 -456 -375 -410 -274 -796 -419 -1174 -441 -95 -6 -112 -4 -165 16 -90 34 -158 106 -185 194 -26 84 -27 147 -2 218 27 79 46 111 96 168 46 51 55 67 33 54 -10 -6 -586 -437 -880 -659 -32 -24 -50 -30 -89 -30 -47 0 -52 3 -111 62 -74 74 -77 96 -30 195 86 183 542 809 823 1129 373 427 814 834 1291 1197 136 103 168 113 246 77 75 -34 92 -51 92 -91 0 -29 -16 -48 -151 -176 -141 -135 -518 -523 -820 -848 -308 -330 -556 -615 -698 -800 -85 -111 -83 -125 9 -63 205 138 722 413 778 413 24 0 39 -12 86 -71 35 -44 56 -80 56 -96 0 -19 -31 -58 -119 -149 -136 -141 -211 -236 -211 -266 0 -20 4 -21 73 -15 271 20 842 347 1318 754 162 138 391 369 490 495 178 224 263 431 229 554 -17 59 -70 129 -151 200 -226 197 -568 278 -1039 245 -308 -22 -587 -78 -892 -181 -324 -110 -671 -287 -970 -497 -178 -125 -345 -295 -336 -343 16 -83 734 245 996 456 80 64 158 108 177 100 49 -18 -21 -144 -173 -312 -280 -312 -565 -496 -825 -535 -61 -9 -85 -8 -137 5 -154 40 -295 164 -334 296 -63 212 62 480 324 693 335 272 786 483 1325 620 444 113 755 142 1140 106z" />
+        </g>
+      </g>
 
-      <text x="70" y="29" class="sans" font-size="30" font-weight="800" fill="#1F2328" letter-spacing="-0.6">데이터랩 블로그</text>
-      <text x="70" y="65" class="sans" font-size="30" font-weight="800" fill="url(#titleAccent)" letter-spacing="-0.6">오토파일럿 빌더</text>
+      <text x="72" y="29" class="sans" font-size="28" font-weight="800" fill="#0F172A" letter-spacing="-0.6">데이터랩툴즈 블로그</text>
+      <text x="72" y="65" class="sans" font-size="28" font-weight="800" fill="url(#titleAccent)" letter-spacing="-0.6">오토파일럿 빌더</text>
     </g>
 
     <!-- Subtitle -->
-    <text x="0" y="144" class="sans" font-size="14.5" font-weight="600" fill="#4B5563">터미널·코딩 몰라도 AI 앱에 한 줄만 붙여넣으면 완성</text>
-    <text x="0" y="168" class="sans" font-size="13.5" font-weight="500" fill="#656D76">네이버 블로그 무인 임시저장 · 5탭 검수 보드 · 운영 리포트</text>
+    <text x="0" y="144" class="sans" font-size="14.5" font-weight="600" fill="#475569">터미널·코딩 몰라도 AI 앱에 한 줄만 붙여넣으면 완성</text>
+    <text x="0" y="168" class="sans" font-size="13.5" font-weight="500" fill="#64748B">네이버 블로그 무인 임시저장 · 5탭 검수 보드 · 운영 리포트</text>
 
     <!-- 2x2 Status Chips -->
     <g transform="translate(0, 194)">
-      <rect x="0" y="0" width="208" height="36" rx="10" fill="#F6F8FA" stroke="#D0D7DE" />
-      <circle cx="16" cy="18" r="4.5" fill="#CF222E" />
-      <text x="29" y="22.5" class="sans" font-size="13" font-weight="700" fill="#1F2328">자동 발행 영구 차단</text>
+      <rect x="0" y="0" width="208" height="36" rx="10" fill="#FFFFFF" stroke="#CBD5E1" />
+      <circle cx="16" cy="18" r="4.5" fill="#EF4444" />
+      <text x="29" y="22.5" class="sans" font-size="13" font-weight="700" fill="#0F172A">자동 발행 영구 차단</text>
 
-      <rect x="220" y="0" width="208" height="36" rx="10" fill="#F6F8FA" stroke="#D0D7DE" />
-      <circle cx="236" cy="18" r="4.5" fill="#B45309" />
-      <text x="249" y="22.5" class="sans" font-size="13" font-weight="700" fill="#1F2328">기본 PAUSED 시작</text>
+      <rect x="220" y="0" width="208" height="36" rx="10" fill="#FFFFFF" stroke="#CBD5E1" />
+      <circle cx="236" cy="18" r="4.5" fill="#F59E0B" />
+      <text x="249" y="22.5" class="sans" font-size="13" font-weight="700" fill="#0F172A">기본 PAUSED 시작</text>
 
-      <rect x="0" y="46" width="208" height="36" rx="10" fill="#F6F8FA" stroke="#D0D7DE" />
-      <circle cx="16" cy="64" r="4.5" fill="#03A64A" />
-      <text x="29" y="68.5" class="sans" font-size="13" font-weight="700" fill="#1F2328">100% 무료 (MIT)</text>
+      <rect x="0" y="46" width="208" height="36" rx="10" fill="#FFFFFF" stroke="#CBD5E1" />
+      <circle cx="16" cy="64" r="4.5" fill="#03C75A" />
+      <text x="29" y="68.5" class="sans" font-size="13" font-weight="700" fill="#0F172A">100% 무료 (MIT)</text>
 
-      <rect x="220" y="46" width="208" height="36" rx="10" fill="#F6F8FA" stroke="#D0D7DE" />
-      <circle cx="236" cy="64" r="4.5" fill="#0969DA" />
-      <text x="249" y="68.5" class="sans" font-size="13" font-weight="700" fill="#1F2328">확인 3회 전 변경 0건</text>
+      <rect x="220" y="46" width="208" height="36" rx="10" fill="#FFFFFF" stroke="#CBD5E1" />
+      <circle cx="236" cy="64" r="4.5" fill="#0EA5E9" />
+      <text x="249" y="68.5" class="sans" font-size="13" font-weight="700" fill="#0F172A">확인 3회 전 변경 0건</text>
     </g>
   </g>
 
   <!-- Animated Connector -->
-  <path class="flowLine" d="M 442 163 L 474 163" stroke="#03A64A" stroke-width="2" fill="none" />
-  <circle r="3.5" fill="#03A64A">
+  <path class="flowLine" d="M 442 163 L 474 163" stroke="#03C75A" stroke-width="2" fill="none" />
+  <circle r="3.5" fill="#03C75A">
     <animateMotion dur="1.7s" begin="-0.3s" repeatCount="indefinite" path="M 442 163 L 474 163" />
   </circle>
 
   <!-- Right Live Setup Card -->
   <g clip-path="url(#termClip)">
     <rect x="476" y="8" width="380" height="310" rx="16" fill="#FFFFFF" />
-    <rect x="476" y="8" width="380" height="38" fill="#F0F3F6" />
+    <rect x="476" y="8" width="380" height="38" fill="#F1F5F9" />
     <circle cx="496" cy="27" r="4.5" fill="#F43F5E" opacity="0.85" />
     <circle cx="512" cy="27" r="4.5" fill="#F59E0B" opacity="0.85" />
     <circle cx="528" cy="27" r="4.5" fill="#03C75A" opacity="0.85" />
-    <text x="544" y="31.5" class="sans" font-size="12.5" font-weight="700" fill="#1F2328">AI 앱 대화창 · 한 줄 세팅</text>
-    <rect x="752" y="17" width="90" height="20" rx="10" fill="#ECFDF3" stroke="#6EE7B7" />
-    <circle class="pulse" cx="764" cy="27" r="3" fill="#03A64A" />
-    <text x="773" y="30.5" class="mono" font-size="9.5" font-weight="700" fill="#046C32">READ-ONLY</text>
+    <text x="544" y="31.5" class="sans" font-size="12.5" font-weight="700" fill="#0F172A">AI 앱 대화창 · 한 줄 세팅</text>
+    <rect x="752" y="17" width="90" height="20" rx="10" fill="#F3FAF5" stroke="#D9EADF" />
+    <circle class="pulse" cx="764" cy="27" r="3" fill="#03C75A" />
+    <text x="773" y="30.5" class="mono" font-size="9.5" font-weight="700" fill="#046B32">READ-ONLY</text>
 
     <!-- User Prompt -->
     <rect x="492" y="58" width="348" height="46" rx="10" fill="#EFF6FF" stroke="#93C5FD" />
-    <text x="504" y="76" class="mono" font-size="10" font-weight="700" fill="#0550AE">1-LINE PROMPT</text>
-    <text x="504" y="94" class="sans" font-size="12.5" font-weight="700" fill="#1F2328">"한 줄 붙여넣기 → 내 PC 진단부터 시작해 줘"</text>
+    <text x="504" y="76" class="mono" font-size="10" font-weight="700" fill="#1D4ED8">1-LINE PROMPT</text>
+    <text x="504" y="94" class="sans" font-size="12.5" font-weight="700" fill="#0F172A">"한 줄 붙여넣기 → 내 PC 진단부터 시작해 줘"</text>
 
     <!-- Animated Scan Beam -->
     <rect class="sweep" x="492" y="114" width="348" height="24" rx="6" fill="url(#scanSweep)" />
 
     <!-- Step 1 -->
     <g transform="translate(492, 116)">
-      <rect width="348" height="36" rx="9" fill="#F6F8FA" stroke="#D8DEE4" />
-      <circle cx="17" cy="18" r="7.5" fill="#ECFDF3" stroke="#6EE7B7" />
-      <path d="M13.5 18 l2.3 2.3 l4.2 -4.6" fill="none" stroke="#03A64A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-      <text x="32" y="22.5" class="sans" font-size="12.5" font-weight="600" fill="#1F2328">클라우드 회피 · 안전 폴더</text>
-      <text x="336" y="22.5" text-anchor="end" class="sans" font-size="12" font-weight="700" fill="#046C32">~/데이터랩툴즈</text>
+      <rect width="348" height="36" rx="9" fill="#F8FAFC" stroke="#E2E8F0" />
+      <circle cx="17" cy="18" r="7.5" fill="#F3FAF5" stroke="#D9EADF" />
+      <path d="M13.5 18 l2.3 2.3 l4.2 -4.6" fill="none" stroke="#03C75A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+      <text x="32" y="22.5" class="sans" font-size="12.5" font-weight="600" fill="#0F172A">클라우드 회피 · 안전 폴더</text>
+      <text x="336" y="22.5" text-anchor="end" class="sans" font-size="12" font-weight="700" fill="#046B32">~/데이터랩툴즈</text>
     </g>
 
     <!-- Step 2 -->
     <g transform="translate(492, 160)">
-      <rect width="348" height="36" rx="9" fill="#F6F8FA" stroke="#D8DEE4" />
-      <circle cx="17" cy="18" r="7.5" fill="#EFF6FF" stroke="#93C5FD" />
-      <path d="M13.5 18 l2.3 2.3 l4.2 -4.6" fill="none" stroke="#0969DA" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-      <text x="32" y="22.5" class="sans" font-size="12.5" font-weight="600" fill="#1F2328">쉬운 한국어 확인 질문 3회</text>
-      <text x="336" y="22.5" text-anchor="end" class="mono" font-size="10.5" font-weight="700" fill="#0550AE">HARD STOP</text>
+      <rect width="348" height="36" rx="9" fill="#F8FAFC" stroke="#E2E8F0" />
+      <circle cx="17" cy="18" r="7.5" fill="#EFF6FF" stroke="#BFDBFE" />
+      <path d="M13.5 18 l2.3 2.3 l4.2 -4.6" fill="none" stroke="#0EA5E9" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+      <text x="32" y="22.5" class="sans" font-size="12.5" font-weight="600" fill="#0F172A">쉬운 한국어 확인 질문 3회</text>
+      <text x="336" y="22.5" text-anchor="end" class="mono" font-size="10.5" font-weight="700" fill="#1D4ED8">HARD STOP</text>
     </g>
 
     <!-- Step 3 -->
     <g transform="translate(492, 204)">
-      <rect width="348" height="36" rx="9" fill="#F6F8FA" stroke="#D8DEE4" />
-      <circle cx="17" cy="18" r="7.5" fill="#F5F3FF" stroke="#C4B5FD" />
+      <rect width="348" height="36" rx="9" fill="#F8FAFC" stroke="#E2E8F0" />
+      <circle cx="17" cy="18" r="7.5" fill="#F5F3FF" stroke="#DDD6FE" />
       <path d="M13.5 18 l2.3 2.3 l4.2 -4.6" fill="none" stroke="#7C3AED" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-      <text x="32" y="22.5" class="sans" font-size="12.5" font-weight="600" fill="#1F2328">5탭 보드 · 모자이크 · EXIF 제거</text>
+      <text x="32" y="22.5" class="sans" font-size="12.5" font-weight="600" fill="#0F172A">5탭 보드 · 모자이크 · EXIF 제거</text>
       <text x="336" y="22.5" text-anchor="end" class="mono" font-size="10.5" font-weight="700" fill="#6D28D9">127.0.0.1</text>
     </g>
 
     <!-- Step 4 -->
     <g transform="translate(492, 250)">
-      <rect width="348" height="52" rx="10" fill="#ECFDF3" stroke="#6EE7B7" />
-      <circle class="pulse" cx="18" cy="26" r="5" fill="#03A64A" />
-      <text x="32" y="23" class="sans" font-size="13" font-weight="800" fill="#046C32">네이버 임시저장함 안전 저장 완료</text>
-      <text x="32" y="41" class="sans" font-size="12" font-weight="500" fill="#4B5563">최종 발행은 편한 시간에 5분 검수 후 직접 클릭</text>
+      <rect width="348" height="52" rx="10" fill="#F3FAF5" stroke="#D9EADF" />
+      <circle class="pulse" cx="18" cy="26" r="5" fill="#03C75A" />
+      <text x="32" y="23" class="sans" font-size="13" font-weight="800" fill="#046B32">네이버 임시저장함 안전 저장 완료</text>
+      <text x="32" y="41" class="sans" font-size="12" font-weight="500" fill="#475569">최종 발행은 편한 시간에 5분 검수 후 직접 클릭</text>
     </g>
   </g>
-  <rect x="476" y="8" width="380" height="310" rx="16" fill="none" stroke="#D0D7DE" stroke-width="1.2" />
+  <rect x="476" y="8" width="380" height="310" rx="16" fill="none" stroke="#CBD5E1" stroke-width="1.2" />
 </svg>

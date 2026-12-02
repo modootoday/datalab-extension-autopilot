@@ -98,5 +98,5 @@ jobs:
             "${OUT}/datalab-extension-autopilot-${TAG}.tar.gz" \
             "${OUT}/datalab-extension-autopilot-${TAG}.zip" \
             "${OUT}/SHA256SUMS.txt" \
-            --title "DataLab Blog Autopilot Builder ${TAG}" \
+            --title "DataLab Tools Blog Autopilot Builder ${TAG}" \
             --generate-notes

@@ -18,79 +18,79 @@
   <!-- Transparent outer canvas -->
   <!-- TOP FULL-WIDTH: Trust Boundary Isolation -->
   <g transform="translate(4, 6)">
-    <rect width="852" height="112" rx="16" fill="#FFFFFF" stroke="#D0D7DE" stroke-width="1.2" />
-    <text x="20" y="27" class="sans" font-size="13.5" font-weight="800" fill="#1F2328">분리된 신뢰 경계 (Trust Boundary)</text>
-    <text x="832" y="27" text-anchor="end" class="sans" font-size="12" font-weight="600" fill="#656D76">확장·Google 미연결 시에도 로컬 Excel/Word 구축 가능</text>
+    <rect width="852" height="112" rx="16" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2" />
+    <text x="20" y="27" class="sans" font-size="13.5" font-weight="800" fill="#0F172A">분리된 신뢰 경계 (Trust Boundary)</text>
+    <text x="832" y="27" text-anchor="end" class="sans" font-size="12" font-weight="600" fill="#64748B">확장·Google 미연결 시에도 로컬 Excel/Word 구축 가능</text>
 
     <!-- Left Connector Box -->
-    <rect x="20" y="40" width="320" height="58" rx="11" fill="#EFF6FF" stroke="#93C5FD" />
-    <text x="180" y="64" text-anchor="middle" class="mono" font-size="13" font-weight="700" fill="#0550AE">datalab-extension-mcp</text>
-    <text x="180" y="85" text-anchor="middle" class="sans" font-size="12.5" fill="#4B5563">브라우저 연결 전용 커넥터 (별도 저장소)</text>
+    <rect x="20" y="40" width="320" height="58" rx="11" fill="#EFF6FF" stroke="#BFDBFE" />
+    <text x="180" y="64" text-anchor="middle" class="mono" font-size="13" font-weight="700" fill="#1D4ED8">datalab-extension-mcp</text>
+    <text x="180" y="85" text-anchor="middle" class="sans" font-size="12.5" fill="#475569">브라우저 연결 전용 커넥터 (별도 저장소)</text>
 
     <!-- Center Isolation Wall -->
-    <line class="wallDash" x1="348" y1="69" x2="504" y2="69" stroke="#B45309" stroke-width="2" />
-    <circle class="ringPulse" cx="426" cy="69" r="18" fill="none" stroke="#B45309" stroke-width="1.5" />
-    <rect x="364" y="55" width="124" height="28" rx="14" fill="#FFFBEB" stroke="#FCD34D" />
-    <text x="426" y="73.5" text-anchor="middle" class="sans" font-size="12" font-weight="800" fill="#92400E">물리 · 권한 분리</text>
+    <line class="wallDash" x1="348" y1="69" x2="504" y2="69" stroke="#F59E0B" stroke-width="2" />
+    <circle class="ringPulse" cx="426" cy="69" r="18" fill="none" stroke="#F59E0B" stroke-width="1.5" />
+    <rect x="364" y="55" width="124" height="28" rx="14" fill="#FFF7ED" stroke="#FED7AA" />
+    <text x="426" y="73.5" text-anchor="middle" class="sans" font-size="12" font-weight="800" fill="#C2410C">물리 · 권한 분리</text>
 
     <!-- Right Builder Box -->
-    <rect x="512" y="40" width="320" height="58" rx="11" fill="#ECFDF3" stroke="#6EE7B7" />
-    <text x="672" y="64" text-anchor="middle" class="mono" font-size="13" font-weight="700" fill="#046C32">datalab-extension-autopilot</text>
-    <text x="672" y="85" text-anchor="middle" class="sans" font-size="12.5" fill="#4B5563">선택형 로컬 자동화 빌더 · 127.0.0.1</text>
+    <rect x="512" y="40" width="320" height="58" rx="11" fill="#F3FAF5" stroke="#D9EADF" />
+    <text x="672" y="64" text-anchor="middle" class="mono" font-size="13" font-weight="700" fill="#046B32">datalab-extension-autopilot</text>
+    <text x="672" y="85" text-anchor="middle" class="sans" font-size="12.5" fill="#475569">선택형 로컬 자동화 빌더 · 127.0.0.1</text>
   </g>
 
   <!-- BOTTOM LEFT: Permanent Denials Firewall -->
   <g transform="translate(4, 134)">
-    <rect width="418" height="260" rx="16" fill="#FFFFFF" stroke="#FDA4AF" stroke-width="1.2" />
-    <rect x="16" y="16" width="386" height="34" rx="9" fill="#FFF1F2" stroke="#FDA4AF" />
-    <circle class="led" cx="32" cy="33" r="4.5" fill="#CF222E" />
-    <text x="46" y="38" class="sans" font-size="14.5" font-weight="800" fill="#9F1239">절대 하지 않는 일 · 영구 차단</text>
+    <rect width="418" height="260" rx="16" fill="#FFFFFF" stroke="#FECACA" stroke-width="1.2" />
+    <rect x="16" y="16" width="386" height="34" rx="9" fill="#FEF2F2" stroke="#FECACA" />
+    <circle class="led" cx="32" cy="33" r="4.5" fill="#EF4444" />
+    <text x="46" y="38" class="sans" font-size="14.5" font-weight="800" fill="#B91C1C">절대 하지 않는 일 · 영구 차단</text>
 
     <g transform="translate(16, 62)">
-      <rect x="0" y="0" width="386" height="32" rx="8" fill="#F6F8FA" stroke="#D8DEE4" />
-      <text x="14" y="21" class="sans" font-size="13" font-weight="600" fill="#1F2328">자동 공개 발행 · 예약 발행</text>
-      <rect x="312" y="6" width="64" height="20" rx="6" fill="#FFE4E6" />
-      <text x="344" y="20" text-anchor="middle" class="sans" font-size="11" font-weight="800" fill="#9F1239">영구 차단</text>
+      <rect x="0" y="0" width="386" height="32" rx="8" fill="#F8FAFC" stroke="#E2E8F0" />
+      <text x="14" y="21" class="sans" font-size="13" font-weight="600" fill="#0F172A">자동 공개 발행 · 예약 발행</text>
+      <rect x="312" y="6" width="64" height="20" rx="6" fill="#FEE2E2" />
+      <text x="344" y="20" text-anchor="middle" class="sans" font-size="11" font-weight="800" fill="#B91C1C">영구 차단</text>
 
-      <rect x="0" y="38" width="386" height="32" rx="8" fill="#F6F8FA" stroke="#D8DEE4" />
-      <text x="14" y="59" class="sans" font-size="13" font-weight="600" fill="#1F2328">기존 글 삭제 · 임의 변경</text>
-      <rect x="312" y="44" width="64" height="20" rx="6" fill="#FFE4E6" />
-      <text x="344" y="58" text-anchor="middle" class="sans" font-size="11" font-weight="800" fill="#9F1239">영구 차단</text>
+      <rect x="0" y="38" width="386" height="32" rx="8" fill="#F8FAFC" stroke="#E2E8F0" />
+      <text x="14" y="59" class="sans" font-size="13" font-weight="600" fill="#0F172A">기존 글 삭제 · 임의 변경</text>
+      <rect x="312" y="44" width="64" height="20" rx="6" fill="#FEE2E2" />
+      <text x="344" y="58" text-anchor="middle" class="sans" font-size="11" font-weight="800" fill="#B91C1C">영구 차단</text>
 
-      <rect x="0" y="76" width="386" height="32" rx="8" fill="#F6F8FA" stroke="#D8DEE4" />
-      <text x="14" y="97" class="sans" font-size="13" font-weight="600" fill="#1F2328">댓글 · 공감 · 이웃 자동 등록</text>
-      <rect x="312" y="82" width="64" height="20" rx="6" fill="#FFE4E6" />
-      <text x="344" y="96" text-anchor="middle" class="sans" font-size="11" font-weight="800" fill="#9F1239">영구 차단</text>
+      <rect x="0" y="76" width="386" height="32" rx="8" fill="#F8FAFC" stroke="#E2E8F0" />
+      <text x="14" y="97" class="sans" font-size="13" font-weight="600" fill="#0F172A">댓글 · 공감 · 이웃 자동 등록</text>
+      <rect x="312" y="82" width="64" height="20" rx="6" fill="#FEE2E2" />
+      <text x="344" y="96" text-anchor="middle" class="sans" font-size="11" font-weight="800" fill="#B91C1C">영구 차단</text>
 
-      <rect x="0" y="114" width="386" height="32" rx="8" fill="#F6F8FA" stroke="#D8DEE4" />
-      <text x="14" y="135" class="sans" font-size="13" font-weight="600" fill="#1F2328">유료 광고 집행 · 로그인 쿠키 저장</text>
-      <rect x="312" y="120" width="64" height="20" rx="6" fill="#FFE4E6" />
-      <text x="344" y="134" text-anchor="middle" class="sans" font-size="11" font-weight="800" fill="#9F1239">영구 차단</text>
+      <rect x="0" y="114" width="386" height="32" rx="8" fill="#F8FAFC" stroke="#E2E8F0" />
+      <text x="14" y="135" class="sans" font-size="13" font-weight="600" fill="#0F172A">유료 광고 집행 · 로그인 쿠키 저장</text>
+      <rect x="312" y="120" width="64" height="20" rx="6" fill="#FEE2E2" />
+      <text x="344" y="134" text-anchor="middle" class="sans" font-size="11" font-weight="800" fill="#B91C1C">영구 차단</text>
 
-      <rect x="0" y="152" width="386" height="32" rx="8" fill="#F6F8FA" stroke="#D8DEE4" />
-      <text x="14" y="173" class="sans" font-size="13" font-weight="600" fill="#1F2328">영수증 없는 '내돈내산' 표기</text>
-      <rect x="312" y="158" width="64" height="20" rx="6" fill="#FFE4E6" />
-      <text x="344" y="172" text-anchor="middle" class="sans" font-size="11" font-weight="800" fill="#9F1239">영구 차단</text>
+      <rect x="0" y="152" width="386" height="32" rx="8" fill="#F8FAFC" stroke="#E2E8F0" />
+      <text x="14" y="173" class="sans" font-size="13" font-weight="600" fill="#0F172A">영수증 없는 '내돈내산' 표기</text>
+      <rect x="312" y="158" width="64" height="20" rx="6" fill="#FEE2E2" />
+      <text x="344" y="172" text-anchor="middle" class="sans" font-size="11" font-weight="800" fill="#B91C1C">영구 차단</text>
     </g>
   </g>
 
   <!-- BOTTOM RIGHT: Cost & Privacy -->
   <g transform="translate(438, 134)">
-    <rect width="418" height="260" rx="16" fill="#FFFFFF" stroke="#6EE7B7" stroke-width="1.2" />
-    <text x="18" y="38" class="sans" font-size="15" font-weight="800" fill="#1F2328">투명한 비용 &amp; 프라이버시 약속</text>
+    <rect width="418" height="260" rx="16" fill="#FFFFFF" stroke="#D9EADF" stroke-width="1.2" />
+    <text x="18" y="38" class="sans" font-size="15" font-weight="800" fill="#0F172A">투명한 비용 &amp; 프라이버시 약속</text>
 
-    <rect x="16" y="54" width="386" height="72" rx="11" fill="#ECFDF3" stroke="#6EE7B7" />
-    <text x="30" y="77" class="sans" font-size="14" font-weight="800" fill="#046C32">100% 무료 (MIT) · 기본 제공</text>
-    <text x="30" y="98" class="sans" font-size="12.5" fill="#1F2328">• 이 빌더 · 로컬 5탭 보드 · Excel(.xlsx)/Word(.docx)</text>
-    <text x="30" y="116" class="sans" font-size="12.5" fill="#4B5563">• 구축 · 테스트 · 수동 승인 실행은 이용권 없이 사용</text>
+    <rect x="16" y="54" width="386" height="72" rx="11" fill="#F3FAF5" stroke="#D9EADF" />
+    <text x="30" y="77" class="sans" font-size="14" font-weight="800" fill="#046B32">100% 무료 (MIT) · 기본 제공</text>
+    <text x="30" y="98" class="sans" font-size="12.5" fill="#0F172A">• 이 빌더 · 로컬 5탭 보드 · Excel(.xlsx)/Word(.docx)</text>
+    <text x="30" y="116" class="sans" font-size="12.5" fill="#475569">• 구축 · 테스트 · 수동 승인 실행은 이용권 없이 사용</text>
 
-    <rect x="16" y="136" width="386" height="72" rx="11" fill="#FFFBEB" stroke="#FCD34D" />
-    <text x="30" y="159" class="sans" font-size="14" font-weight="800" fill="#92400E">선택 · 자동승인 이용권 (1시트 월 3,300원~)</text>
-    <text x="30" y="180" class="sans" font-size="12" fill="#1F2328">• 승인 팝업 없는 주말 무인 예약 시 확장 설정에서 선택</text>
-    <text x="30" y="198" class="sans" font-size="12.5" fill="#4B5563">• 숨겨진 과금 없음 · 언제든 수동 모드로 전환 가능</text>
+    <rect x="16" y="136" width="386" height="72" rx="11" fill="#FFF7ED" stroke="#FED7AA" />
+    <text x="30" y="159" class="sans" font-size="14" font-weight="800" fill="#C2410C">선택 · 자동승인 이용권 (1시트 월 3,300원~)</text>
+    <text x="30" y="180" class="sans" font-size="12" fill="#0F172A">• 승인 팝업 없는 주말 무인 예약 시 확장 설정에서 선택</text>
+    <text x="30" y="198" class="sans" font-size="12.5" fill="#475569">• 숨겨진 과금 없음 · 언제든 수동 모드로 전환 가능</text>
 
-    <rect x="16" y="218" width="386" height="28" rx="8" fill="#EFF6FF" stroke="#93C5FD" />
-    <circle class="led" cx="30" cy="232" r="3.8" fill="#0969DA" />
-    <text x="42" y="236.5" class="sans" font-size="12.5" font-weight="700" fill="#0550AE">계정별 브라우저 물리 격리 · EXIF 제거 · 얼굴/번호판 모자이크</text>
+    <rect x="16" y="218" width="386" height="28" rx="8" fill="#EFF6FF" stroke="#BFDBFE" />
+    <circle class="led" cx="30" cy="232" r="3.8" fill="#0EA5E9" />
+    <text x="42" y="236.5" class="sans" font-size="12.5" font-weight="700" fill="#1D4ED8">계정별 브라우저 물리 격리 · EXIF 제거 · 얼굴/번호판 모자이크</text>
   </g>
 </svg>
