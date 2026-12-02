@@ -110,6 +110,44 @@ describe("probe-env cloud avoidance, Windows convert guard, and host detection",
     });
     assert.equal(withChatgpt.chatgptDesktop, true);
 
+    const withUnifiedCodexApp = detectAiClients({
+      platform: "win32",
+      home: "C:\\Users\\dev",
+      env: {},
+      exists: () => false,
+      listDir: () => ["OpenAI.Codex_2p2nqsd0c76g0"],
+    });
+    assert.equal(withUnifiedCodexApp.chatgptDesktop, true);
+
+    const runtimeOnly = detectAiClients({
+      platform: "win32",
+      home: "C:\\Users\\dev",
+      env: {},
+      exists: () => false,
+      listDir: () => ["OpenAI.CodexPrimaryRuntime.v26-1123-915-0_3k8sg7r9htsxt"],
+    });
+    assert.equal(runtimeOnly.chatgptDesktop, false);
+
+    const sandboxedBins = runProbe({
+      platform: "win32",
+      home: "C:\\Users\\dev",
+      env: { PATH: "C:\\Tools\\Git\\cmd;C:\\Tools\\Media" },
+      winDocuments: "C:\\Users\\dev\\Documents",
+      exists: (p) =>
+        [
+          "C:\\Tools\\Git\\cmd\\git.exe",
+          "C:\\Tools\\Media\\ffmpeg.exe",
+          "C:\\Tools\\Media\\ffprobe.exe",
+          "C:\\Tools\\Media\\magick.exe",
+          "C:\\Windows\\Fonts\\malgun.ttf",
+        ].includes(p),
+      listDir: () => [],
+      run: () => ({ ok: false, out: "", blocked: true }),
+    });
+    assert.equal(sandboxedBins.git.available, true);
+    assert.equal(sandboxedBins.media.p0Ready, true);
+    assert.equal(sandboxedBins.media.imageMagick.bin, "magick");
+
     assert.equal(meetsMinNodeVersion("v20.10.9"), false);
     assert.equal(meetsMinNodeVersion("v20.11.0"), true);
     assert.equal(meetsMinNodeVersion("v22-pre"), true);

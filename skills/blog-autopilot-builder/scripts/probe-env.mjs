@@ -112,22 +112,19 @@ export function probeCjkFont(ctx = {}) {
   return Boolean(fc?.ok && fc.out.trim().length > 0);
 }
 
+function findOnPath(cmd, env, osName, check) {
+  const dirs = String(env.PATH ?? env.Path ?? "").split(osName === "win32" ? ";" : ":").filter(Boolean);
+  const exts = osName === "win32" ? [".exe", ".cmd", ".bat", ""] : [""];
+  return dirs.some((dir) => exts.some((ext) => check(joinFor(osName)(dir, `${cmd}${ext}`))));
+}
+
 function defaultRun(cmd, args, opts = {}) {
-  const res = spawnSync(cmd, args, {
-    encoding: "utf8",
-    timeout: 5000,
-    windowsHide: true,
-    windowsVerbatimArguments: Boolean(opts.verbatim),
-  });
-  return { ok: res.status === 0, out: `${res.stdout ?? ""}\n${res.stderr ?? ""}`.trim() };
+  const res = spawnSync(cmd, args, { encoding: "utf8", timeout: 5000, windowsHide: true, windowsVerbatimArguments: Boolean(opts.verbatim) });
+  return { ok: res.status === 0, out: `${res.stdout ?? ""}\n${res.stderr ?? ""}`.trim(), blocked: Boolean(res.error && res.error.code !== "ENOENT") };
 }
 
 function safeListDir(dir) {
-  try {
-    return readdirSync(dir);
-  } catch {
-    return [];
-  }
+  try { return readdirSync(dir); } catch { return []; }
 }
 
 /**
@@ -146,7 +143,7 @@ export function detectAiClients(ctx = {}) {
 
   let chatgptDesktop = false;
   if (osName === "win32") {
-    chatgptDesktop = listDir(join(localAppData, "Packages")).some((name) => /^OpenAI\.ChatGPT-Desktop/i.test(name));
+    chatgptDesktop = listDir(join(localAppData, "Packages")).some((name) => /^OpenAI\.(?:ChatGPT(?:-Desktop)?|Codex)_/i.test(name));
   } else if (osName === "darwin") {
     chatgptDesktop = check("/Applications/ChatGPT.app");
   }
@@ -199,12 +196,21 @@ export function runProbe(ctx = {}) {
   const run = ctx.run ?? defaultRun;
   const osName = ctx.platform ?? platform();
   const home = ctx.home ?? homedir();
+  const env = ctx.env ?? process.env;
   const check = ctx.exists ?? existsSync;
   const nodeVer = ctx.nodeVersion ?? process.version;
-  const git = run("git", ["--version"]);
-  const ffmpeg = run("ffmpeg", ["-version"]);
-  const ffprobe = run("ffprobe", ["-version"]);
-  const im = probeImageMagick(run, osName);
+  const probeBin = (bin, args) => {
+    const res = run(bin, args);
+    if (res.ok) return { ok: true, out: res.out };
+    return res.blocked && findOnPath(bin, env, osName, check) ? { ok: true, out: "detected-on-PATH (sandboxed)" } : res;
+  };
+  const git = probeBin("git", ["--version"]);
+  const ffmpeg = probeBin("ffmpeg", ["-version"]);
+  const ffprobe = probeBin("ffprobe", ["-version"]);
+  let im = probeImageMagick(run, osName);
+  if (!im.available && (git.out.includes("sandboxed") || run("magick", ["-version"]).blocked) && findOnPath("magick", env, osName, check)) {
+    im = { available: true, bin: "magick", blockedWindowsConvert: false };
+  }
   const cjkFont = probeCjkFont({ platform: osName, exists: check, run });
   const workspace = resolveRecommendedWorkspace(ctx);
   const aiClients = detectAiClients(ctx);
@@ -214,24 +220,12 @@ export function runProbe(ctx = {}) {
     schema: "blog-autopilot-probe-v1",
     readOnly: true,
     os: osName,
-    node: {
-      version: nodeVer,
-      meetsMinimum: meetsMinNodeVersion(nodeVer),
-      meetsBuilderMinimum: meetsBuilderNodeVersion(nodeVer),
-    },
+    node: { version: nodeVer, meetsMinimum: meetsMinNodeVersion(nodeVer), meetsBuilderMinimum: meetsBuilderNodeVersion(nodeVer) },
     git: { available: git.ok, version: git.out.split("\n")[0] || null },
-    media: {
-      ffmpeg: ffmpeg.ok,
-      ffprobe: ffprobe.ok,
-      imageMagick: im,
-      cjkFont,
-      p0Ready: ffmpeg.ok && ffprobe.ok && im.available && cjkFont,
-    },
+    media: { ffmpeg: ffmpeg.ok, ffprobe: ffprobe.ok, imageMagick: im, cjkFont, p0Ready: ffmpeg.ok && ffprobe.ok && im.available && cjkFont },
     workspace,
     aiClients,
-    collisions: {
-      antigravityTargetPluginExists: check(pluginDir),
-    },
+    collisions: { antigravityTargetPluginExists: check(pluginDir) },
   };
 }
 
