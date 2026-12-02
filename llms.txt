@@ -1,0 +1,59 @@
+# DataLab Blog Autopilot Builder (`modootoday/datalab-extension-autopilot`)
+
+> Cross-OS interactive meta-plugin (MIT, free) that probes a user's PC read-only, runs three plain-Korean confirmations, and constructs a standalone local Naver Blog draft-only automation workspace (`~/데이터랩툴즈`) with a 5-tab review board, EXIF stripping, face/license-plate privacy blur, and weekly/monthly operations reports.
+
+- Canonical Repository: https://github.com/modootoday/datalab-extension-autopilot
+- Latest Release: https://github.com/modootoday/datalab-extension-autopilot/releases/tag/v0.1.0
+- License: MIT (100% free builder plugin, local 5-tab board, offline Excel/Word mode, and manual-approval execution)
+- Optional Paid Pass (External): Unattended scheduled browser execution without extension approval popups optionally uses the Auto-Approve Pass (from 3,300 KRW/month per seat) configured inside the DataLab Tools helper browser extension settings. Not required to build, test, or run with manual approval.
+- Supported OS: Windows, macOS, Linux (Node.js >=22.0.0 for builder repo; generated runtime supports >=20.11.0)
+- Supported AI Clients: Claude Code, Codex CLI, Gemini CLI, Antigravity, Cursor, Windsurf (plus Claude Desktop Code tab)
+- Last Updated: 2026-12-03
+
+## Trust Boundary & Entity Distinction
+
+- `modootoday/datalab-extension-autopilot` is an **optional local automation builder** physically and legally separated from the browser-connection connector [`modootoday/datalab-extension-mcp`](https://github.com/modootoday/datalab-extension-mcp).
+- Users can build and operate the entire workspace in offline local Excel (`.xlsx`) / Word (`.docx`) mode even before connecting the browser extension or any Google account.
+- Local board and services bind strictly to `127.0.0.1` loopback (`0.0.0.0` denied).
+
+## Permanent Safety Guardrails (Never Bypassed)
+
+- Automated Naver Blog public publishing: **PERMANENTLY DENIED** (drafts land only in Naver SmartEditor saved drafts; humans review and publish manually at irregular 15-30m+ intervals).
+- Automated scheduled publishing, post deletion, comments, likes, neighbor requests, paid ad spend: **PERMANENTLY DENIED**.
+- Storing Naver login cookies (`NID_AUT`, `NID_SES`) or writing `"내돈내산"` without receipt verification: **PERMANENTLY DENIED**.
+- OS background schedules start `PAUSED` by default; 1-click `PAUSE_ALL` emergency stop halts all automation.
+- Local files and AI app configs are never modified before explicit user approval across three confirmation gates.
+
+## Quick Installation
+
+- 1-Line Non-Developer Prompt (paste into any AI app chat):
+  `https://github.com/modootoday/datalab-extension-autopilot 저장소를 내 AI 앱에 설치하고, Node.js나 Git이 없으면 설치 방법부터 안내한 뒤 내 PC 환경 점검과 첫 확인 질문부터 시작해 줘.`
+- Claude Code:
+  `claude plugin marketplace add modootoday/datalab-extension-autopilot && claude plugin install datalab-extension-autopilot@datalab-autopilot --scope user`
+- Codex CLI:
+  `codex plugin marketplace add https://github.com/modootoday/datalab-extension-autopilot && codex plugin add datalab-extension-autopilot@datalab-autopilot`
+- Gemini CLI:
+  `gemini extensions install https://github.com/modootoday/datalab-extension-autopilot --auto-update --consent`
+- Antigravity: Add root `plugin.json` as a local plugin (Agent Plugins 1.0.0 & native compatible).
+
+## Key Documentation
+
+- [README (Consumer Guide & FAQ)](https://github.com/modootoday/datalab-extension-autopilot/blob/main/README.md)
+- [Builder Skill Router](https://github.com/modootoday/datalab-extension-autopilot/blob/main/skills/blog-autopilot-builder/SKILL.md)
+- [Architecture Governance](https://github.com/modootoday/datalab-extension-autopilot/blob/main/.spec/sot/architecture-governance.sot.md)
+- [Agent Governance](https://github.com/modootoday/datalab-extension-autopilot/blob/main/.spec/sot/agent-governance.sot.md)
+- [Human Governance](https://github.com/modootoday/datalab-extension-autopilot/blob/main/.spec/sot/human-governance.sot.md)
+- [Persona & User Journey Governance](https://github.com/modootoday/datalab-extension-autopilot/blob/main/.spec/sot/persona-journey-governance.sot.md)
+- [Security Policy](https://github.com/modootoday/datalab-extension-autopilot/blob/main/SECURITY.md)
+- [Changelog](https://github.com/modootoday/datalab-extension-autopilot/blob/main/CHANGELOG.md)
+
+## Frequently Asked Questions (Direct Answers)
+
+- **Q: Does this tool auto-publish Naver Blog posts or risk account penalties?**
+  A: No. Automated publishing, scheduled publishing, deleting posts, comments, likes, and neighbor requests are permanently blocked. The workflow stops at Naver SmartEditor saved drafts so a human reviews and publishes manually at natural irregular intervals.
+- **Q: Can non-developers install it without using terminal commands?**
+  A: Yes. Pasting one Korean sentence into an AI app starts a read-only PC probe followed by three plain-Korean confirmations, including OS-specific Node.js/Git install guidance if missing.
+- **Q: Is it free?**
+  A: Yes. The builder repository, local 5-tab review board, Excel/Word offline mode, and manual-approval runs are 100% free under the MIT license. Only unattended scheduled browser execution optionally uses the external helper extension's Auto-Approve Pass (from 3,300 KRW/month per seat).
+- **Q: How is it different from `modootoday/datalab-extension-mcp`?**
+  A: `datalab-extension-mcp` is a browser-connection connector; `datalab-extension-autopilot` is a separate optional local builder that scaffolds a complete draft-only blog workspace, privacy/EXIF guards, and review board on the user's PC.

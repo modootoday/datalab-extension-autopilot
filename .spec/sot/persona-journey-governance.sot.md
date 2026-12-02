@@ -3,7 +3,7 @@ id: sot:root/persona-journey-governance
 title: "Persona and User Journey Governance: Public Surface and Consumer Contracts"
 status: active
 created: 2026-12-02T13:24:34Z
-updated: 2026-12-02T14:25:00Z
+updated: 2026-12-03T01:05:00Z
 verify:
   - npm run check:public-surface
   - npm run check:governance
@@ -11,6 +11,8 @@ verify:
 rel:
   governs:
     - README.md
+    - llms.txt
+    - docs/social
     - CODE_OF_CONDUCT.md
     - CONTRIBUTING.md
     - SECURITY.md
