@@ -12,7 +12,7 @@ import {
   repoRootFrom,
   walkFiles,
 } from "./lib/fs-utils.mjs";
-import { extractHeadingSlugs, extractMarkdownLinks, stripBalancedDetails } from "./lib/markdown-utils.mjs";
+import { extractHeadingSlugs, extractMarkdownLinks, findBrokenStrongMarkdown, stripBalancedDetails } from "./lib/markdown-utils.mjs";
 
 const REQUIRED_PUBLIC_FILES = [
   "README.md",
@@ -168,7 +168,11 @@ function checkPublicDocLinks(rootDir, errors) {
     const abs = join(rootDir, rel);
     if (!isRegularFile(abs)) continue;
     count += 1;
-    for (const { token, filePart, anchor } of extractMarkdownLinks(readText(abs))) {
+    const content = readText(abs);
+    for (const broken of findBrokenStrongMarkdown(content)) {
+      errors.push(`broken CommonMark bold in ${rel} (use <strong>): ${broken}`);
+    }
+    for (const { token, filePart, anchor } of extractMarkdownLinks(content)) {
       const unsafe = Boolean(filePart) && (isAbsolute(filePart) || /^[A-Za-z]:/.test(filePart));
       const target = filePart ? resolve(dirname(abs), filePart) : abs;
       if (unsafe || !isPathInside(rootDir, target)) {

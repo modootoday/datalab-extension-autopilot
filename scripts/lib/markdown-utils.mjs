@@ -145,3 +145,16 @@ export function stripBalancedDetails(markdown) {
   if (blockCount < 1) return { ok: false, blockCount: 0, stripped: out, error: "missing <details>...</details> developer appendix" };
   return { ok: true, blockCount, stripped: out };
 }
+
+/**
+ * Detect CommonMark `**...**` strong spans that fail to render on GitHub when closing `**`
+ * follows punctuation and is directly followed by a letter/digit (e.g. `**무료(MIT)**입니다`).
+ * @param {string} markdown
+ * @returns {string[]}
+ */
+export function findBrokenStrongMarkdown(markdown) {
+  if (typeof markdown !== "string") return [];
+  const { masked } = scanMarkdown(markdown);
+  const re = /\*\*[^*\r\n]+[)\]}'"»”’!?.,:;]\*\*(?=[\p{L}\p{N}])/gu;
+  return [...masked.matchAll(re)].map((m) => m[0]);
+}

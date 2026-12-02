@@ -6,7 +6,12 @@ import { describe, it } from "node:test";
 import { checkPublicSurface } from "../scripts/check-public-surface.mjs";
 import { checkStagedLinks } from "../scripts/check-staged-links.mjs";
 import { readJson, repoRootFrom, writeJson } from "../scripts/lib/fs-utils.mjs";
-import { extractHeadingSlugs, extractMarkdownLinks, stripBalancedDetails } from "../scripts/lib/markdown-utils.mjs";
+import {
+  extractHeadingSlugs,
+  extractMarkdownLinks,
+  findBrokenStrongMarkdown,
+  stripBalancedDetails,
+} from "../scripts/lib/markdown-utils.mjs";
 
 const ROOT = repoRootFrom(import.meta.url, 1);
 
@@ -77,6 +82,9 @@ describe("check-public-surface consumer UX, transparency, staged links, and pers
       extractMarkdownLinks('<picture><source srcset="./assets/a.svg 1x, ./assets/b.svg 2x"><img src="./assets/c.svg"></picture>').map((l) => l.filePart),
       ["./assets/a.svg", "./assets/b.svg", "./assets/c.svg"],
     );
+    assert.deepEqual(findBrokenStrongMarkdown("혜택은 **100% 무료(MIT)**입니다."), ["**100% 무료(MIT)**"]);
+    assert.deepEqual(findBrokenStrongMarkdown("혜택은 <strong>100% 무료(MIT)</strong>입니다."), []);
+    assert.deepEqual(findBrokenStrongMarkdown("```md\n**100% 무료(MIT)**입니다\n```"), []);
 
     const stageOuter = mkdtempSync(join(tmpdir(), "autopilot-stage-wrap-"));
     const stage = join(stageOuter, "stage");
@@ -122,7 +130,7 @@ describe("check-public-surface consumer UX, transparency, staged links, and pers
       const leakedPosix = `/${"Use"}${"rs"}/홍길동`;
       writeFileSync(
         join(tmp, "README.md"),
-        `# Bad\n<details><details><summary>nested</summary></details></details>\nMCP_서버 at ${leakedPosix} [bad](#fake-anchor) [x](nope.md) [esc](../outside.md).\n`,
+        `# Bad\n<details><details><summary>nested</summary></details></details>\nMCP_서버 **100% 무료(MIT)**입니다 at ${leakedPosix} [bad](#fake-anchor) [x](nope.md) [esc](../outside.md).\n`,
       );
       const pj = readJson(join(tmp, "plugin.json"));
       pj.suggestedPrompts = ["MCP_서버 설정해 줘"];
@@ -145,6 +153,7 @@ describe("check-public-surface consumer UX, transparency, staged links, and pers
       assert.equal(res.errors.some((e) => e.includes("interface.defaultPrompt leaks")), true);
       assert.equal(res.errors.some((e) => e.includes("valid @owner handle")), true);
       assert.equal(res.errors.some((e) => e.includes("broken markdown anchor")), true);
+      assert.equal(res.errors.some((e) => e.includes("broken CommonMark bold")), true);
       assert.equal(res.errors.some((e) => e.includes("broken relative link")), true);
       assert.equal(res.errors.some((e) => e.includes("escapes repository root")), true);
       assert.equal(res.errors.some((e) => e.includes("PASS criterion")), true);
