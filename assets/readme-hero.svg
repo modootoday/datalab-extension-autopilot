@@ -1,0 +1,193 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 380" width="1200" height="380" role="img" aria-label="데이터랩 블로그 오토파일럿 빌더 히어로 배너">
+  <defs>
+    <linearGradient id="heroBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#070D19" />
+      <stop offset="55%" stop-color="#0D1629" />
+      <stop offset="100%" stop-color="#0A1B2A" />
+    </linearGradient>
+    <linearGradient id="borderGlow" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#03C75A" stop-opacity="0.55" />
+      <stop offset="50%" stop-color="#38BDF8" stop-opacity="0.32" />
+      <stop offset="100%" stop-color="#1E293B" stop-opacity="0.8" />
+    </linearGradient>
+    <linearGradient id="brandGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#03C75A" />
+      <stop offset="100%" stop-color="#0EA5E9" />
+    </linearGradient>
+    <linearGradient id="titleAccent" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#34D399" />
+      <stop offset="55%" stop-color="#03C75A" />
+      <stop offset="100%" stop-color="#38BDF8" />
+    </linearGradient>
+    <linearGradient id="termBg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#111C33" stop-opacity="0.95" />
+      <stop offset="100%" stop-color="#0B1324" stop-opacity="0.98" />
+    </linearGradient>
+    <linearGradient id="scanSweep" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#03C75A" stop-opacity="0" />
+      <stop offset="50%" stop-color="#34D399" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#03C75A" stop-opacity="0" />
+    </linearGradient>
+    <radialGradient id="orbGreen" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#03C75A" stop-opacity="0.26" />
+      <stop offset="100%" stop-color="#03C75A" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="orbBlue" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#0EA5E9" stop-opacity="0.24" />
+      <stop offset="100%" stop-color="#0EA5E9" stop-opacity="0" />
+    </radialGradient>
+    <pattern id="dotGrid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#94A3B8" fill-opacity="0.12" />
+    </pattern>
+    <clipPath id="heroClip">
+      <rect x="0" y="0" width="1200" height="380" rx="22" />
+    </clipPath>
+    <clipPath id="termClip">
+      <rect x="688" y="34" width="468" height="312" rx="16" />
+    </clipPath>
+    <style>
+      .sans { font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+      .mono { font-family: 'Cascadia Code', 'JetBrains Mono', 'SFMono-Regular', Consolas, monospace; }
+      .pulse { animation: pulseFade 2.6s ease-in-out infinite; }
+      .orb1 { animation: floatOrb1 9s ease-in-out infinite; }
+      .orb2 { animation: floatOrb2 11s ease-in-out infinite; }
+      .sweep { animation: scanDown 4.4s ease-in-out infinite; }
+      .flowLine { stroke-dasharray: 6 6; animation: dashFlow 2.2s linear infinite; }
+      .step1 { animation: stepReveal 6s ease-in-out infinite; }
+      .step2 { animation: stepReveal 6s ease-in-out 0.6s infinite; }
+      .step3 { animation: stepReveal 6s ease-in-out 1.2s infinite; }
+      .step4 { animation: stepReveal 6s ease-in-out 1.8s infinite; }
+      @keyframes pulseFade { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+      @keyframes floatOrb1 { 0%, 100% { transform: translate(0px, 0px); } 50% { transform: translate(22px, -14px); } }
+      @keyframes floatOrb2 { 0%, 100% { transform: translate(0px, 0px); } 50% { transform: translate(-20px, 16px); } }
+      @keyframes scanDown { 0% { transform: translateY(0px); opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { transform: translateY(175px); opacity: 0; } }
+      @keyframes dashFlow { to { stroke-dashoffset: -24; } }
+      @keyframes stepReveal { 0%, 100% { opacity: 0.88; } 50% { opacity: 1; } }
+      @media (prefers-reduced-motion: reduce) {
+        .pulse, .orb1, .orb2, .sweep, .flowLine, .step1, .step2, .step3, .step4 { animation: none; }
+      }
+    </style>
+  </defs>
+
+  <g clip-path="url(#heroClip)">
+    <rect width="1200" height="380" fill="url(#heroBg)" />
+    <rect width="1200" height="380" fill="url(#dotGrid)" />
+    <circle class="orb1" cx="190" cy="70" r="240" fill="url(#orbGreen)" />
+    <circle class="orb2" cx="1050" cy="310" r="270" fill="url(#orbBlue)" />
+
+    <!-- Subtle top accent bar -->
+    <rect x="0" y="0" width="1200" height="3" fill="url(#titleAccent)" opacity="0.85" />
+
+    <!-- Left Column: Brand + Headline + Badges -->
+    <g transform="translate(52, 42)">
+      <!-- Eyebrow pill -->
+      <rect x="0" y="0" width="328" height="30" rx="15" fill="#0F2922" stroke="#03C75A" stroke-opacity="0.45" />
+      <circle class="pulse" cx="18" cy="15" r="4.5" fill="#34D399" />
+      <text x="32" y="19.5" class="mono" font-size="11.5" font-weight="600" fill="#6EE7B7" letter-spacing="0.5">CROSS-OS BUILDER · WIN · MACOS · LINUX</text>
+
+      <!-- Logo mark + Main Title -->
+      <g transform="translate(0, 52)">
+        <rect x="0" y="2" width="56" height="56" rx="14" fill="url(#brandGrad)" />
+        <rect x="13" y="17" width="30" height="24" rx="4" fill="none" stroke="#FFFFFF" stroke-width="2.8" />
+        <line x1="19" y1="26" x2="37" y2="26" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" />
+        <line x1="19" y1="33" x2="29" y2="33" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" />
+        <circle cx="36" cy="33" r="3" fill="#FFFFFF" />
+        <line x1="28" y1="9" x2="28" y2="14" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" opacity="0.85" />
+        <line x1="28" y1="44" x2="28" y2="49" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" opacity="0.85" />
+
+        <text x="72" y="30" class="sans" font-size="33" font-weight="800" fill="#F8FAFC" letter-spacing="-0.6">데이터랩 블로그</text>
+        <text x="72" y="68" class="sans" font-size="33" font-weight="800" fill="url(#titleAccent)" letter-spacing="-0.6">오토파일럿 빌더</text>
+      </g>
+
+      <!-- Subtitle -->
+      <text x="0" y="158" class="sans" font-size="16" font-weight="500" fill="#CBD5E1">터미널·코딩 몰라도 AI 앱에 한 줄만 붙여넣으면 완성되는</text>
+      <text x="0" y="184" class="sans" font-size="16" font-weight="500" fill="#94A3B8">네이버 블로그 무인 임시저장 · 5탭 검수 보드 · 운영 리포트 구축 플러그인</text>
+
+      <!-- Bottom Status Pills (2x2 clean grid) -->
+      <g transform="translate(0, 214)">
+        <rect x="0" y="0" width="198" height="36" rx="10" fill="#111C31" stroke="#1E293B" />
+        <circle cx="18" cy="18" r="4.5" fill="#F43F5E" />
+        <text x="31" y="22.5" class="sans" font-size="13" font-weight="700" fill="#F1F5F9">자동 발행 영구 차단</text>
+
+        <rect x="210" y="0" width="186" height="36" rx="10" fill="#111C31" stroke="#1E293B" />
+        <circle cx="228" cy="18" r="4.5" fill="#F59E0B" />
+        <text x="241" y="22.5" class="sans" font-size="13" font-weight="700" fill="#F1F5F9">기본 PAUSED 시작</text>
+
+        <rect x="408" y="0" width="174" height="36" rx="10" fill="#111C31" stroke="#1E293B" />
+        <circle cx="426" cy="18" r="4.5" fill="#03C75A" />
+        <text x="439" y="22.5" class="sans" font-size="13" font-weight="700" fill="#F1F5F9">100% 무료 (MIT)</text>
+
+        <rect x="0" y="46" width="286" height="36" rx="10" fill="#111C31" stroke="#1E293B" />
+        <circle cx="18" cy="64" r="4.5" fill="#38BDF8" />
+        <text x="31" y="68.5" class="sans" font-size="13" font-weight="600" fill="#CBD5E1">3단계 한국어 확인 전 로컬 변경 0건</text>
+
+        <rect x="298" y="46" width="284" height="36" rx="10" fill="#111C31" stroke="#1E293B" />
+        <circle cx="316" cy="64" r="4.5" fill="#A78BFA" />
+        <text x="329" y="68.5" class="sans" font-size="13" font-weight="600" fill="#CBD5E1">Claude · Codex · Gemini · AGY 호환</text>
+      </g>
+    </g>
+
+    <!-- Connector line between left and right -->
+    <path class="flowLine" d="M 646 190 L 686 190" stroke="#34D399" stroke-width="2" fill="none" opacity="0.7" />
+    <circle r="3.5" fill="#34D399">
+      <animateMotion dur="1.8s" repeatCount="indefinite" path="M 646 190 L 686 190" />
+    </circle>
+
+    <!-- Right Column: Animated Live Setup Preview Card -->
+    <g clip-path="url(#termClip)">
+      <rect x="688" y="34" width="468" height="312" rx="16" fill="url(#termBg)" />
+
+      <!-- Window Title Bar -->
+      <rect x="688" y="34" width="468" height="38" fill="#16223A" />
+      <circle cx="710" cy="53" r="5" fill="#F43F5E" opacity="0.85" />
+      <circle cx="728" cy="53" r="5" fill="#F59E0B" opacity="0.85" />
+      <circle cx="746" cy="53" r="5" fill="#03C75A" opacity="0.85" />
+      <text x="768" y="57.5" class="sans" font-size="12.5" font-weight="700" fill="#CBD5E1">AI 앱 대화창 · 한 줄 자동 세팅</text>
+      <rect x="1038" y="43" width="104" height="20" rx="10" fill="#0F2922" stroke="#03C75A" stroke-opacity="0.5" />
+      <circle class="pulse" cx="1050" cy="53" r="3.2" fill="#34D399" />
+      <text x="1060" y="57" class="mono" font-size="10" font-weight="700" fill="#6EE7B7">READ-ONLY</text>
+
+      <!-- User Prompt Bubble -->
+      <rect x="708" y="86" width="428" height="48" rx="10" fill="#1E2D4B" stroke="#38BDF8" stroke-opacity="0.35" />
+      <text x="722" y="106" class="mono" font-size="10.5" font-weight="700" fill="#38BDF8">USER PROMPT</text>
+      <text x="722" y="124" class="sans" font-size="12.5" font-weight="600" fill="#F8FAFC">"한 줄 복사 붙여넣기 → 내 PC 진단과 첫 확인부터 시작해 줘"</text>
+
+      <!-- Animated Scan Sweep Overlay -->
+      <rect class="sweep" x="708" y="148" width="428" height="26" rx="6" fill="url(#scanSweep)" />
+
+      <!-- 4 Live Execution Steps -->
+      <g class="step1" transform="translate(708, 150)">
+        <rect x="0" y="0" width="428" height="36" rx="9" fill="#0E1A2F" stroke="#1E293B" />
+        <circle cx="18" cy="18" r="8" fill="#03C75A" fill-opacity="0.2" />
+        <path d="M14.5 18 l2.5 2.5 l4.5 -5" fill="none" stroke="#34D399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+        <text x="34" y="22.5" class="sans" font-size="12.5" font-weight="600" fill="#E2E8F0">OS·클라우드 회피 진단 → 안전 폴더</text>
+        <text x="414" y="22.5" text-anchor="end" class="sans" font-size="12" font-weight="700" fill="#34D399">~/데이터랩툴즈</text>
+      </g>
+
+      <g class="step2" transform="translate(708, 194)">
+        <rect x="0" y="0" width="428" height="36" rx="9" fill="#0E1A2F" stroke="#1E293B" />
+        <circle cx="18" cy="18" r="8" fill="#38BDF8" fill-opacity="0.2" />
+        <path d="M14.5 18 l2.5 2.5 l4.5 -5" fill="none" stroke="#38BDF8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+        <text x="34" y="22.5" class="sans" font-size="12.5" font-weight="600" fill="#E2E8F0">쉬운 한국어 확인 3회 (승인 전 변경 없음)</text>
+        <text x="414" y="22.5" text-anchor="end" class="mono" font-size="11" font-weight="700" fill="#38BDF8">HARD STOP</text>
+      </g>
+
+      <g class="step3" transform="translate(708, 238)">
+        <rect x="0" y="0" width="428" height="36" rx="9" fill="#0E1A2F" stroke="#1E293B" />
+        <circle cx="18" cy="18" r="8" fill="#A78BFA" fill-opacity="0.2" />
+        <path d="M14.5 18 l2.5 2.5 l4.5 -5" fill="none" stroke="#C4B5FD" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+        <text x="34" y="22.5" class="sans" font-size="12.5" font-weight="600" fill="#E2E8F0">5탭 검수 보드 · 초상권 모자이크 · EXIF 제거</text>
+        <text x="414" y="22.5" text-anchor="end" class="mono" font-size="11" font-weight="700" fill="#C4B5FD">127.0.0.1</text>
+      </g>
+
+      <g class="step4" transform="translate(708, 282)">
+        <rect x="0" y="0" width="428" height="44" rx="10" fill="#0D261F" stroke="#03C75A" stroke-opacity="0.55" />
+        <circle class="pulse" cx="20" cy="22" r="5" fill="#03C75A" />
+        <text x="34" y="20" class="sans" font-size="13" font-weight="800" fill="#ECFDF5">네이버 블로그 임시저장함 안전 저장 완료</text>
+        <text x="34" y="36" class="sans" font-size="11.5" font-weight="500" fill="#6EE7B7">발행은 내가 편한 시간에 5분 검수 후 직접 클릭</text>
+      </g>
+    </g>
+    <rect x="688" y="34" width="468" height="312" rx="16" fill="none" stroke="#334155" stroke-width="1.2" />
+  </g>
+  <rect x="0.75" y="0.75" width="1198.5" height="378.5" rx="22" fill="none" stroke="url(#borderGlow)" stroke-width="1.5" />
+</svg>

@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="1200" height="320" role="img" aria-label="처음 설치부터 주간 무인 운영까지 4단계 사용자 여정">
+  <defs>
+    <linearGradient id="jBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#090F1D" />
+      <stop offset="100%" stop-color="#0F182B" />
+    </linearGradient>
+    <linearGradient id="jStroke" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38BDF8" />
+      <stop offset="38%" stop-color="#2DD4BF" />
+      <stop offset="72%" stop-color="#03C75A" />
+      <stop offset="100%" stop-color="#F59E0B" />
+    </linearGradient>
+    <linearGradient id="cardBg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#131F36" />
+      <stop offset="100%" stop-color="#0D1628" />
+    </linearGradient>
+    <style>
+      .sans { font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+      .mono { font-family: 'Cascadia Code', 'JetBrains Mono', 'SFMono-Regular', Consolas, monospace; }
+      .pipe { stroke-dasharray: 6 6; animation: pipeMove 1.8s linear infinite; }
+      .pulse { animation: softPulse 2.8s ease-in-out infinite; }
+      .prog { animation: progSlide 3.6s ease-in-out infinite; }
+      @keyframes pipeMove { to { stroke-dashoffset: -24; } }
+      @keyframes softPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+      @keyframes progSlide { 0% { width: 42px; } 50% { width: 204px; } 100% { width: 42px; } }
+      @media (prefers-reduced-motion: reduce) {
+        .pipe, .pulse, .prog { animation: none; }
+      }
+    </style>
+  </defs>
+
+  <rect width="1200" height="320" rx="20" fill="url(#jBg)" stroke="#1E293B" stroke-width="1.5" />
+
+  <!-- Header -->
+  <text x="38" y="42" class="sans" font-size="18" font-weight="800" fill="#F8FAFC">처음 설치부터 매일 운영까지 · 4단계 사용자 여정</text>
+  <rect x="974" y="22" width="188" height="28" rx="14" fill="#10291F" stroke="#03C75A" stroke-opacity="0.5" />
+  <circle class="pulse" cx="991" cy="36" r="4" fill="#34D399" />
+  <text x="1003" y="40.5" class="sans" font-size="12" font-weight="700" fill="#6EE7B7">주간 사람 투입 5~10분</text>
+
+  <!-- Animated connector lines between cards -->
+  <path id="p12" class="pipe" d="M 294 180 L 326 180" stroke="#38BDF8" stroke-width="2.2" fill="none" />
+  <path id="p23" class="pipe" d="M 584 180 L 616 180" stroke="#2DD4BF" stroke-width="2.2" fill="none" />
+  <path id="p34" class="pipe" d="M 874 180 L 906 180" stroke="#03C75A" stroke-width="2.2" fill="none" />
+
+  <circle r="4" fill="#38BDF8">
+    <animateMotion dur="1.6s" begin="-0.1s" repeatCount="indefinite" path="M 294 180 L 326 180" />
+  </circle>
+  <circle r="4" fill="#2DD4BF">
+    <animateMotion dur="1.6s" begin="-0.6s" repeatCount="indefinite" path="M 584 180 L 616 180" />
+  </circle>
+  <circle r="4" fill="#34D399">
+    <animateMotion dur="1.6s" begin="-1.1s" repeatCount="indefinite" path="M 874 180 L 906 180" />
+  </circle>
+
+  <!-- Stage 1 -->
+  <g transform="translate(36, 68)">
+    <rect width="258" height="222" rx="16" fill="url(#cardBg)" stroke="#38BDF8" stroke-opacity="0.45" stroke-width="1.2" />
+    <rect x="20" y="0" width="218" height="3.5" rx="1.75" fill="#38BDF8" />
+    <rect x="18" y="20" width="76" height="24" rx="8" fill="#0F2844" />
+    <text x="30" y="36" class="mono" font-size="11.5" font-weight="700" fill="#7DD3FC">STEP 01</text>
+    <text x="240" y="36" text-anchor="end" class="sans" font-size="12" font-weight="700" fill="#94A3B8">약 10분</text>
+
+    <text x="18" y="74" class="sans" font-size="18" font-weight="800" fill="#F8FAFC">첫날 원클릭 설치</text>
+    <text x="18" y="102" class="sans" font-size="13" fill="#CBD5E1">• AI 채팅창에 한 줄 붙여넣기</text>
+    <text x="18" y="126" class="sans" font-size="13" fill="#CBD5E1">• 쉬운 한국어 확인 질문 3번</text>
+    <text x="18" y="150" class="sans" font-size="13" fill="#CBD5E1">• OneDrive·iCloud 자동 회피</text>
+
+    <rect x="18" y="174" width="222" height="30" rx="8" fill="#0B1424" stroke="#1E293B" />
+    <text x="30" y="193.5" class="sans" font-size="12" font-weight="700" fill="#7DD3FC">데이터랩툴즈 안전 폴더 생성</text>
+  </g>
+
+  <!-- Stage 2 -->
+  <g transform="translate(326, 68)">
+    <rect width="258" height="222" rx="16" fill="url(#cardBg)" stroke="#2DD4BF" stroke-opacity="0.45" stroke-width="1.2" />
+    <rect x="20" y="0" width="218" height="3.5" rx="1.75" fill="#2DD4BF" />
+    <rect x="18" y="20" width="76" height="24" rx="8" fill="#0D2D31" />
+    <text x="30" y="36" class="mono" font-size="11.5" font-weight="700" fill="#5EEAD4">STEP 02</text>
+    <text x="240" y="36" text-anchor="end" class="sans" font-size="12" font-weight="700" fill="#94A3B8">선택 · 0~2분</text>
+
+    <text x="18" y="74" class="sans" font-size="18" font-weight="800" fill="#F8FAFC">평일 틈틈이 드롭</text>
+    <text x="18" y="102" class="sans" font-size="13" fill="#CBD5E1">• 사진·영수증·메모 던져두기</text>
+    <text x="18" y="126" class="sans" font-size="13" fill="#CBD5E1">• 바탕화면 바로가기 drafts/</text>
+    <text x="18" y="150" class="sans" font-size="13" fill="#CBD5E1">• 비워둬도 트렌드 자동 발굴</text>
+
+    <rect x="18" y="174" width="222" height="30" rx="8" fill="#0B1424" stroke="#1E293B" />
+    <text x="30" y="193.5" class="sans" font-size="12" font-weight="700" fill="#5EEAD4">부담 0 · 소재 없으면 자동 탐색</text>
+  </g>
+
+  <!-- Stage 3 -->
+  <g transform="translate(616, 68)">
+    <rect width="258" height="222" rx="16" fill="url(#cardBg)" stroke="#03C75A" stroke-opacity="0.6" stroke-width="1.4" />
+    <rect x="20" y="0" width="218" height="3.5" rx="1.75" fill="#03C75A" />
+    <rect x="18" y="20" width="76" height="24" rx="8" fill="#0D2E22" />
+    <text x="30" y="36" class="mono" font-size="11.5" font-weight="700" fill="#34D399">STEP 03</text>
+    <text x="240" y="36" text-anchor="end" class="sans" font-size="12" font-weight="700" fill="#34D399">금~일 AI 자동</text>
+
+    <text x="18" y="74" class="sans" font-size="18" font-weight="800" fill="#F8FAFC">주말 무인 제작</text>
+    <text x="18" y="102" class="sans" font-size="13" fill="#CBD5E1">• 출처 교차검증 · 공정위 점검</text>
+    <text x="18" y="126" class="sans" font-size="13" fill="#CBD5E1">• 얼굴·번호판 모자이크·EXIF 제거</text>
+    <text x="18" y="150" class="sans" font-size="13" fill="#CBD5E1">• 네이버 임시저장함 안전 적재</text>
+
+    <!-- Animated progress pill -->
+    <rect x="18" y="174" width="222" height="30" rx="8" fill="#0B1424" stroke="#03C75A" stroke-opacity="0.4" />
+    <rect class="prog" x="22" y="197" width="120" height="3" rx="1.5" fill="#03C75A" />
+    <text x="30" y="192" class="sans" font-size="12" font-weight="700" fill="#6EE7B7">임시저장 초안 완성 후 알림</text>
+  </g>
+
+  <!-- Stage 4 -->
+  <g transform="translate(906, 68)">
+    <rect width="258" height="222" rx="16" fill="url(#cardBg)" stroke="#F59E0B" stroke-opacity="0.5" stroke-width="1.2" />
+    <rect x="20" y="0" width="218" height="3.5" rx="1.75" fill="#F59E0B" />
+    <rect x="18" y="20" width="76" height="24" rx="8" fill="#32230E" />
+    <text x="30" y="36" class="mono" font-size="11.5" font-weight="700" fill="#FBBF24">STEP 04</text>
+    <text x="240" y="36" text-anchor="end" class="sans" font-size="12" font-weight="700" fill="#FBBF24">주 5~10분</text>
+
+    <text x="18" y="74" class="sans" font-size="18" font-weight="800" fill="#F8FAFC">검수 &amp; 직접 발행</text>
+    <text x="18" y="102" class="sans" font-size="13" fill="#CBD5E1">• 5탭 보드 · 운영 리포트 확인</text>
+    <text x="18" y="126" class="sans" font-size="13" fill="#CBD5E1">• 15~30분+ 간격 직접 발행</text>
+    <text x="18" y="150" class="sans" font-size="13" fill="#CBD5E1">• 1클릭 비상정지 PAUSE_ALL</text>
+
+    <rect x="18" y="174" width="222" height="30" rx="8" fill="#0B1424" stroke="#1E293B" />
+    <text x="30" y="193.5" class="sans" font-size="12" font-weight="700" fill="#FCD34D">최종 발행 권한은 100% 사람</text>
+  </g>
+
+  <!-- Subtle bottom gradient progress rail -->
+  <rect x="36" y="304" width="1128" height="3" rx="1.5" fill="url(#jStroke)" opacity="0.6" />
+</svg>
