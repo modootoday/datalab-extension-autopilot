@@ -11,7 +11,7 @@ const FORBIDDEN_PERSONAL_ENTRIES = [
   "drafts", "board", "profiles", "reports", "backups", ".runtime", ".datalab-workspace.local.json", ".env",
 ];
 const REQUIRED_PLUGIN_FILES = [
-  "plugin.json", ".claude-plugin/plugin.json", "mcp_config.json", "hooks.json", "governance.json",
+  "plugin.json", ".claude-plugin/plugin.json", ".codex-plugin/plugin.json", "mcp_config.json", "hooks.json", "governance.json",
   "hooks/policy-hook-entry.mjs", "rules/AGENTS.md", "docs/INSTALL_GUIDE.md",
   "docs/TROUBLESHOOTING.md", "docs/ROLLBACK_GUIDE.md", "assets/logo.svg", "spec.toml",
 ];
@@ -112,15 +112,12 @@ function checkManifestsAndConfigs(pRoot, errors) {
     const logoUnsafe = !logoStr || isAbsolute(logoStr) || /^[A-Za-z]:/.test(logoStr) || logoStr.startsWith("\\\\");
     const logoAbs = logoUnsafe ? "" : resolve(pRoot, logoStr);
     const logoRel = logoAbs ? relative(pRoot, logoAbs).replace(/\\/g, "/") : "";
-    const logoSt = logoAbs ? safeLstat(logoAbs) : null;
     let logoRealOk = false;
-    if (!logoUnsafe && logoSt?.isFile()) {
+    if (!logoUnsafe && safeLstat(logoAbs)?.isFile()) {
       try {
         const realRel = relative(realpathSync(pRoot), realpathSync(logoAbs)).replace(/\\/g, "/");
         logoRealOk = Boolean(realRel) && !realRel.startsWith("..") && !isAbsolute(realRel) && !/^[A-Za-z]:/.test(realRel);
-      } catch {
-        logoRealOk = false;
-      }
+      } catch {}
     }
     if (logoUnsafe || !logoRel || logoRel.startsWith("..") || isAbsolute(logoRel) || /^[A-Za-z]:/.test(logoRel) || !logoRealOk) {
       errors.push(`$P/plugin.json requires valid in-bundle logo file (got "${plugin.logo ?? ""}")`);
@@ -133,10 +130,9 @@ function checkManifestsAndConfigs(pRoot, errors) {
       if (!ALLOWED_PLUGIN_FIELDS.has(key)) errors.push(`Disallowed top-level field in $P/plugin.json: ${key}`);
     }
   }
-
-  const claude = readJsonStrict(join(pRoot, ".claude-plugin", "plugin.json"), "$P/.claude-plugin/plugin.json", errors);
-  if (claude && claude.name !== "datalab-blog-autopilot") {
-    errors.push('$P/.claude-plugin/plugin.json name must be "datalab-blog-autopilot"');
+  for (const rel of [".claude-plugin/plugin.json", ".codex-plugin/plugin.json"]) {
+    const manifest = readJsonStrict(join(pRoot, rel), `$P/${rel}`, errors);
+    if (manifest && manifest.name !== "datalab-blog-autopilot") errors.push(`$P/${rel} name must be "datalab-blog-autopilot"`);
   }
   const mcp = readJsonStrict(join(pRoot, "mcp_config.json"), "$P/mcp_config.json", errors);
   if (mcp && (!mcp.mcpServers || typeof mcp.mcpServers !== "object" || Array.isArray(mcp.mcpServers) || Object.keys(mcp.mcpServers).length === 0)) {

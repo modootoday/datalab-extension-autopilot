@@ -13,7 +13,7 @@ Load alongside: [governance-hooks-agents.md](../contracts/governance-hooks-agent
    - Compile TypeScript (`strict: true`, `NodeNext`) to `$P/dist/` and verify 0 compiler errors before assembling bundle metadata.
 3. **Assemble Installable Plugin Bundle in `$P`**:
    - Create `assets/logo.svg` (`128+`, transparent, 10% padding), `assets/fonts/` (OFL CJK font), `assets/audio/` (allowlisted BGM), and `templates/`.
-   - Create `plugin.json` (`name="datalab-blog-autopilot"`, allowed top-level fields only, 3 natural Korean `suggestedPrompts`), `.claude-plugin/plugin.json`, `mcp_config.json` (`$MCP`), CWD-independent `hooks.json` + `hooks/policy-hook-entry.mjs` (`pathToFileURL(realpathSync(p))` -> `dist/hooks/policy-hooks.js`), and `governance.json`.
+   - Create `plugin.json` (`name="datalab-blog-autopilot"`, allowed top-level fields only, 3 natural Korean `suggestedPrompts`), `.claude-plugin/plugin.json`, `.codex-plugin/plugin.json` (with `skills: "./skills/"` and `interface.defaultPrompt` for ChatGPT Desktop Codex tab & Codex CLI), `mcp_config.json` (`$MCP`), CWD-independent `hooks.json` + `hooks/policy-hook-entry.mjs` (`pathToFileURL(realpathSync(p))` -> `dist/hooks/policy-hooks.js`), and `governance.json`.
    - Emit host-aware hook templates respecting per-client differences (Claude `PreToolUse`, Antigravity `call_mcp_tool|run_command`, Codex `/hooks` trust notice, Gemini CLI skill-only warning) while enforcing ALL core safety rules inside `$MCP` and `src/adapters/`.
    - Create `rules/AGENTS.md` (plain MD, `<=6,000B`) + 9 rules (`<=24,000B`, total `alwaysOn <= 6,000` CJK-weighted tokens), 11 skills under `skills/`, and 5 SoD agents under `agents/`.
 4. **Verify Governance Audit**:

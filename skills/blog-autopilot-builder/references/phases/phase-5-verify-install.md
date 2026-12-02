@@ -29,6 +29,6 @@ Load alongside: [lifecycle-installer-mcp.md](../contracts/lifecycle-installer-mc
 
 ## Phase 5.5: Multi-Client Auto-Install & Live Handshake
 
-1. Run `npm run plugin:install-clients` for all Confirm-1 approved AI apps (`.bak` backup + lossless atomic merge + `$W/.runtime/installed-clients.json`; **NEVER hand-edit Antigravity `config.json`**; **NEVER write `.datalab-installed.json`**; ChatGPT Desktop receives `127.0.0.1` Streamable HTTP token + connector UI handoff).
+1. Run `npm run plugin:install-clients` for all Confirm-1 approved AI apps (`.bak` backup + lossless atomic merge + `$W/.runtime/installed-clients.json`; **NEVER hand-edit Antigravity `config.json`**; **NEVER write `.datalab-installed.json`**; ChatGPT Desktop **Codex tab** & Codex CLI share `~/.codex/config.toml` + `.codex-plugin/plugin.json` / `~/.agents/skills/` link, while ChatGPT Desktop general Chat tab optionally receives the `127.0.0.1` Streamable HTTP token + connector UI handoff).
 2. Run `npm run plugin:verify-clients` to validate JSON/TOML syntax and execute a live MCP handshake (`initialize` -> `tools/list` -> `prompts/list` -> `resources/list`) proving `$W` auto-resolution.
 3. Persist Phase 5.5 via `node "<SKILL_DIR>/scripts/state-machine.mjs" save --workspace "<W>" --phase 5.5`.

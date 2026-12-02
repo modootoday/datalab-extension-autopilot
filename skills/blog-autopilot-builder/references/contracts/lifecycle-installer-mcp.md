@@ -13,8 +13,9 @@
 `npm run plugin:install-clients|uninstall-clients|verify-clients`. Detect **Claude Code CLI, Claude Desktop, ChatGPT Desktop, Codex CLI, Antigravity, Cursor, Windsurf** -> `.bak` backup + lossless atomic merge + `$W/.runtime/installed-clients.json` (**NEVER write `.datalab-installed.json`**):
 - **Claude Code CLI**: `.claude-plugin/plugin.json` + `claude plugin` / `claude mcp add` or `.mcp.json`/`.claude/settings.json`.
 - **Claude Desktop**: OS `claude_desktop_config.json` `mcpServers` merge + restart notice.
-- **ChatGPT Desktop**: start loopback `127.0.0.1` Streamable HTTP bridge + local Bearer token + connector UI handoff.
-- **Codex CLI / Cursor / Windsurf**: `~/.codex/config.toml` / `.cursor/mcp.json` atomic merge + rules link.
+- **ChatGPT Desktop (Codex tab) / Codex CLI**: `.codex-plugin/plugin.json` + `~/.codex/config.toml` atomic merge + `~/.agents/skills/` link (works directly in ChatGPT Desktop's **Codex tab** and Codex CLI with local shell access).
+- **ChatGPT Desktop (general Chat tab connector, optional)**: start loopback `127.0.0.1` Streamable HTTP bridge + local Bearer token + connector UI handoff.
+- **Cursor / Windsurf**: `.cursor/mcp.json` / Windsurf MCP config atomic merge + rules link.
 - **Antigravity**: deploy bundle to local plugin directory (**NEVER hand-edit host `config.json`**) + UI toggle guide.
 
 ## 4. Dual MCP Transport & Prompts/Resources (`src/mcp/blog-runtime-server.ts`)

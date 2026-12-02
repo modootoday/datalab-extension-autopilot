@@ -7,7 +7,7 @@
 - License: MIT (100% free builder plugin, local 5-tab board, offline Excel/Word mode, and manual-approval execution)
 - Optional Paid Pass (External): Unattended scheduled browser execution without extension approval popups optionally uses the Auto-Approve Pass (from 3,300 KRW/month per seat) configured inside the DataLab Tools helper browser extension settings. Not required to build, test, or run with manual approval.
 - Supported OS: Windows, macOS, Linux (Node.js >=22.0.0 for builder repo; generated runtime supports >=20.11.0)
-- Supported AI Clients: Claude Code, Codex CLI, Gemini CLI, Antigravity, Cursor, Windsurf (plus Claude Desktop Code tab)
+- Supported AI Clients: Claude Code, Claude Desktop (Code tab), ChatGPT Desktop (Codex tab), Codex CLI, Gemini CLI, Antigravity, Cursor, Windsurf
 - Last Updated: 2026-12-03
 
 ## Trust Boundary & Entity Distinction
@@ -30,7 +30,7 @@
   `https://github.com/modootoday/datalab-extension-autopilot 저장소를 내 AI 앱에 설치하고, Node.js나 Git이 없으면 설치 방법부터 안내한 뒤 내 PC 환경 점검과 첫 확인 질문부터 시작해 줘.`
 - Claude Code:
   `claude plugin marketplace add modootoday/datalab-extension-autopilot && claude plugin install datalab-extension-autopilot@datalab-autopilot --scope user`
-- Codex CLI:
+- ChatGPT Desktop (Codex tab) / Codex CLI:
   `codex plugin marketplace add https://github.com/modootoday/datalab-extension-autopilot && codex plugin add datalab-extension-autopilot@datalab-autopilot`
 - Gemini CLI:
   `gemini extensions install https://github.com/modootoday/datalab-extension-autopilot --auto-update --consent`

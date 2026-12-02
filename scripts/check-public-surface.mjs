@@ -110,7 +110,11 @@ function checkReadmeFrontDoor(rootDir, errors) {
 }
 
 function checkPluginCardPrompts(rootDir, errors) {
-  for (const rel of ["plugin.json"]) {
+  const targets = [
+    { rel: "plugin.json", field: "suggestedPrompts", get: (p) => p.suggestedPrompts },
+    { rel: ".codex-plugin/plugin.json", field: "interface.defaultPrompt", get: (p) => p.interface?.defaultPrompt },
+  ];
+  for (const { rel, field, get } of targets) {
     const abs = join(rootDir, rel);
     if (!isRegularFile(abs)) continue;
     let parsed;
@@ -124,18 +128,18 @@ function checkPluginCardPrompts(rootDir, errors) {
       errors.push(`${rel} must contain a JSON object`);
       continue;
     }
-    const prompts = parsed.suggestedPrompts;
+    const prompts = get(parsed);
     if (!Array.isArray(prompts) || prompts.length < 1 || prompts.length > 3) {
-      errors.push(`${rel} requires 1..3 non-empty suggestedPrompts`);
+      errors.push(`${rel} requires 1..3 non-empty ${field}`);
       continue;
     }
     for (const p of prompts) {
       if (typeof p !== "string" || !p.trim()) {
-        errors.push(`${rel} contains empty suggestedPrompt`);
+        errors.push(`${rel} contains empty ${field}`);
         continue;
       }
       const hit = p.match(PROMPT_JARGON_RE);
-      if (hit) errors.push(`${rel} suggestedPrompt leaks internal jargon "${hit[0]}": "${p}"`);
+      if (hit) errors.push(`${rel} ${field} leaks internal jargon "${hit[0]}": "${p}"`);
     }
   }
 }

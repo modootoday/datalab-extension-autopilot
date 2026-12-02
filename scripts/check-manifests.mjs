@@ -136,6 +136,16 @@ function validateVersionedManifest(rootDir, rel, data, version, errors) {
   if (rel === ".claude-plugin/plugin.json" && !isNonEmptyStr(data.author?.name)) {
     errors.push(`${rel} should specify non-empty author.name`);
   }
+  if (rel === ".codex-plugin/plugin.json" && isPlainObj(data.interface)) {
+    for (const iconKey of ["logo", "composerIcon"]) {
+      if (data.interface[iconKey] !== undefined) {
+        const iconAbs = isInsideRoot(rootDir, data.interface[iconKey]) ? resolve(rootDir, data.interface[iconKey]) : "";
+        if (!iconAbs || !isRegularFile(iconAbs) || !isRealPathInside(rootDir, iconAbs)) {
+          errors.push(`${rel} interface.${iconKey} file not found inside repo: ${data.interface[iconKey] ?? ""}`);
+        }
+      }
+    }
+  }
 }
 
 function validateMarketplaceEntries(rootDir, rel, mp, version, kind, errors) {

@@ -52,6 +52,10 @@ describe("check-manifests and release-bump", () => {
       claudePlugin.skills = "./";
       writeJson(join(tmp, ".claude-plugin/plugin.json"), claudePlugin);
 
+      const codexPlugin = readJson(join(tmp, ".codex-plugin/plugin.json"));
+      codexPlugin.interface.logo = "../escape.svg";
+      writeJson(join(tmp, ".codex-plugin/plugin.json"), codexPlugin);
+
       const claudeMp = readJson(join(tmp, ".claude-plugin/marketplace.json"));
       claudeMp.plugins.push({ name: "evil-extra", version: "9.9.9", source: "../../outside", author: { name: "   " } });
       writeJson(join(tmp, ".claude-plugin/marketplace.json"), claudeMp);
@@ -68,6 +72,7 @@ describe("check-manifests and release-bump", () => {
       assert.equal(res.errors.some((e) => e.includes('must not declare "skills"')), true);
       assert.equal(res.errors.some((e) => e.includes("forbidden root manifest key")), true);
       assert.equal(res.errors.some((e) => e.includes("logo file not found")), true);
+      assert.equal(res.errors.some((e) => e.includes("interface.logo file not found")), true);
       assert.equal(res.errors.some((e) => e.includes("non-empty author.name")), true);
       assert.equal(res.errors.some((e) => e.includes("containing <slug>/SKILL.md")), true);
       assert.equal(res.errors.some((e) => e.includes("evil-extra")), true);

@@ -20,6 +20,7 @@ function copyPublicFixture(tmp) {
     "CHANGELOG.md",
     "LICENSE",
     "plugin.json",
+    ".codex-plugin",
     ".github",
     ".spec",
     "evals",
@@ -127,6 +128,10 @@ describe("check-public-surface consumer UX, transparency, staged links, and pers
       pj.suggestedPrompts = ["MCP_서버 설정해 줘"];
       writeJson(join(tmp, "plugin.json"), pj);
 
+      const codexPj = readJson(join(tmp, ".codex-plugin/plugin.json"));
+      codexPj.interface.defaultPrompt = ["Specfold 설정해 줘"];
+      writeJson(join(tmp, ".codex-plugin/plugin.json"), codexPj);
+
       writeFileSync(join(tmp, ".github/CODEOWNERS"), "* foo@example.com\n");
       writeFileSync(join(tmp, "evals/persona-nondev-no-node/graders/behavior.md"), "FAIL always without pass");
       writeFileSync(join(tmp, "evals/resume-bootstrap-state/prompt.md"), `/${"ho"}${"me"}/alice leaked path in eval prompt!`);
@@ -136,7 +141,8 @@ describe("check-public-surface consumer UX, transparency, staged links, and pers
       assert.equal(res.errors.some((e) => e.includes("nested <details>")), true);
       assert.equal(res.errors.some((e) => e.includes("3,300 KRW")), true);
       assert.equal(res.errors.some((e) => e.includes("internal developer jargon")), true);
-      assert.equal(res.errors.some((e) => e.includes("suggestedPrompt leaks")), true);
+      assert.equal(res.errors.some((e) => e.includes("suggestedPrompts leaks")), true);
+      assert.equal(res.errors.some((e) => e.includes("interface.defaultPrompt leaks")), true);
       assert.equal(res.errors.some((e) => e.includes("valid @owner handle")), true);
       assert.equal(res.errors.some((e) => e.includes("broken markdown anchor")), true);
       assert.equal(res.errors.some((e) => e.includes("broken relative link")), true);

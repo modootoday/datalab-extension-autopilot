@@ -2,5 +2,38 @@
   "name": "datalab-extension-autopilot",
   "version": "0.1.0",
   "description": "Interactive Cross-OS builder plugin that probes your environment, interviews you across three checkpoints, and builds the standalone datalab-blog-autopilot workspace and multi-client plugin.",
-  "skills": "./skills/"
+  "author": {
+    "name": "modootoday",
+    "url": "https://github.com/modootoday"
+  },
+  "homepage": "https://github.com/modootoday/datalab-extension-autopilot#readme",
+  "repository": "https://github.com/modootoday/datalab-extension-autopilot",
+  "license": "MIT",
+  "keywords": [
+    "naver-blog",
+    "autopilot",
+    "datalab-tools",
+    "builder"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "DataLab Blog Autopilot Builder",
+    "shortDescription": "네이버 블로그 무인 임시저장·5탭 검수 보드 환경을 한 줄로 세팅하는 빌더",
+    "longDescription": "터미널이나 코딩을 몰라도 3단계 한국어 확인을 거쳐 클라우드 회피 안전 폴더, 5탭 검수 보드, 초상권 모자이크·EXIF 제거 기반 네이버 블로그 무인 임시저장 환경을 구축합니다.",
+    "developerName": "modootoday",
+    "category": "Productivity",
+    "capabilities": [
+      "Interactive",
+      "Write"
+    ],
+    "websiteURL": "https://github.com/modootoday/datalab-extension-autopilot",
+    "composerIcon": "./assets/logo.svg",
+    "logo": "./assets/logo.svg",
+    "defaultPrompt": [
+      "내 컴퓨터 환경을 진단하고 네이버 블로그 무인 자동화 환경을 처음부터 만들어 줘",
+      "이전에 멈춘 네이버 블로그 자동화 설치를 이어서 진행해 줘",
+      "이미 구축한 네이버 블로그 자동화 폴더와 AI 앱 연결 상태를 점검해 줘"
+    ],
+    "brandColor": "#03C75A"
+  }
 }

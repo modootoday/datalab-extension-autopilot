@@ -32,7 +32,7 @@
 
 ## 가장 쉬운 설치: AI 앱에 한 줄 복사해서 맡기기
 
-명령어가 익숙하지 않다면 사용 중인 AI 앱(Antigravity, Claude Code, Codex CLI, Gemini CLI, Cursor, Windsurf 등) 채팅창에 아래 **한 줄**을 그대로 복사해 붙여넣으세요.
+명령어가 익숙하지 않다면 사용 중인 AI 앱(Antigravity, Claude Code / Claude Desktop **Code 탭**, ChatGPT Desktop **Codex 탭** / Codex CLI, Gemini CLI, Cursor, Windsurf 등) 채팅창에 아래 **한 줄**을 그대로 복사해 붙여넣으세요.
 
 ```text
 https://github.com/modootoday/datalab-extension-autopilot 저장소를 내 AI 앱에 설치하고, Node.js나 Git이 없으면 설치 방법부터 안내한 뒤 내 PC 환경 점검과 첫 확인 질문부터 시작해 줘.
@@ -42,8 +42,8 @@ https://github.com/modootoday/datalab-extension-autopilot 저장소를 내 AI �
 > **어떻게 진행되나요?**
 > AI가 먼저 내 PC 환경(운영체제, 클라우드 동기화 폴더, 설치된 AI 앱, 필수 도구)을 **읽기 전용으로만 진단**한 뒤, 쉬운 한국어 질문 3번을 거쳐 설치·연동·첫 시험까지 단계별로 안내합니다.
 >
-> **터미널이 없거나 설치 직후 스킬이 바로 안 보인다면?**
-> Claude Desktop에서는 **Code 탭**에서 실행하고, 설치 직후 같은 대화에서 스킬이 자동 로드되지 않거나 샌드박스가 외부 네트워크를 막는 앱(예: 기본 Codex 샌드박스)에서는 아래 [직접 명령어 설치](#직접-명령어로-설치하기) 후 새 대화를 열거나 `skills/blog-autopilot-builder/SKILL.md`를 직접 읽도록 안내하면 됩니다.
+> **데스크톱 앱(Claude Desktop · ChatGPT Desktop)에서 실행하거나 설치 직후 스킬이 안 보인다면?**
+> Claude Desktop에서는 **Code 탭**, ChatGPT Desktop에서는 **Codex 탭**에서 실행하세요. 설치 직후 같은 대화에서 스킬이 자동 로드되지 않거나 샌드박스가 외부 네트워크를 막는 환경(예: 기본 Codex 샌드박스)에서는 아래 [직접 명령어 설치](#직접-명령어로-설치하기) 후 새 대화를 열거나 `skills/blog-autopilot-builder/SKILL.md`를 직접 읽도록 안내하면 됩니다.
 
 ---
 
@@ -125,23 +125,24 @@ https://github.com/modootoday/datalab-extension-autopilot 저장소를 내 AI �
 
 | AI 앱 | 설치 방식 | 비고 |
 | :--- | :--- | :--- |
-| **Claude Code** | 마켓플레이스 추가 → 플러그인 설치 | `--scope user` 전역 설치 권장 |
-| **Codex CLI** | 마켓플레이스 추가 → 플러그인 추가 | GitHub URL 직접 등록 지원 |
+| **Claude Code / Claude Desktop (Code 탭)** | 마켓플레이스 추가 → 플러그인 설치 | `--scope user` 전역 설치 권장 |
+| **ChatGPT Desktop (Codex 탭) / Codex CLI** | 마켓플레이스 추가 → 플러그인 추가 | GitHub URL 등록 후 **Codex 탭**에서 바로 사용 |
 | **Gemini CLI** | 확장 1줄 설치 (`--auto-update`) | 루트 `gemini-extension.json` 자동 인식 |
 | **Antigravity** | 루트 `plugin.json` 로컬 플러그인 추가 | Agent Plugins 1.0.0 & 네이티브 동시 호환 |
 | **Cursor / Windsurf** | `skills/blog-autopilot-builder/` 복사 | `~/.agents/skills/blog-autopilot-builder` |
 
-### Claude Code
+### Claude Code / Claude Desktop (Code 탭)
 ```bash
 claude plugin marketplace add modootoday/datalab-extension-autopilot
 claude plugin install datalab-extension-autopilot@datalab-autopilot --scope user
 ```
 
-### Codex CLI
+### ChatGPT Desktop (Codex 탭) / Codex CLI
 ```bash
 codex plugin marketplace add https://github.com/modootoday/datalab-extension-autopilot
 codex plugin add datalab-extension-autopilot@datalab-autopilot
 ```
+> ChatGPT Desktop 사용자는 설치 후 **Codex 탭**에서 새 스레드를 열면 `DataLab Blog Autopilot Builder` 플러그인과 시작 프롬프트를 바로 사용할 수 있습니다. (이미 터미널이 없다면 Codex 탭 채팅창에 상단 한 줄 프롬프트를 그대로 붙여넣어 진행해도 됩니다.)
 
 ### Gemini CLI
 ```bash
@@ -175,7 +176,7 @@ gemini extensions install https://github.com/modootoday/datalab-extension-autopi
 `datalab-extension-mcp`는 브라우저를 연결하는 전용 커넥터이고, `datalab-extension-autopilot`은 내 PC(`127.0.0.1`)에 독립된 블로그 작업 폴더(`데이터랩툴즈`)·검수 보드·초상권 보호 흐름을 구축하는 선택형 로컬 빌더입니다. 커넥터나 Google 계정을 연결하지 않은 상태에서도 로컬 오프라인 모드로 바로 구축할 수 있습니다.
 
 ### 어떤 운영체제와 AI 앱을 지원하나요?
-Windows, macOS, Linux를 모두 지원하며 Claude Code, Codex CLI, Gemini CLI, Antigravity, Cursor, Windsurf에 충돌 없이 동시 등록할 수 있습니다. Claude Desktop 사용자는 **Code 탭**에서 동일하게 실행할 수 있습니다.
+Windows, macOS, Linux를 모두 지원하며 Claude Code, Codex CLI, Gemini CLI, Antigravity, Cursor, Windsurf에 충돌 없이 동시 등록할 수 있습니다. 데스크톱 앱에서는 Claude Desktop의 **Code 탭**과 ChatGPT Desktop의 **Codex 탭**에서 동일하게 실행할 수 있습니다.
 
 <sub>최종 업데이트: 2026-12-03 · 라이선스: MIT · AI 검색 요약 문서: <a href="https://github.com/modootoday/datalab-extension-autopilot/blob/main/llms.txt">llms.txt</a></sub>
 

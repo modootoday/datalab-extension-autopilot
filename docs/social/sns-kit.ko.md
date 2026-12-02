@@ -19,7 +19,7 @@
 네이버 블로그, 주말마다 AI가 임시저장까지 끝내놓는 무료 오픈소스를 공개했습니다.
 
 코딩이나 터미널 명령어는 한 줄도 안 써도 됩니다.
-Claude·Codex·Gemini·Antigravity 같은 AI 앱 채팅창에 문장 한 줄만 붙여넣으면 알아서 세팅됩니다.
+Claude Desktop(Code 탭)·ChatGPT Desktop(Codex 탭)·Claude Code·Codex·Gemini·Antigravity 같은 AI 앱 채팅창에 문장 한 줄만 붙여넣으면 알아서 세팅됩니다.
 
 다만 딱 하나, 자동 발행은 코드 수준에서 영구 차단했습니다.
 기계적인 도배 발행은 블로그 지수에 독이 되니까요.
@@ -67,7 +67,7 @@ https://github.com/modootoday/datalab-extension-autopilot
 ```text
 어떻게 쓰나요?
 
-AI 앱(Claude Code, Codex, Gemini CLI, Antigravity 등)에 문장 한 줄만 붙여넣으면 시작됩니다.
+AI 앱(Claude Desktop Code 탭, ChatGPT Desktop Codex 탭, Claude Code, Codex CLI, Gemini CLI, Antigravity 등)에 문장 한 줄만 붙여넣으면 시작됩니다.
 먼저 내 PC를 읽기 전용으로만 점검해서 OneDrive나 iCloud 동기화 충돌을 피한 안전 폴더(데이터랩툴즈)를 제안합니다.
 
 Node.js나 Git이 없어도 OS별 설치 방법부터 안내해 줍니다.
@@ -186,7 +186,7 @@ AI 앱에 한 줄 복사 → 확인 3회 → 주 5분 검수 루틴 완성.
 > **첨부 이미지**: `og-github-social-preview.png` (`1280×640`)
 
 ```text
-Just shipped v0.1.0 of datalab-extension-autopilot — a zero-dependency, Cross-OS builder plugin that scaffolds a local, draft-only Naver Blog workflow across Claude Code, Codex CLI, Gemini CLI & Antigravity.
+Just shipped v0.1.0 of datalab-extension-autopilot — a zero-dependency, Cross-OS builder plugin that scaffolds a local, draft-only Naver Blog workflow across Claude Code/Desktop (Code tab), ChatGPT Desktop (Codex tab), Codex CLI, Gemini CLI & Antigravity.
 
 • Hard-blocks auto-publish, social spam & cookie storage
 • Auto EXIF strip + face/plate privacy blur + 5-tab local board (127.0.0.1)

@@ -29,7 +29,7 @@ rel:
 Every supported AI host reads its native manifest directly from the repository root with identical `version` and non-colliding identifiers:
 - **Agent Plugins / Antigravity**: root `plugin.json` (`$schema: https://agent-plugins.org/schemas/1.0.0/plugin.schema.json`, `name: "datalab-extension-autopilot"`, omitting redundant `"skills"` and `.antigravity-plugin/plugin.json` so `agy plugin validate --strict` passes with zero precedence warnings).
 - **Claude Code**: `.claude-plugin/plugin.json` (`skills: "./skills/"`) + `.claude-plugin/marketplace.json` (`name: "datalab-autopilot"`, `plugins[0].source: "./"`).
-- **Codex CLI**: `.codex-plugin/plugin.json` (`skills: "./skills/"`) + `.agents/plugins/marketplace.json` adhering to Codex schema (`interface.displayName`, `source: { source: "local", path: "./" }`, `policy: { installation: "AVAILABLE", authentication: "ON_INSTALL" }`).
+- **ChatGPT Desktop (Codex tab) / Codex CLI**: `.codex-plugin/plugin.json` (`skills: "./skills/"` + `interface` displayName/logo/composerIcon/defaultPrompt) + `.agents/plugins/marketplace.json` adhering to Codex schema (`interface.displayName`, `source: { source: "local", path: "./" }`, `policy: { installation: "AVAILABLE", authentication: "ON_INSTALL" }`).
 - **Gemini CLI**: `gemini-extension.json` at repository root enabling direct `gemini extensions install https://github.com/modootoday/datalab-extension-autopilot --auto-update --consent`.
 
 ### 2. Zero-Hook Root Manifest Contract

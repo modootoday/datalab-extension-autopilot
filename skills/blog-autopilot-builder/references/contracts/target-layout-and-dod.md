@@ -6,7 +6,7 @@
 $W/                                   # Single unified root (Documents/$KR | cloud-avoid D:\$KR or ~/$KR)
 |-- plugins/datalab-blog-autopilot/   # [$P -- Git repo & installable plugin bundle; ZERO personal data]
 |   |-- plugin.json                   # name="datalab-blog-autopilot", allowed top-level fields only
-|   |-- .claude-plugin/plugin.json, mcp_config.json($MCP), hooks.json, governance.json
+|   |-- .claude-plugin/plugin.json, .codex-plugin/plugin.json, mcp_config.json($MCP), hooks.json, governance.json
 |   |-- README.md, spec.toml, package.json, tsconfig.json, .editorconfig, .gitattributes, .gitignore
 |   |-- assets/                       # logo.svg(128+, transparent, 10% pad), fonts/(OFL CJK), audio/(BGM)
 |   |-- templates/                    # board/template.xlsx, USER_GUIDE.md, profile.schema.json, profiles-index.example.json

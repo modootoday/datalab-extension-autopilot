@@ -125,7 +125,7 @@ GitHub 커스텀 Social Preview(`og:image` / `twitter:image:src`)는 GitHub 웹 
         "Permanent block on automated Naver Blog public publishing, scheduled publishing, post deletion, and social spam",
         "Automatic EXIF metadata stripping and bystander face/license-plate privacy blur",
         "Local 5-tab review board on 127.0.0.1 with offline Excel/Word mode",
-        "Multi-host manifests for Claude Code, Codex CLI, Gemini CLI, and Antigravity"
+        "Multi-host manifests for Claude Code/Desktop (Code tab), ChatGPT Desktop (Codex tab) / Codex CLI, Gemini CLI, and Antigravity"
       ]
     },
     {
@@ -169,7 +169,7 @@ GitHub 커스텀 Social Preview(`og:image` / `twitter:image:src`)는 GitHub 웹 
           "name": "어떤 운영체제와 AI 앱을 지원하나요?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Windows, macOS, Linux를 모두 지원하며 Claude Code, Codex CLI, Gemini CLI, Antigravity, Cursor, Windsurf에 충돌 없이 동시 등록할 수 있습니다."
+            "text": "Windows, macOS, Linux를 모두 지원하며 Claude Code, Codex CLI, Gemini CLI, Antigravity, Cursor, Windsurf에 충돌 없이 동시 등록할 수 있습니다. 데스크톱 앱에서는 Claude Desktop의 Code 탭과 ChatGPT Desktop의 Codex 탭에서 동일하게 실행할 수 있습니다."
           }
         }
       ]

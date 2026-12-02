@@ -11,7 +11,7 @@ const CLI = join(repoRootFrom(import.meta.url, 1), "skills/blog-autopilot-builde
 
 function createValidGeneratedWorkspace(ws) {
   const pRoot = join(ws, "plugins", "datalab-blog-autopilot");
-  for (const d of [".claude-plugin", "hooks", "rules", "docs", "assets", "agents", "skills"]) {
+  for (const d of [".claude-plugin", ".codex-plugin", "hooks", "rules", "docs", "assets", "agents", "skills"]) {
     mkdirSync(join(pRoot, d), { recursive: true });
   }
   writeFileSync(
@@ -24,6 +24,7 @@ function createValidGeneratedWorkspace(ws) {
     }),
   );
   writeFileSync(join(pRoot, ".claude-plugin", "plugin.json"), JSON.stringify({ name: "datalab-blog-autopilot" }));
+  writeFileSync(join(pRoot, ".codex-plugin", "plugin.json"), JSON.stringify({ name: "datalab-blog-autopilot", skills: "./skills/" }));
   writeFileSync(join(pRoot, "mcp_config.json"), JSON.stringify({ mcpServers: { runtime: { command: "node" } } }));
   writeFileSync(join(pRoot, "hooks.json"), JSON.stringify({ PreToolUse: [] }));
   writeFileSync(join(pRoot, "governance.json"), JSON.stringify({ schemaVersion: 1 }));
