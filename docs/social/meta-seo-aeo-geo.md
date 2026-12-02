@@ -6,14 +6,15 @@
 
 ## 1. GitHub 저장소 실시간 적용 현황 & Social Preview 업로드
 
-### 이미 GitHub에 반영 완료된 항목
+### 이미 GitHub · 공식 사이트에 반영 완료된 항목
+- **공식 마케팅 사이트 (GitHub Pages + Cloudflare DNS)**: `https://autopilot.datalab.tools/` (`site/index.html`, `og.png`, `llms.txt`, `robots.txt`, `sitemap.xml`, JSON-LD 4종 완비)
 - **Repository Description (한/영 핵심 엔티티·안전·무료 선배치)**:
-  > `네이버 블로그 무인 임시저장·5탭 검수 보드 로컬 자동화 빌더(무료 MIT) — 한 줄 복사 설치, 자동 발행 영구 차단. Cross-OS Naver Blog draft-only autopilot plugin for Claude Code, Codex CLI, Gemini CLI & Antigravity.`
-- **Homepage URL**: `https://github.com/modootoday/datalab-extension-autopilot#readme`
+  > `네이버 블로그 무인 임시저장·5탭 검수 보드 로컬 자동화 빌더(무료 MIT) — 한 줄 복사 설치, 자동 발행 영구 차단. Cross-OS Naver Blog draft-only plugin for Claude Code/Desktop, ChatGPT Desktop (Codex), Gemini CLI & Antigravity.`
+- **Homepage URL**: `https://autopilot.datalab.tools/`
 - **GitHub Topics (20개, 최대치 활용)**:
   `naver-blog`, `naver-blog-automation`, `blog-automation`, `naver`, `korean`, `agent-plugin`, `ai-agent`, `claude-code`, `codex`, `codex-cli`, `gemini-cli`, `antigravity`, `autopilot`, `datalab-tools`, `draft-only`, `local-first`, `cross-os`, `content-workflow`, `specfold`, `nodejs`
-- **AI 크롤러용 요약 인덱스**: 저장소 루트 [`llms.txt`](../../llms.txt)
-- **README 시맨틱 구조**: 단일 `<h1>` 키워드 제목 + 5대 AEO/GEO 직접 답변형 FAQ + 최종 업데이트 날짜(`2026-12-03`) + `llms.txt` 링크
+- **AI 크롤러용 요약 인덱스**: 저장소 루트 [`llms.txt`](../../llms.txt) 및 `https://autopilot.datalab.tools/llms.txt`
+- **README 시맨틱 구조**: 단일 `<h1>` 키워드 제목 + 5대 AEO/GEO 아코디언 FAQ + 최종 업데이트 날짜(`2026-12-03`) + 공식 사이트·`llms.txt` 링크
 
 ### 1분 수동 업로드 필요 (GitHub API 미지원 영역)
 GitHub 커스텀 Social Preview(`og:image` / `twitter:image:src`)는 GitHub 웹 설정 화면에서만 업로드할 수 있습니다.

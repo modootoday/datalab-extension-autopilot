@@ -1,18 +1,18 @@
-name: Feature or Governance Proposal
-description: Propose a new phase capability, host integration, or Specfold governance update
+name: 기능 제안 · 개선 요청 (Feature Request)
+description: 새 AI 앱 지원, 비개발자 UX 개선, 기능 또는 거버넌스 개선을 제안합니다
 labels: ["enhancement"]
 body:
   - type: textarea
     id: problem
     attributes:
-      label: Problem & Motivation
-      description: Explain the user or maintainer problem this solves.
+      label: 해결하고 싶은 불편이나 제안 내용 (Problem & Motivation)
+      description: 어떤 상황에서 어떤 기능이 있으면 좋을지 편하게 적어 주세요.
     validations:
       required: true
   - type: textarea
     id: governance
     attributes:
-      label: Governance Impact (Architecture / Agent / Human / Persona & Journey / Convention)
-      description: Note whether an ADR or SOT update is needed.
+      label: (선택 · 기여자용) 거버넌스 / 정책 영향 메모
+      description: 일반 사용자는 비워 두셔도 됩니다. 기여자라면 ADR·SOT 변경 필요 여부를 함께 적어 주세요.
     validations:
-      required: true
+      required: false

@@ -1,8 +1,14 @@
 blank_issues_enabled: false
 contact_links:
-  - name: Security Vulnerability (Private Report)
+  - name: 공식 안내 페이지 · 자주 묻는 질문 (FAQ)
+    url: https://autopilot.datalab.tools/
+    about: 한 줄 설치 프롬프트, 무료·선택 이용권 안내, 지원 AI 앱 공식 다운로드 링크를 먼저 확인하세요.
+  - name: 질문 · 사용 팁 공유 (Discussions)
+    url: https://github.com/modootoday/datalab-extension-autopilot/discussions
+    about: 설치 질문, 블로그 운영 팁, 기능 아이디어는 공개 토론(Discussions)에서 자유롭게 나눠 주세요.
+  - name: 보안 · 프라이버시 비공개 제보 (Security Advisory)
     url: https://github.com/modootoday/datalab-extension-autopilot/security/advisories/new
-    about: Report security, privacy, or prompt-injection issues privately instead of opening a public issue.
-  - name: DataLab Tools MCP Connector Issues
+    about: 보안 취약점, 개인정보 유출, 프롬프트 인젝션 우회 문제는 공개 이슈 대신 비공개로 제보해 주세요.
+  - name: 브라우저 연결 커넥터 이슈 (datalab-extension-mcp)
     url: https://github.com/modootoday/datalab-extension-mcp/issues
-    about: Issues specific to the browser extension relay or @modootoday/datalab-extension-mcp.
+    about: 브라우저 확장 연결이나 @modootoday/datalab-extension-mcp 커넥터 관련 이슈는 전용 저장소에 등록해 주세요.

@@ -1,5 +1,6 @@
 # SNS 공유 키트 — Threads · X (SEO / AEO / GEO 최적화)
 
+> **공식 안내 페이지**: https://autopilot.datalab.tools/  
 > **대상 저장소**: https://github.com/modootoday/datalab-extension-autopilot  
 > **시각 자산 위치**: [`docs/social/`](./)  
 > - GitHub OG / 링크 카드용: `og-github-social-preview.png` (`1280×640`, 2:1)

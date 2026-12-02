@@ -1,24 +1,26 @@
-name: Bug Report
-description: Report a problem in the autopilot builder, manifests, scripts, or cross-OS compatibility
+name: 버그 제보 (Bug Report)
+description: 설치·환경 점검·매니페스트·운영체제 호환성 문제를 제보합니다
 labels: ["bug"]
 body:
   - type: dropdown
     id: host
     attributes:
-      label: AI Host
+      label: 사용 중인 AI 앱 (AI Host)
       options:
+        - Claude Desktop (Code 탭)
         - Claude Code CLI
+        - ChatGPT Desktop (Codex 탭)
         - Codex CLI
+        - Google Antigravity
         - Gemini CLI
-        - Antigravity
         - Cursor / Windsurf
-        - Other
+        - 기타 (Other)
     validations:
       required: true
   - type: dropdown
     id: os
     attributes:
-      label: Operating System
+      label: 운영체제 (Operating System)
       options:
         - Windows
         - macOS
@@ -28,7 +30,7 @@ body:
   - type: textarea
     id: steps
     attributes:
-      label: Reproduction Steps & Error Code
-      description: Paste the Korean error code or script output (redact any personal paths or tokens).
+      label: 발생 상황 및 오류 메시지 (Reproduction Steps & Error)
+      description: 한국어 오류 코드나 화면 메시지를 붙여넣어 주세요. (개인 폴더 이름·계정·토큰은 가려 주세요)
     validations:
       required: true
