@@ -36,6 +36,21 @@
   `gemini extensions install https://github.com/modootoday/datalab-extension-autopilot --auto-update --consent`
 - Antigravity: Add root `plugin.json` as a local plugin (Agent Plugins 1.0.0 & native compatible).
 
+## Official Client & Prerequisite Links
+
+- Claude Code: https://claude.com/product/claude-code
+- Claude Desktop (Code tab): https://claude.com/download
+- ChatGPT Desktop (Codex tab): https://openai.com/chatgpt/download/
+- OpenAI Codex (Codex CLI): https://openai.com/codex/
+- Google Antigravity: https://antigravity.google
+- Gemini CLI: https://geminicli.com (GitHub: https://github.com/google-gemini/gemini-cli)
+- Cursor: https://cursor.com/download
+- Windsurf: https://windsurf.com
+- Node.js (Korean Download): https://nodejs.org/ko/download
+- Git: https://git-scm.com/downloads
+- DataLab Tools Website: https://datalab.tools
+- DataLab Tools Helper Chrome Extension: https://chromewebstore.google.com/detail/ldoknfkedngbdfgdkeicojmhnojgpdcb?hl=ko
+
 ## Key Documentation
 
 - [README (Consumer Guide & FAQ)](https://github.com/modootoday/datalab-extension-autopilot/blob/main/README.md)
