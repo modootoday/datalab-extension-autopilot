@@ -72,6 +72,10 @@ describe("check-public-surface consumer UX, transparency, staged links, and pers
     assert.equal(extractMarkdownLinks("[guide](docs/guide(v1).md)")[0]?.filePart, "docs/guide(v1).md");
     assert.equal(extractMarkdownLinks("[g](docs/a\\(b\\).md)")[0]?.filePart, "docs/a(b).md");
     assert.equal(extractMarkdownLinks("[guide](<docs/my guide.md>)")[0]?.filePart, "docs/my guide.md");
+    assert.deepEqual(
+      extractMarkdownLinks('<picture><source srcset="./assets/a.svg 1x, ./assets/b.svg 2x"><img src="./assets/c.svg"></picture>').map((l) => l.filePart),
+      ["./assets/a.svg", "./assets/b.svg", "./assets/c.svg"],
+    );
 
     const stageOuter = mkdtempSync(join(tmpdir(), "autopilot-stage-wrap-"));
     const stage = join(stageOuter, "stage");

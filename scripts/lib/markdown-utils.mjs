@@ -101,6 +101,12 @@ export function extractMarkdownLinks(markdown) {
     for (const m of tag[0].matchAll(/\b(?:href|src)\s*=\s*(?:"([^"]+)"|'([^']+)'|([^\s"'=<>`]+))/gi)) {
       pushDestination(m[1] ?? m[2] ?? m[3], links);
     }
+    for (const m of tag[0].matchAll(/\bsrcset\s*=\s*(?:"([^"]+)"|'([^']+)'|([^\s"'=<>`]+))/gi)) {
+      for (const candidate of String(m[1] ?? m[2] ?? m[3] ?? "").split(",")) {
+        const url = candidate.trim().split(/\s+/)[0];
+        if (url) pushDestination(url, links);
+      }
+    }
   }
   return links;
 }

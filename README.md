@@ -1,7 +1,11 @@
 <div align="center">
 
 <a href="#가장-쉬운-설치-ai-앱에-한-줄-복사해서-맡기기">
-  <img src="./assets/readme-hero.svg" width="100%" alt="데이터랩 블로그 오토파일럿 빌더 — 코딩 없이 한 줄 복사로 완성하는 네이버 블로그 무인 임시저장 환경" />
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/readme-hero-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="./assets/readme-hero-light.svg" />
+    <img src="./assets/readme-hero-light.svg" width="100%" alt="데이터랩 블로그 오토파일럿 빌더 — 코딩 없이 한 줄 복사로 완성하는 네이버 블로그 무인 임시저장 환경" />
+  </picture>
 </a>
 
 <br />
@@ -43,7 +47,11 @@ https://github.com/modootoday/datalab-extension-autopilot 저장소를 내 AI �
 ## 처음 설치부터 매일 운영까지 (사용자 여정)
 
 <div align="center">
-  <img src="./assets/readme-journey.svg" width="100%" alt="처음 설치부터 매일 운영까지 4단계 사용자 여정 흐름도" />
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/readme-journey-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="./assets/readme-journey-light.svg" />
+    <img src="./assets/readme-journey-light.svg" width="100%" alt="처음 설치부터 매일 운영까지 4단계 사용자 여정 흐름도" />
+  </picture>
 </div>
 
 <br />
@@ -60,7 +68,11 @@ https://github.com/modootoday/datalab-extension-autopilot 저장소를 내 AI �
 ## 비용과 안전 약속 (사전 안내)
 
 <div align="center">
-  <img src="./assets/readme-safety-shield.svg" width="100%" alt="영구 차단 방화벽, 분리된 신뢰 경계, 투명한 비용 및 프라이버시 구조도" />
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/readme-safety-shield-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="./assets/readme-safety-shield-light.svg" />
+    <img src="./assets/readme-safety-shield-light.svg" width="100%" alt="영구 차단 방화벽, 분리된 신뢰 경계, 투명한 비용 및 프라이버시 구조도" />
+  </picture>
 </div>
 
 <br />
@@ -151,7 +163,11 @@ gemini extensions install https://github.com/modootoday/datalab-extension-autopi
 <br />
 
 <div align="center">
-  <img src="./assets/readme-architecture-dev.svg" width="100%" alt="5계층 비순환 모듈러 아키텍처 및 Specfold 5대 거버넌스 구조도" />
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/readme-architecture-dev-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="./assets/readme-architecture-dev-light.svg" />
+    <img src="./assets/readme-architecture-dev-light.svg" width="100%" alt="5계층 비순환 모듈러 아키텍처 및 Specfold 5대 거버넌스 구조도" />
+  </picture>
 </div>
 
 <br />

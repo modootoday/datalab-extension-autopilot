@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 364" width="860" height="364" role="img" aria-label="처음 설치부터 매일 운영까지 4단계 사용자 여정 (dark)">
+  <defs>
+    <style>
+      .sans { font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+      .mono { font-family: 'Cascadia Code', 'JetBrains Mono', 'SFMono-Regular', Consolas, monospace; }
+      .pipe { stroke-dasharray: 5 5; animation: pipeMove 1.8s linear infinite; }
+      .pulse { animation: softPulse 2.8s ease-in-out infinite; }
+      .prog { animation: progSlide 3.6s ease-in-out infinite; }
+      @keyframes pipeMove { to { stroke-dashoffset: -20; } }
+      @keyframes softPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+      @keyframes progSlide { 0% { width: 50px; } 50% { width: 344px; } 100% { width: 50px; } }
+      @media (prefers-reduced-motion: reduce) {
+        .pipe, .pulse, .prog { animation: none; }
+      }
+    </style>
+  </defs>
+
+  <!-- Transparent outer canvas -->
+  <text x="4" y="28" class="sans" font-size="16" font-weight="800" fill="#F0F6FC">DAY-0 설치부터 주간 무인 운영까지 · 4단계 흐름</text>
+  <rect x="668" y="8" width="188" height="28" rx="14" fill="#0F291E" stroke="#1F6F4A" />
+  <circle class="pulse" cx="685" cy="22" r="4" fill="#03C75A" />
+  <text x="696" y="26.5" class="sans" font-size="12.5" font-weight="700" fill="#6EE7B7">주간 사람 투입 5~10분</text>
+
+  <!-- Connector 01 -> 02 -->
+  <path class="pipe" d="M 412 118 L 448 118" stroke="#58A6FF" stroke-width="2" fill="none" />
+  <circle r="4" fill="#58A6FF">
+    <animateMotion dur="1.5s" begin="-0.2s" repeatCount="indefinite" path="M 412 118 L 448 118" />
+  </circle>
+
+  <!-- Connector 02 -> 03 (smooth gutter return path) -->
+  <path class="pipe" d="M 652 188 L 652 204 L 208 204 L 208 220" stroke="#2DD4BF" stroke-width="2" fill="none" stroke-linejoin="round" />
+  <circle r="4" fill="#2DD4BF">
+    <animateMotion dur="2.8s" begin="-0.9s" repeatCount="indefinite" path="M 652 188 L 652 204 L 208 204 L 208 220" />
+  </circle>
+
+  <!-- Connector 03 -> 04 -->
+  <path class="pipe" d="M 412 290 L 448 290" stroke="#03C75A" stroke-width="2" fill="none" />
+  <circle r="4" fill="#03C75A">
+    <animateMotion dur="1.5s" begin="-0.7s" repeatCount="indefinite" path="M 412 290 L 448 290" />
+  </circle>
+
+  <!-- STEP 01 -->
+  <g transform="translate(4, 48)">
+    <rect width="406" height="140" rx="14" fill="#161B22" stroke="#30363D" stroke-width="1.2" />
+    <rect x="20" y="0" width="366" height="3.5" rx="1.75" fill="#58A6FF" />
+    <rect x="18" y="16" width="76" height="24" rx="8" fill="#12243B" stroke="#2D5B94" />
+    <text x="56" y="32" text-anchor="middle" class="mono" font-size="11.5" font-weight="700" fill="#79C0FF">STEP 01</text>
+    <text x="106" y="33" class="sans" font-size="16" font-weight="800" fill="#F0F6FC">첫날 원클릭 설치</text>
+    <text x="388" y="32" text-anchor="end" class="sans" font-size="12.5" font-weight="700" fill="#79C0FF">약 10분</text>
+
+    <text x="18" y="64" class="sans" font-size="13.5" fill="#C9D1D9">• 한 줄 복사 붙여넣기 + 쉬운 한국어 확인 질문 3번</text>
+    <text x="18" y="88" class="sans" font-size="13.5" fill="#C9D1D9">• OneDrive·iCloud 자동 회피 → 안전 단일 폴더 생성</text>
+    <rect x="18" y="102" width="370" height="26" rx="7" fill="#0D1117" stroke="#262C36" />
+    <text x="30" y="119.5" class="sans" font-size="12.5" font-weight="700" fill="#79C0FF">데이터랩툴즈 폴더 · 5탭 검수 보드 · AI 앱 자동 연결</text>
+  </g>
+
+  <!-- STEP 02 -->
+  <g transform="translate(450, 48)">
+    <rect width="406" height="140" rx="14" fill="#161B22" stroke="#30363D" stroke-width="1.2" />
+    <rect x="20" y="0" width="366" height="3.5" rx="1.75" fill="#2DD4BF" />
+    <rect x="18" y="16" width="76" height="24" rx="8" fill="#102B2C" stroke="#1D6B6A" />
+    <text x="56" y="32" text-anchor="middle" class="mono" font-size="11.5" font-weight="700" fill="#5EEAD4">STEP 02</text>
+    <text x="106" y="33" class="sans" font-size="16" font-weight="800" fill="#F0F6FC">평일 틈틈이 드롭</text>
+    <text x="388" y="32" text-anchor="end" class="sans" font-size="12.5" font-weight="700" fill="#5EEAD4">선택 · 0~2분</text>
+
+    <text x="18" y="64" class="sans" font-size="13.5" fill="#C9D1D9">• 찍어 둔 사진·영수증·메모를 drafts/ 폴더에 넣기</text>
+    <text x="18" y="88" class="sans" font-size="13.5" fill="#C9D1D9">• 바탕화면 데이터랩툴즈 바로가기로 1초 접근</text>
+    <rect x="18" y="102" width="370" height="26" rx="7" fill="#0D1117" stroke="#262C36" />
+    <text x="30" y="119.5" class="sans" font-size="12.5" font-weight="700" fill="#5EEAD4">아무것도 넣지 않아도 주말에 트렌드로 소재 자동 발굴</text>
+  </g>
+
+  <!-- STEP 03 -->
+  <g transform="translate(4, 220)">
+    <rect width="406" height="140" rx="14" fill="#161B22" stroke="#1F6F4A" stroke-width="1.4" />
+    <rect x="20" y="0" width="366" height="3.5" rx="1.75" fill="#03C75A" />
+    <rect x="18" y="16" width="76" height="24" rx="8" fill="#0F291E" stroke="#1F6F4A" />
+    <text x="56" y="32" text-anchor="middle" class="mono" font-size="11.5" font-weight="700" fill="#6EE7B7">STEP 03</text>
+    <text x="106" y="33" class="sans" font-size="16" font-weight="800" fill="#F0F6FC">금~일 무인 제작</text>
+    <text x="388" y="32" text-anchor="end" class="sans" font-size="12.5" font-weight="700" fill="#6EE7B7">AI 자동</text>
+
+    <text x="18" y="64" class="sans" font-size="13.5" fill="#C9D1D9">• 출처 교차검증 · 공정위 경제적 이해관계 점검</text>
+    <text x="18" y="88" class="sans" font-size="13.5" fill="#C9D1D9">• 행인 얼굴·번호판 모자이크 · 위치정보(EXIF) 제거</text>
+    <rect x="18" y="102" width="370" height="26" rx="7" fill="#0F291E" stroke="#1F6F4A" />
+    <rect class="prog" x="22" y="123" width="180" height="3" rx="1.5" fill="#03C75A" />
+    <text x="30" y="119" class="sans" font-size="12.5" font-weight="700" fill="#6EE7B7">네이버 블로그 임시저장함 안전 적재 후 알림</text>
+  </g>
+
+  <!-- STEP 04 -->
+  <g transform="translate(450, 220)">
+    <rect width="406" height="140" rx="14" fill="#161B22" stroke="#30363D" stroke-width="1.2" />
+    <rect x="20" y="0" width="366" height="3.5" rx="1.75" fill="#F59E0B" />
+    <rect x="18" y="16" width="76" height="24" rx="8" fill="#2B200C" stroke="#7C5414" />
+    <text x="56" y="32" text-anchor="middle" class="mono" font-size="11.5" font-weight="700" fill="#FCD34D">STEP 04</text>
+    <text x="106" y="33" class="sans" font-size="16" font-weight="800" fill="#F0F6FC">검수 &amp; 직접 발행</text>
+    <text x="388" y="32" text-anchor="end" class="sans" font-size="12.5" font-weight="700" fill="#FCD34D">주 5~10분</text>
+
+    <text x="18" y="64" class="sans" font-size="13.5" fill="#C9D1D9">• 5탭 보드에서 초안·주간 운영 리포트 확인</text>
+    <text x="18" y="88" class="sans" font-size="13.5" fill="#C9D1D9">• 15~30분+ 불규칙 간격 직접 발행 · 1클릭 PAUSE_ALL</text>
+    <rect x="18" y="102" width="370" height="26" rx="7" fill="#0D1117" stroke="#262C36" />
+    <text x="30" y="119.5" class="sans" font-size="12.5" font-weight="700" fill="#FCD34D">최종 공개 발행 권한은 100% 사람에게만 유지</text>
+  </g>
+</svg>
