@@ -6,7 +6,7 @@ import { describe, it } from "node:test";
 import { checkPublicSurface } from "../scripts/check-public-surface.mjs";
 import { checkStagedLinks } from "../scripts/check-staged-links.mjs";
 import { readJson, repoRootFrom, writeJson } from "../scripts/lib/fs-utils.mjs";
-import { extractMarkdownLinks, stripBalancedDetails } from "../scripts/lib/markdown-utils.mjs";
+import { extractHeadingSlugs, extractMarkdownLinks, stripBalancedDetails } from "../scripts/lib/markdown-utils.mjs";
 
 const ROOT = repoRootFrom(import.meta.url, 1);
 
@@ -56,10 +56,21 @@ describe("check-public-surface consumer UX, transparency, staged links, and pers
     assert.equal(bridgedComment.blockCount, 1);
     assert.match(bridgedComment.stripped, /\bSRP\b/);
 
+    const abruptComment = stripBalancedDetails("<!--> SRP <!--->\n<details><summary>dev</summary>x</details>\n");
+    assert.equal(abruptComment.ok, true);
+    assert.equal(abruptComment.blockCount, 1);
+    assert.match(abruptComment.stripped, /\bSRP\b/);
+
+    const indentedCode = stripBalancedDetails("Intro\n\n    <details>\n\n<details><summary>dev</summary>x</details>\n");
+    assert.equal(indentedCode.ok, true);
+    assert.equal(indentedCode.blockCount, 1);
+
+    assert.equal(extractHeadingSlugs("  ## Leading Space Heading\n").has("leading-space-heading"), true);
     assert.deepEqual(extractMarkdownLinks("Use `` `[broken](missing.md)` `` ok"), []);
     assert.deepEqual(extractMarkdownLinks("<!-- [broken](missing.md) -->"), []);
     assert.deepEqual(extractMarkdownLinks("See `start\n[broken](missing.md)\nend`"), []);
     assert.equal(extractMarkdownLinks("[guide](docs/guide(v1).md)")[0]?.filePart, "docs/guide(v1).md");
+    assert.equal(extractMarkdownLinks("[g](docs/a\\(b\\).md)")[0]?.filePart, "docs/a(b).md");
     assert.equal(extractMarkdownLinks("[guide](<docs/my guide.md>)")[0]?.filePart, "docs/my guide.md");
 
     const stageOuter = mkdtempSync(join(tmpdir(), "autopilot-stage-wrap-"));
@@ -74,12 +85,12 @@ describe("check-public-surface consumer UX, transparency, staged links, and pers
       writeFileSync(join(stage, "docs", "한글 문서.md"), "# 제목 테스트\n");
       writeFileSync(
         join(stage, "README.md"),
-        '# Hello World\nSee [ok](#hello-world), [bad](#missing), [esc](../x.md), [junc](escape_dir/secret.md), [dir](sub), [ref][1], and <a href="missing-html.md">h</a>.\n\n[1]: ./missing-ref.md\n',
+        '# Hello World\nSee [ok](#hello-world), [bad](#missing), [esc](../x.md), [junc](escape_dir/secret.md), [dir](sub), [ref][1], [mref][2], <a href="missing-html.md">h</a>, and <a href=../outside/secret.md>u</a>.\n\n[1]: ./missing-ref.md\n[2]:\n  ../outside/secret.md\n',
       );
       const badStage = checkStagedLinks(stage);
       assert.equal(badStage.ok, false);
       assert.equal(badStage.errors.some((e) => e.includes("broken staged anchor")), true);
-      assert.equal(badStage.errors.some((e) => e.includes("escapes archive root in")), true);
+      assert.equal(badStage.errors.filter((e) => e.includes("escapes archive root in")).length, 3);
       assert.equal(badStage.errors.some((e) => e.includes("via symlink/junction")), true);
       assert.equal(badStage.errors.some((e) => e.includes("must target a regular file")), true);
       assert.equal(badStage.errors.some((e) => e.includes("missing-ref.md")), true);

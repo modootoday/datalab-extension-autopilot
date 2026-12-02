@@ -90,11 +90,12 @@ export function bumpReleaseVersion(rootDir, nextVersion, opts = {}) {
   const skillAbs = join(rootDir, SKILL_MD_REL);
   if (!existsSync(skillAbs)) return { ok: false, updated: [], error: `Missing ${SKILL_MD_REL}` };
   const current = readText(skillAbs).replace(/^\uFEFF/, "");
-  const fmEnd = /\n---(?:\n|$)/.exec(current.slice(3));
-  if (!current.startsWith("---\n") || !fmEnd) {
+  const openMatch = /^---[ \t]*\n/.exec(current);
+  const fmEnd = openMatch ? /\n---[ \t]*(?:\n|$)/.exec(current.slice(openMatch[0].length - 1)) : null;
+  if (!openMatch || !fmEnd) {
     return { ok: false, updated: [], error: `Invalid YAML frontmatter in ${SKILL_MD_REL}` };
   }
-  const splitIdx = 3 + fmEnd.index;
+  const splitIdx = openMatch[0].length - 1 + fmEnd.index;
   const frontmatter = current.slice(0, splitIdx);
   const rest = current.slice(splitIdx);
   const nextFm = replaceMetadataVersion(frontmatter, nextVersion);

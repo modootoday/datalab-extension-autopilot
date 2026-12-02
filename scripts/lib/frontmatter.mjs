@@ -7,11 +7,13 @@
 export function parseFrontmatter(text) {
   if (typeof text !== "string") return null;
   const normalized = text.replace(/^\uFEFF/, "").replace(/\r\n/g, "\n");
-  if (!normalized.startsWith("---\n")) return null;
-  const endMatch = /\n---(?:\n|$)/.exec(normalized.slice(3));
+  const openMatch = /^---[ \t]*\n/.exec(normalized);
+  if (!openMatch) return null;
+  const openLen = openMatch[0].length;
+  const endMatch = /\n---[ \t]*(?:\n|$)/.exec(normalized.slice(openLen - 1));
   if (!endMatch) return null;
-  const end = 3 + endMatch.index;
-  const raw = normalized.slice(4, Math.max(4, end));
+  const end = openLen - 1 + endMatch.index;
+  const raw = normalized.slice(openLen, Math.max(openLen, end));
   const body = normalized.slice(end + endMatch[0].length);
   const data = {};
   let section = null;

@@ -154,7 +154,7 @@ function checkRulesAndBudgets(pRoot, metrics, errors) {
   if (agentsSt?.isFile()) {
     if (agentsSt.size > 6000) errors.push(`$P/rules/AGENTS.md exceeds 6,000B (${agentsSt.size}B)`);
     const text = stripBom(readFileSync(agentsMd, "utf8")).replace(/\r\n/g, "\n");
-    if (text.startsWith("---\n")) errors.push("$P/rules/AGENTS.md must not have YAML frontmatter");
+    if (/^---[ \t]*\n/.test(text)) errors.push("$P/rules/AGENTS.md must not have YAML frontmatter");
     metrics.alwaysOnTokens += estimateCjkTokens(text);
   }
   const rulesDir = join(pRoot, "rules");
@@ -171,8 +171,9 @@ function checkRulesAndBudgets(pRoot, metrics, errors) {
     if (!st) continue;
     if (st.size > 24000) errors.push(`Rule $P/rules/${entry.name} exceeds 24,000B (${st.size}B)`);
     const txt = stripBom(readFileSync(abs, "utf8")).replace(/\r\n/g, "\n");
-    const fmEnd = txt.startsWith("---\n") ? /\n---(?:\n|$)/.exec(txt.slice(4)) : null;
-    const fm = fmEnd ? txt.slice(4, 4 + fmEnd.index) : "";
+    const open = /^---[ \t]*\n/.exec(txt);
+    const fmEnd = open ? /\n---[ \t]*(?:\n|$)/.exec(txt.slice(open[0].length - 1)) : null;
+    const fm = open && fmEnd ? txt.slice(open[0].length, open[0].length - 1 + fmEnd.index) : "";
     if (/^\s*(?:always_on|alwaysOn):\s*true\b/im.test(fm)) {
       metrics.alwaysOnRules += 1;
       if (st.size > 1500) errors.push(`alwaysOn core rule $P/rules/${entry.name} exceeds 1,500B (${st.size}B)`);

@@ -53,6 +53,6 @@
     "check:spec": "npx --yes @modootoday/specfold@0.7.2 check",
     "test": "node --test tests/*.test.mjs",
     "release:bump": "node scripts/release-bump.mjs",
-    "release:verify": "node scripts/check-manifests.mjs --tag"
+    "release:verify": "node scripts/check-manifests.mjs"
   }
 }

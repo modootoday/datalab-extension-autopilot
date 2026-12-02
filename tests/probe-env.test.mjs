@@ -112,7 +112,10 @@ describe("probe-env cloud avoidance, Windows convert guard, and host detection",
 
     assert.equal(meetsMinNodeVersion("v20.10.9"), false);
     assert.equal(meetsMinNodeVersion("v20.11.0"), true);
+    assert.equal(meetsMinNodeVersion("v22-pre"), true);
     assert.equal(meetsBuilderNodeVersion("v20.11.0"), false);
     assert.equal(meetsBuilderNodeVersion("v22.0.0"), true);
+    assert.equal(meetsBuilderNodeVersion("v22-pre"), true);
+    assert.equal(meetsBuilderNodeVersion("not-a-version"), false);
   });
 });

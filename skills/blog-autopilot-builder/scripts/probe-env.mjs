@@ -168,13 +168,18 @@ export function detectAiClients(ctx = {}) {
   };
 }
 
+function parseNodeMajorMinor(ver) {
+  const m = /^v?(\d+)(?:\.(\d+))?(?:\.(\d+))?(?:[-+].*)?$/i.exec(String(ver ?? "").trim());
+  return m ? { major: Number(m[1]), minor: Number(m[2] ?? 0) } : null;
+}
+
 /**
  * True when Node semver string meets target runtime minimum (>=20.11.0).
  * @param {string} ver
  */
 export function meetsMinNodeVersion(ver) {
-  const [maj = 0, min = 0] = String(ver).replace(/^v/, "").split(".").map(Number);
-  return maj > 20 || (maj === 20 && min >= 11);
+  const parsed = parseNodeMajorMinor(ver);
+  return Boolean(parsed && (parsed.major > 20 || (parsed.major === 20 && parsed.minor >= 11)));
 }
 
 /**
@@ -182,8 +187,8 @@ export function meetsMinNodeVersion(ver) {
  * @param {string} ver
  */
 export function meetsBuilderNodeVersion(ver) {
-  const [maj = 0] = String(ver).replace(/^v/, "").split(".").map(Number);
-  return maj >= 22;
+  const parsed = parseNodeMajorMinor(ver);
+  return Boolean(parsed && parsed.major >= 22);
 }
 
 /**

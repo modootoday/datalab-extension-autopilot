@@ -40,7 +40,7 @@ describe("check-governance 5-pillar invariants", () => {
       pkg.dependencies = { lodash: "4.17.21" };
       writeJson(join(tmp, "package.json"), pkg);
 
-      writeFileSync(join(tmp, "AGENTS.md"), "a".repeat(6500));
+      writeFileSync(join(tmp, "AGENTS.md"), `\uFEFF---\ntitle: fm\n---\n${"a".repeat(6500)}`);
       writeFileSync(join(tmp, "scripts", "bloated.mjs"), `${"// line\n".repeat(260)}`);
       writeFileSync(join(tmp, "scripts", "crlf.mjs"), "export const x = 1;\r\n");
       const fakeKey = ["sk", "proj", "1234567890abcdefghijklmnop"].join("-");
@@ -54,7 +54,9 @@ describe("check-governance 5-pillar invariants", () => {
       const res = checkGovernance(`${tmp}/`);
       assert.equal(res.ok, false);
       assert.equal(res.errors.some((e) => e.includes("0 runtime dependencies")), true);
-      assert.equal(res.errors.some((e) => e.includes("AGENTS.md")), true);
+      assert.equal(res.errors.some((e) => e.includes("AGENTS.md is")), true);
+      assert.equal(res.errors.some((e) => e.includes("AGENTS.md must be plain markdown without YAML frontmatter")), true);
+      assert.equal(res.errors.some((e) => e.includes("UTF-8 BOM forbidden in AGENTS.md")), true);
       assert.equal(res.errors.some((e) => e.includes("SRP line cap exceeded")), true);
       assert.equal(res.errors.some((e) => e.includes("CRLF") && e.includes("CODEOWNERS")), true);
       assert.equal(res.errors.some((e) => e.includes("GitHub PAT") && e.includes("CODEOWNERS")), true);

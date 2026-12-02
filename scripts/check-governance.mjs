@@ -103,13 +103,17 @@ function checkInstructionBudgets(rootDir, errors) {
   if (isRegularFile(agentsPath)) {
     const bytes = byteSize(agentsPath);
     if (bytes > MAX_AGENTS_MD_BYTES) errors.push(`AGENTS.md is ${bytes} bytes (max ${MAX_AGENTS_MD_BYTES})`);
-    if (readText(agentsPath).startsWith("---\n")) errors.push("AGENTS.md must be plain markdown without YAML frontmatter");
+    if (/^---[ \t]*\n/.test(readText(agentsPath).replace(/^\uFEFF/, ""))) {
+      errors.push("AGENTS.md must be plain markdown without YAML frontmatter");
+    }
   }
   const claudePath = join(rootDir, "CLAUDE.md");
   if (isRegularFile(claudePath)) {
     const bytes = byteSize(claudePath);
     if (bytes > MAX_CLAUDE_MD_BYTES) errors.push(`CLAUDE.md is ${bytes} bytes (max ${MAX_CLAUDE_MD_BYTES}; keep thin pointer)`);
-    if (!readText(claudePath).startsWith("@AGENTS.md")) errors.push("CLAUDE.md must begin with @AGENTS.md pointer");
+    if (!readText(claudePath).replace(/^\uFEFF/, "").startsWith("@AGENTS.md")) {
+      errors.push("CLAUDE.md must begin with @AGENTS.md pointer");
+    }
   }
 }
 

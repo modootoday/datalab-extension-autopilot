@@ -28,6 +28,7 @@ function copyManifestFixture(tmp) {
 describe("check-manifests and release-bump", () => {
   it("passes on live repository manifests and fails closed on empty/mismatched tags", () => {
     const pkg = readJson(join(ROOT, "package.json"));
+    assert.equal(pkg.scripts["release:verify"], "node scripts/check-manifests.mjs");
     const res = checkManifests(ROOT, { tag: `v${pkg.version}` });
     assert.equal(res.ok, true, res.errors.join("; "));
     assert.equal(checkManifests(ROOT, { tag: "" }).ok, false);
