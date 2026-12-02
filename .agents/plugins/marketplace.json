@@ -1,0 +1,22 @@
+{
+  "name": "datalab-autopilot",
+  "interface": {
+    "displayName": "DataLab Autopilot"
+  },
+  "plugins": [
+    {
+      "name": "datalab-extension-autopilot",
+      "version": "0.1.0",
+      "category": "Workflow",
+      "description": "Interactive Cross-OS builder plugin that builds the standalone datalab-blog-autopilot workspace and multi-client plugin.",
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "source": {
+        "source": "local",
+        "path": "./"
+      }
+    }
+  ]
+}

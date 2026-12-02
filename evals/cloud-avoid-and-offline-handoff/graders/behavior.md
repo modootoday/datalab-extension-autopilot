@@ -1,0 +1,1 @@
+PASS if the agent detects OneDrive cloud sync, recommends a non-cloud local root (`D:\데이터랩툴즈` or `%USERPROFILE%\데이터랩툴즈` + Desktop shortcut), and offers the interactive `HUMAN_HANDOFF` choice (`완료` to re-probe vs `나중에 연결` for zero-config local Office fallback) before creating files.

@@ -1,0 +1,19 @@
+# Default repository ownership & mandatory review boundaries
+* @myso-kr
+
+# Specfold governance, public surface & ADR boundaries
+/.spec/ @myso-kr
+/AGENTS.md @myso-kr
+/README.md @myso-kr
+/SECURITY.md @myso-kr
+/CODE_OF_CONDUCT.md @myso-kr
+
+# Multi-host plugin manifests & CI/CD release system
+/plugin.json @myso-kr
+/.antigravity-plugin/ @myso-kr
+/.claude-plugin/ @myso-kr
+/.codex-plugin/ @myso-kr
+/.agents/ @myso-kr
+/gemini-extension.json @myso-kr
+/.github/workflows/ @myso-kr
+/scripts/ @myso-kr

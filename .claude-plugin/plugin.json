@@ -1,0 +1,21 @@
+{
+  "name": "datalab-extension-autopilot",
+  "displayName": "DataLab Blog Autopilot Builder",
+  "version": "0.1.0",
+  "author": {
+    "name": "modootoday",
+    "url": "https://github.com/modootoday"
+  },
+  "description": "Interactive Cross-OS builder plugin that probes your environment, interviews you across three checkpoints, and builds the standalone datalab-blog-autopilot workspace and multi-client plugin.",
+  "homepage": "https://github.com/modootoday/datalab-extension-autopilot#readme",
+  "repository": "https://github.com/modootoday/datalab-extension-autopilot",
+  "license": "MIT",
+  "keywords": [
+    "agent-plugin",
+    "naver-blog",
+    "autopilot",
+    "datalab-tools",
+    "builder"
+  ],
+  "skills": "./skills/"
+}

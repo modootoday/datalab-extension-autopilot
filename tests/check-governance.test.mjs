@@ -1,0 +1,62 @@
+import assert from "node:assert/strict";
+import { cpSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { describe, it } from "node:test";
+import { checkGovernance } from "../scripts/check-governance.mjs";
+import { readJson, repoRootFrom, writeJson } from "../scripts/lib/fs-utils.mjs";
+
+const ROOT = repoRootFrom(import.meta.url, 1);
+
+describe("check-governance 5-pillar invariants", () => {
+  it("passes on live repository with 0 runtime deps, LF endings, active ADR, and <=250L modules", () => {
+    const res = checkGovernance(ROOT);
+    assert.equal(res.ok, true, res.errors.join("; "));
+    assert.equal(res.checkedModules >= 8, true);
+  });
+
+  it("rejects runtime deps, oversized AGENTS.md, SRP >250L, CRLF, secrets, and disallowed skill refs", () => {
+    const tmp = mkdtempSync(join(tmpdir(), "autopilot-gov-"));
+    try {
+      for (const rel of [
+        "package.json",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "README.md",
+        "CODE_OF_CONDUCT.md",
+        "CONTRIBUTING.md",
+        "SECURITY.md",
+        "CHANGELOG.md",
+        "LICENSE",
+        "spec.toml",
+        ".github",
+        ".spec",
+        "evals",
+        "scripts",
+      ]) {
+        cpSync(join(ROOT, rel), join(tmp, rel), { recursive: true });
+      }
+      const pkg = readJson(join(tmp, "package.json"));
+      pkg.dependencies = { lodash: "4.17.21" };
+      writeJson(join(tmp, "package.json"), pkg);
+
+      writeFileSync(join(tmp, "AGENTS.md"), "a".repeat(6500));
+      writeFileSync(join(tmp, "scripts", "bloated.mjs"), `${"// line\n".repeat(260)}`);
+      writeFileSync(join(tmp, "scripts", "crlf.mjs"), "export const x = 1;\r\n");
+      const fakeKey = ["sk", "proj", "1234567890abcdefghijklmnop"].join("-");
+      const bannedRef = ["datalab", "harness"].join("-");
+      writeFileSync(join(tmp, "README.md"), `leak ${fakeKey} and ${bannedRef}\n`);
+
+      const res = checkGovernance(`${tmp}/`);
+      assert.equal(res.ok, false);
+      assert.equal(res.errors.some((e) => e.includes("0 runtime dependencies")), true);
+      assert.equal(res.errors.some((e) => e.includes("AGENTS.md")), true);
+      assert.equal(res.errors.some((e) => e.includes("SRP line cap exceeded")), true);
+      assert.equal(res.errors.some((e) => e.includes("CRLF")), true);
+      assert.equal(res.errors.some((e) => e.includes("OpenAI Secret Key")), true);
+      assert.equal(res.errors.some((e) => e.includes("Disallowed external skill reference")), true);
+    } finally {
+      rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+});

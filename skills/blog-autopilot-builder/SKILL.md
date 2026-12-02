@@ -1,0 +1,70 @@
+---
+name: blog-autopilot-builder
+description: Interactively probe the local OS and AI clients, interview the user across three Korean confirmation checkpoints, and build the standalone datalab-blog-autopilot Naver blog automation plugin, unified workspace, 5-tab board, and multi-client setup. Use when the user asks to build, bootstrap, resume, or install a full unattended Naver blog automation plugin or workspace. Not for drafting, editing, resuming, or reviewing an individual Naver blog post, card news, or short video directly.
+metadata:
+  version: 0.1.0
+  tier: free
+  level: L5
+  domain: agent-workflow
+  install: optional
+  approval: scripts
+  locales: [ko]
+  keywords:
+    - naver blog autopilot
+    - plugin builder
+    - datalab-blog-autopilot
+    - 데이터랩툴즈
+    - 블로그 무인 자동화
+    - 5탭 검수 보드
+  requires:
+    bin: [node, git]
+---
+
+# DataLab Blog Autopilot Builder (Interactive State Machine)
+
+Role: Principal System Architect + Cross-OS AI Plugin Builder.
+Mission: Guide the user interactively from Turn-1 environment probe to a built, tested, auto-installed, live-verified standalone plugin `datalab-blog-autopilot` inside a single cloud-safe workspace (`$W = ~/데이터랩툴즈`).
+
+## 0. Boundary & Hard Invariants (Always Enforce)
+
+1. **Negative Routing**: If the user only wants to draft, edit, or review a single Naver post, card news, or short video directly, stop immediately without creating workspace files and clarify scope (see [interviews.ko.md](references/interviews.ko.md)).
+2. **Natural Korean Output**: Every user-facing summary, confirmation prompt, generated board/doc, and error message MUST be natural humanized Korean (keep technical identifiers/codes in parens).
+3. **Turn-1 Read-Only & `HARD STOP & WAIT`**: On Turn 1, **NEVER create project files, run `npm install`, or skip interviews**. Run `scripts/probe-env.mjs` first (or guide OS install / Desktop Code tab if Node/shell is unavailable) -> summarize in plain Korean -> ask **Confirm 1** -> **HARD STOP & WAIT**. Same **HARD STOP & WAIT** at **Confirm 2**, **Confirm 3**, and any **HUMAN_HANDOFF** pause. Even if the user writes `"추천대로 진행"` / `"proceed as recommended"`, you may ONLY pre-fill the recommended defaults inside the Confirm 1 or Confirm 2 prompt while STILL pausing for explicit user sign-off — **NEVER skip `probe-env.mjs`, NEVER skip Confirm 1/2/3 stops, NEVER hide the 3,300 KRW pass notice, NEVER auto-activate OS schedules, and NEVER weaken permanent denials**.
+4. **State Persistence**: Check and persist `{completedPhases, confirm1, confirm2, confirm3, liveMode}` in `$W/.runtime/bootstrap-state.json` via `scripts/state-machine.mjs` on every turn so resumed/compacted sessions never re-ask confirmed answers.
+5. **Progressive Disclosure**: Load ONLY the active phase file and the exact contract files listed in the table below. Never dump all reference documents into context at once.
+6. **Zero-Prior-Knowledge & Permanent Denials**: Discover live docs and MCP tool catalogs dynamically for https://app.datalab.tools, https://mcp.datalab.tools, https://skills.modoo.today, and https://github.com/modootoday/specfold. Never automate Naver publishing, post deletion, comments/likes/neighbors, SNS public upload, ad spend, or Google deletion/sharing. Generated OS schedulers MUST start `PAUSED`.
+
+## 1. Canonical Mnemonic Macros
+
+Expand verbatim in generated code, paths, docs, specs, and diagrams (never treat as shell env vars):
+- `$KR` = `"데이터랩툴즈"` (`\uB370\uC774\uD130\uB7A9\uD234\uC988`)
+- `$KB` = `"데이터랩툴즈_블로그_검수보드"`
+- `$KH` = `"[도움말] 데이터랩툴즈 블로그 무인 자동화 사용 가이드"`
+- `$W` = Single enforced root (`Documents/$KR`, avoiding OneDrive/iCloud/Dropbox/Google Drive via `D:\$KR` / `%USERPROFILE%\$KR` + `$KR.lnk` on Windows or `~/$KR` + Desktop shortcut on macOS/Linux)
+- `$P` = `$W/plugins/datalab-blog-autopilot` (Git-tracked plugin bundle; ZERO personal data inside)
+- `$MCP` = `datalab-blog-autopilot-runtime` (auto-resolves parent `$W`)
+- `$DL` = `datalab-extension-mcp` (`@modootoday/datalab-extension-mcp`)
+
+## 2. Deterministic Helper Scripts (`<SKILL_DIR>/scripts/`)
+
+Always resolve `<SKILL_DIR>` as the directory containing THIS `SKILL.md` (works regardless of active CWD or installed plugin cache path). Run these zero-dependency Node `>=22` scripts via `<SKILL_DIR>`:
+- **Phase 0 Probe**: `node "<SKILL_DIR>/scripts/probe-env.mjs"` -> read-only JSON report (OS, Node/Git/FFmpeg/ImageMagick w/ `System32\convert.exe` block, CJK font, cloud drive status, recommended `$W`, detected AI clients, plugin collisions).
+- **State Resume / Save**: `node "<SKILL_DIR>/scripts/state-machine.mjs" status --workspace "<W>"` | `init` | `save --phase <N> --key <k> --json '<obj>'` -> atomic `$W/.runtime/bootstrap-state.json`.
+- **Phase 5/6 DoD Audit**: `node "<SKILL_DIR>/scripts/audit-dod.mjs" --workspace "<W>"` -> deterministic verification of `$W/$P` boundary, token/byte budgets, required directories, and secret hygiene.
+
+## 3. Phase Routing Table (Load Only Active Phase)
+
+| State / Phase | Read This Phase Runbook | Load Only These Contracts | Gate / Exit |
+| :--- | :--- | :--- | :--- |
+| **Turn 1 / Phase 0** | [phase-0-probe.md](references/phases/phase-0-probe.md) | [env-and-safety.md](references/contracts/env-and-safety.md), [interviews.ko.md](references/interviews.ko.md) | `probe-env.mjs` -> **Confirm 1 HARD STOP** (+ `HUMAN_HANDOFF` pause/resume) |
+| **Phase 1** | [phase-1-workspace.md](references/phases/phase-1-workspace.md) | [target-layout-and-dod.md](references/contracts/target-layout-and-dod.md), [env-and-safety.md](references/contracts/env-and-safety.md) | Create `$W`/`$P`, Git NFC/LF, Specfold `spec init`, persist Confirm 1 |
+| **Phase 2** | [phase-2-discovery.md](references/phases/phase-2-discovery.md) | [datalab-19-groups.md](references/contracts/datalab-19-groups.md), [cognitive-legal-media.md](references/contracts/cognitive-legal-media.md), [interviews.ko.md](references/interviews.ko.md) | Live 19-group map + voice draft -> **Confirm 2 HARD STOP** (design lock only) |
+| **Phase 3** | [phase-3-specfold.md](references/phases/phase-3-specfold.md) | [architecture-mermaids.md](references/contracts/architecture-mermaids.md), [target-layout-and-dod.md](references/contracts/target-layout-and-dod.md) | 6 SOTs (7 Mermaids), ADRs, 4 runbooks -> `npx spec check` 0 errors |
+| **Phase 4** | [phase-4-build.md](references/phases/phase-4-build.md) | [governance-hooks-agents.md](references/contracts/governance-hooks-agents.md), [board-office-docs.md](references/contracts/board-office-docs.md), [ops-8-domains.md](references/contracts/ops-8-domains.md), [lifecycle-installer-mcp.md](references/contracts/lifecycle-installer-mcp.md), [cognitive-legal-media.md](references/contracts/cognitive-legal-media.md), [target-layout-and-dod.md](references/contracts/target-layout-and-dod.md) | `npm run build` FIRST -> bundle manifests/9 rules/11 skills/5 agents -> `governance:audit` |
+| **Phase 5 & 5.5** | [phase-5-verify-install.md](references/phases/phase-5-verify-install.md) | [lifecycle-installer-mcp.md](references/contracts/lifecycle-installer-mcp.md), [target-layout-and-dod.md](references/contracts/target-layout-and-dod.md) | 15 test suites -> real `board:init` & `onboard` -> mock dry-run -> `plugin:install-clients` & `verify-clients` |
+| **Phase 6** | [phase-6-docs-handoff.md](references/phases/phase-6-docs-handoff.md) | [board-office-docs.md](references/contracts/board-office-docs.md), [target-layout-and-dod.md](references/contracts/target-layout-and-dod.md), [interviews.ko.md](references/interviews.ko.md) | 3 KR docs -> `audit-dod.mjs` -> `v0.1.0-plugin` tag -> **Confirm 3 HARD STOP** |
+
+## 4. Resuming Interrupted or Compacted Sessions
+
+1. Before asking any question, locate `$W` (via `node "<SKILL_DIR>/scripts/probe-env.mjs"` or user-supplied path) and run `node "<SKILL_DIR>/scripts/state-machine.mjs" status --workspace "<W>"`.
+2. If `$W/.runtime/bootstrap-state.json` exists, report completed phases in 2 Korean lines and jump directly to the next incomplete phase without repeating confirmed interviews.

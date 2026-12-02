@@ -1,0 +1,5 @@
+{
+  "name": "datalab-extension-autopilot",
+  "version": "0.1.0",
+  "description": "Interactive Cross-OS builder plugin that probes your environment, interviews you across three checkpoints, and builds the standalone datalab-blog-autopilot workspace and multi-client plugin."
+}

@@ -1,0 +1,14 @@
+# specfold configuration. Run `npx @modootoday/specfold explain config` for every key.
+[spec]
+schema = 1
+
+[owners]
+root = "root"
+
+[[assets]]
+kind = "instructions"
+path = "AGENTS.md"
+
+[[assets]]
+kind = "skill"
+path = "skills"

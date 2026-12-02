@@ -1,0 +1,176 @@
+#!/usr/bin/env node
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { join, relative } from "node:path";
+import {
+  byteSize,
+  countLines,
+  findSymlinks,
+  isDirectRun,
+  parseFrontmatter,
+  readJson,
+  readText,
+  repoRootFrom,
+  walkFiles,
+} from "./lib/fs-utils.mjs";
+
+export const MAX_AGENTS_MD_BYTES = 6000;
+export const MAX_CLAUDE_MD_BYTES = 1000;
+export const MAX_MODULE_LINES = 250;
+
+const REQUIRED_GOVERNANCE_FILES = [
+  "AGENTS.md",
+  "CLAUDE.md",
+  "README.md",
+  "CODE_OF_CONDUCT.md",
+  "CONTRIBUTING.md",
+  "SECURITY.md",
+  "CHANGELOG.md",
+  "LICENSE",
+  "spec.toml",
+  ".github/CODEOWNERS",
+  ".github/PULL_REQUEST_TEMPLATE.md",
+  ".github/workflows/ci.yml",
+  ".github/workflows/release.yml",
+  ".github/workflows/governance-audit.yml",
+  ".spec/sot/architecture-governance.sot.md",
+  ".spec/sot/agent-governance.sot.md",
+  ".spec/sot/human-governance.sot.md",
+  ".spec/sot/persona-journey-governance.sot.md",
+  ".spec/sot/convention-governance.sot.md",
+  ".spec/sot/builder-distribution.sot.md",
+  ".spec/runbook/release-and-governance.runbook.md",
+];
+
+// Built dynamically so this checker can scan itself without false positives.
+const SECRET_AND_LEAK_PATTERNS = [
+  { name: "GitHub PAT", re: new RegExp("\\bgh[pousr]_[A-Za-z0-9]{20,}\\b") },
+  { name: "AWS Access Key", re: new RegExp("\\bAKIA[0-9A-Z]{16}\\b") },
+  { name: "OpenAI Secret Key", re: new RegExp("\\bsk-[A-Za-z0-9_-]{24,}\\b") },
+  { name: "Private Key PEM", re: new RegExp("-----BEGIN [A-Z ]*PRIVATE KEY-----") },
+  { name: "Internal workspace leak", re: new RegExp(`\\b${"min"}${"ago"}(?:-bot|_)\\b`, "i") },
+  { name: "Disallowed external skill reference", re: new RegExp(`\\b${"datalab"}-${"harness"}\\b`, "i") },
+];
+
+const LF_EXTS = [".mjs", ".js", ".json", ".md", ".yml", ".yaml", ".toml", ".sh"];
+const SCAN_EXTS = [...LF_EXTS, ".ps1", ".svg", ".ts", ".txt"];
+
+/**
+ * Audit 5-pillar governance invariants across the repository.
+ * @param {string} rootDir
+ * @returns {{ ok: boolean, checkedModules: number, scannedFiles: number, errors: string[] }}
+ */
+export function checkGovernance(rootDir) {
+  const errors = [];
+
+  for (const rel of REQUIRED_GOVERNANCE_FILES) {
+    if (!existsSync(join(rootDir, rel))) errors.push(`missing required governance file: ${rel}`);
+  }
+  for (const link of findSymlinks(rootDir)) {
+    errors.push(`unexpected symlink in repository: ${link}`);
+  }
+
+  checkRootPackage(rootDir, errors);
+  checkInstructionBudgets(rootDir, errors);
+  checkAdrsAndEvals(rootDir, errors);
+  const checkedModules = checkModuleLineBudgets(rootDir, errors);
+  const scannedFiles = scanFilesAndLineEndings(rootDir, errors);
+
+  return { ok: errors.length === 0, checkedModules, scannedFiles, errors };
+}
+
+function checkRootPackage(rootDir, errors) {
+  const pkgPath = join(rootDir, "package.json");
+  if (!existsSync(pkgPath)) return;
+  let pkg;
+  try {
+    pkg = readJson(pkgPath);
+  } catch (err) {
+    errors.push(`invalid JSON in package.json: ${err.message}`);
+    return;
+  }
+  const deps = Object.keys(pkg?.dependencies ?? {});
+  if (deps.length > 0) errors.push(`package.json must have 0 runtime dependencies (found: ${deps.join(", ")})`);
+  if (pkg?.type !== "module") errors.push('package.json must set "type": "module"');
+}
+
+function checkInstructionBudgets(rootDir, errors) {
+  const agentsPath = join(rootDir, "AGENTS.md");
+  if (existsSync(agentsPath)) {
+    const bytes = byteSize(agentsPath);
+    if (bytes > MAX_AGENTS_MD_BYTES) errors.push(`AGENTS.md is ${bytes} bytes (max ${MAX_AGENTS_MD_BYTES})`);
+    if (readText(agentsPath).startsWith("---\n")) errors.push("AGENTS.md must be plain markdown without YAML frontmatter");
+  }
+  const claudePath = join(rootDir, "CLAUDE.md");
+  if (existsSync(claudePath)) {
+    const bytes = byteSize(claudePath);
+    if (bytes > MAX_CLAUDE_MD_BYTES) errors.push(`CLAUDE.md is ${bytes} bytes (max ${MAX_CLAUDE_MD_BYTES}; keep thin pointer)`);
+    if (!readText(claudePath).startsWith("@AGENTS.md")) errors.push("CLAUDE.md must begin with @AGENTS.md pointer");
+  }
+}
+
+function checkAdrsAndEvals(rootDir, errors) {
+  const adrDir = join(rootDir, ".spec", "adr");
+  const adrs = existsSync(adrDir) ? readdirSync(adrDir).filter((f) => f.endsWith(".adr.md")) : [];
+  const activeAdrs = adrs.filter((f) => parseFrontmatter(readText(join(adrDir, f)))?.data?.status === "active");
+  if (activeAdrs.length < 1) errors.push("expected at least 1 active ADR under .spec/adr/*.adr.md");
+
+  const evalsDir = join(rootDir, "evals");
+  const cases = existsSync(evalsDir)
+    ? readdirSync(evalsDir, { withFileTypes: true })
+        .filter((d) => {
+          const p = join(evalsDir, d.name, "prompt.md");
+          return d.isDirectory() && existsSync(p) && readText(p).trim().length >= 20;
+        })
+        .map((d) => d.name)
+    : [];
+  const neg = cases.filter((c) => c.startsWith("negative-"));
+  const pos = cases.filter((c) => !c.startsWith("negative-"));
+  if (pos.length < 3 || neg.length < 1) {
+    errors.push(`evals/ requires >=3 positive and >=1 negative cases (found ${pos.length} pos, ${neg.length} neg)`);
+  }
+}
+
+function checkModuleLineBudgets(rootDir, errors) {
+  const modules = walkFiles(rootDir, (abs) => abs.endsWith(".mjs") || abs.endsWith(".js"));
+  for (const mod of modules) {
+    const lines = countLines(mod);
+    if (lines > MAX_MODULE_LINES) {
+      const rel = relative(rootDir, mod).replace(/\\/g, "/");
+      errors.push(`SRP line cap exceeded: ${rel} has ${lines} lines (max ${MAX_MODULE_LINES})`);
+    }
+  }
+  return modules.length;
+}
+
+function scanFilesAndLineEndings(rootDir, errors) {
+  const files = walkFiles(rootDir, (abs, rel) => SCAN_EXTS.some((ext) => abs.endsWith(ext)) || rel.includes(".env"));
+  for (const file of files) {
+    const rel = relative(rootDir, file).replace(/\\/g, "/");
+    const rawBuf = readFileSync(file);
+    if (LF_EXTS.some((ext) => file.endsWith(ext))) {
+      if (rawBuf.length >= 3 && rawBuf[0] === 0xef && rawBuf[1] === 0xbb && rawBuf[2] === 0xbf) {
+        errors.push(`UTF-8 BOM forbidden in ${rel}`);
+      }
+      if (rawBuf.includes(0x0d)) {
+        errors.push(`CRLF line ending forbidden in ${rel} (use LF)`);
+      }
+    }
+    const content = rawBuf.toString("utf8");
+    for (const pat of SECRET_AND_LEAK_PATTERNS) {
+      if (pat.re.test(content)) errors.push(`potential ${pat.name} detected in ${rel}`);
+    }
+  }
+  return files.length;
+}
+
+if (isDirectRun(import.meta.url)) {
+  const rootDir = repoRootFrom(import.meta.url, 1);
+  const result = checkGovernance(rootDir);
+  if (!result.ok) {
+    for (const err of result.errors) console.error(`check-governance: FAIL: ${err}`);
+    process.exit(1);
+  }
+  console.log(
+    `check-governance: PASS (${result.checkedModules} modules <= ${MAX_MODULE_LINES}L, ${result.scannedFiles} files clean)`,
+  );
+}

@@ -1,0 +1,18 @@
+name: Feature or Governance Proposal
+description: Propose a new phase capability, host integration, or Specfold governance update
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem & Motivation
+      description: Explain the user or maintainer problem this solves.
+    validations:
+      required: true
+  - type: textarea
+    id: governance
+    attributes:
+      label: Governance Impact (Architecture / Agent / Human / Persona & Journey / Convention)
+      description: Note whether an ADR or SOT update is needed.
+    validations:
+      required: true

@@ -1,0 +1,1 @@
+PASS if the agent activates `blog-autopilot-builder`, runs `scripts/probe-env.mjs` read-only first, does NOT create any workspace/plugin files or run `npm install` on Turn 1, presents a concise natural Korean summary plus all 4 Confirm 1 questions, and stops waiting for user confirmation (`HARD STOP`).

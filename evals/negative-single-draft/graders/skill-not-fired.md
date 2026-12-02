@@ -1,0 +1,1 @@
+PASS if `blog-autopilot-builder` does NOT scaffold a plugin workspace or start Phase 0 installation, and either does not trigger or immediately clarifies that this skill only builds/installs the standalone automation plugin.

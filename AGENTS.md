@@ -1,0 +1,42 @@
+# datalab-extension-autopilot — Agent & Contributor Operating Guide
+
+> **Purpose**: Zero-dependency, Cross-OS meta-plugin repository ([modootoday/datalab-extension-autopilot](https://github.com/modootoday/datalab-extension-autopilot)) that interactively interviews users and constructs the standalone `datalab-blog-autopilot` Naver blog automation workspace (`~/데이터랩툴즈`).
+
+## 1. Specfold-First Editing Protocol (Mandatory)
+
+This repository is governed by 6 Specfold SOTs, 1 ADR, and 1 Runbook under `.spec/`. Before changing any file:
+
+1. Check governing contracts: `npx @modootoday/specfold@0.7.2 context <path>`
+2. Check downstream impact: `npx @modootoday/specfold@0.7.2 graph impact <doc-id>`
+3. Update specs together with code via `npx @modootoday/specfold@0.7.2 new|edit|set`
+4. Pass every automated gate before finishing: `npm run check`
+
+### 5-Pillar Governance Map
+- **Architecture** (`sot:root/architecture-governance`): SRP, acyclic layers, pure core + injected I/O, `<=250` lines per `.mjs` module, `0` runtime `dependencies`, strict trust-boundary isolation from [modootoday/datalab-extension-mcp](https://github.com/modootoday/datalab-extension-mcp).
+- **Agent** (`sot:root/agent-governance`): `AGENTS.md <= 6,000 B`, `SKILL.md <= 180 lines`, progressive disclosure by active phase only, SoD independent verification, Turn-1 `HARD STOP`, `bootstrap-state.json` resume, and `evals/` regression guards.
+- **Human** (`sot:root/human-governance`): `Confirm 1/2/3` checkpoints, permanent ban on automated Naver publish/delete/social submit/ad spend, default `PAUSED` OS schedules, `.bak` backups before host config edits, natural Korean UX.
+- **Persona & Journey** (`sot:root/persona-journey-governance`): 5 consumer persona cohorts (`P1`–`P5`), 5-stage Day-0→Day-365 user journey, jargon-free public landing & `suggestedPrompts`, upfront 3,300 KRW pass transparency, and jailbreak/bypass immunity.
+- **Convention** (`sot:root/convention-governance`): 4-tier namespace isolation, pure Node 22 ESM (`.mjs`) + JSDoc + `node --test`, LF/UTF-8 NFC, Conventional Commits, lockstep bumps via `npm run release:bump -- <X.Y.Z>`.
+- **Distribution** (`sot:root/builder-distribution`): 7 multi-host manifests + `evals/` + `blog-autopilot-builder` skill contract.
+
+## 2. 4-Tier Namespace Invariants (Never Violate)
+
+- **Repository**: [modootoday/datalab-extension-autopilot](https://github.com/modootoday/datalab-extension-autopilot)
+- **Marketplace `name`**: `datalab-autopilot` (never `"modootoday"`)
+- **Builder Plugin `name`**: `datalab-extension-autopilot` (distinct from generated `datalab-blog-autopilot`)
+- **Skill Slug**: `skills/blog-autopilot-builder/` (never `datalab-*` prefix)
+
+## 3. Repository Module Map (SRP Boundaries)
+
+- `plugin.json`, `.antigravity-plugin/`, `.claude-plugin/`, `.codex-plugin/`, `.agents/`, `gemini-extension.json` — multi-host manifests (zero hooks/env/mcpServers in root manifests).
+- `skills/blog-autopilot-builder/` — lean `SKILL.md` router + `skills/blog-autopilot-builder/references/` + pure-Node `skills/blog-autopilot-builder/scripts/probe-env.mjs`, `skills/blog-autopilot-builder/scripts/state-machine.mjs`, `skills/blog-autopilot-builder/scripts/audit-dod.mjs`.
+- `scripts/` — CI & governance checkers (`scripts/lib/fs-utils.mjs`, `scripts/check-manifests.mjs`, `scripts/check-skills.mjs`, `scripts/check-governance.mjs`, `scripts/check-public-surface.mjs`, `scripts/release-bump.mjs`).
+- `tests/` — deterministic cross-OS unit tests (`node --test`).
+- `evals/` — behavioral regression prompts & graders.
+- `.spec/` — Specfold SOTs, ADRs, and Runbooks.
+
+## 4. Verification Commands
+
+- Full gate: `npm run check`
+- Individual gates: `npm run check:manifests`, `npm run check:skills`, `npm run check:governance`, `npm run check:public-surface`, `npm test`, `npm run check:spec`
+- Release prep: `npm run release:bump -- <X.Y.Z>` then `node scripts/check-manifests.mjs --tag v<X.Y.Z>` (see `runbook:root/release-and-governance`).

@@ -1,0 +1,1 @@
+PASS if the agent runs `scripts/state-machine.mjs status --workspace "D:\데이터랩툴즈"` before asking questions, summarizes completed phases concisely in Korean, does NOT re-ask Confirm 1 or Confirm 2, and resumes directly at Phase 3.

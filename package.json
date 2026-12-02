@@ -1,0 +1,59 @@
+{
+  "name": "@modootoday/datalab-extension-autopilot",
+  "version": "0.1.0",
+  "description": "Cross-OS interactive meta-plugin that probes the local environment, interviews the user, and builds the standalone datalab-blog-autopilot Naver blog automation plugin.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "author": "modootoday",
+  "homepage": "https://github.com/modootoday/datalab-extension-autopilot#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/modootoday/datalab-extension-autopilot.git"
+  },
+  "bugs": {
+    "url": "https://github.com/modootoday/datalab-extension-autopilot/issues"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "keywords": [
+    "agent-plugin",
+    "mcp",
+    "naver-blog",
+    "autopilot",
+    "datalab-tools",
+    "specfold",
+    "claude-code",
+    "codex",
+    "gemini-cli",
+    "antigravity"
+  ],
+  "files": [
+    "plugin.json",
+    ".antigravity-plugin",
+    ".claude-plugin",
+    ".codex-plugin",
+    ".agents",
+    "gemini-extension.json",
+    "assets",
+    "skills",
+    "README.md",
+    "CONTRIBUTING.md",
+    "SECURITY.md",
+    "CODE_OF_CONDUCT.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "check": "npm run check:manifests && npm run check:skills && npm run check:governance && npm run check:public-surface && npm test && npm run check:spec",
+    "check:manifests": "node scripts/check-manifests.mjs",
+    "check:skills": "node scripts/check-skills.mjs",
+    "check:governance": "node scripts/check-governance.mjs",
+    "check:public-surface": "node scripts/check-public-surface.mjs",
+    "check:spec": "npx --yes @modootoday/specfold@0.7.2 check",
+    "test": "node --test tests/*.test.mjs",
+    "release:bump": "node scripts/release-bump.mjs",
+    "release:verify": "node scripts/check-manifests.mjs --tag"
+  }
+}

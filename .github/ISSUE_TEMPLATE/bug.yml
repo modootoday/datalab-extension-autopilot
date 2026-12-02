@@ -1,0 +1,34 @@
+name: Bug Report
+description: Report a problem in the autopilot builder, manifests, scripts, or cross-OS compatibility
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: host
+    attributes:
+      label: AI Host
+      options:
+        - Claude Code CLI
+        - Codex CLI
+        - Gemini CLI
+        - Antigravity
+        - Cursor / Windsurf
+        - Other
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating System
+      options:
+        - Windows
+        - macOS
+        - Linux / WSL2
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Reproduction Steps & Error Code
+      description: Paste the Korean error code or script output (redact any personal paths or tokens).
+    validations:
+      required: true

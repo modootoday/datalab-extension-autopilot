@@ -1,0 +1,21 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "datalab-autopilot",
+  "owner": {
+    "name": "modootoday",
+    "url": "https://github.com/modootoday"
+  },
+  "description": "Standalone Naver blog autopilot builder marketplace for DataLab Tools users.",
+  "plugins": [
+    {
+      "name": "datalab-extension-autopilot",
+      "version": "0.1.0",
+      "author": {
+        "name": "modootoday",
+        "url": "https://github.com/modootoday"
+      },
+      "source": "./",
+      "description": "Interactive Cross-OS builder plugin that builds the standalone datalab-blog-autopilot workspace and multi-client plugin."
+    }
+  ]
+}
