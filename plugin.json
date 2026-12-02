@@ -10,7 +10,7 @@
     "이전에 멈춘 네이버 블로그 자동화 설치를 이어서 진행해 줘",
     "이미 구축한 네이버 블로그 자동화 폴더와 AI 앱 연결 상태를 점검해 줘"
   ],
-  "homepage": "https://github.com/modootoday/datalab-extension-autopilot#readme",
+  "homepage": "https://autopilot.datalab.tools/",
   "repository": "https://github.com/modootoday/datalab-extension-autopilot",
   "license": "MIT",
   "keywords": [

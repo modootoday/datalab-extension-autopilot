@@ -6,7 +6,7 @@
     "name": "modootoday",
     "url": "https://github.com/modootoday"
   },
-  "homepage": "https://github.com/modootoday/datalab-extension-autopilot#readme",
+  "homepage": "https://autopilot.datalab.tools/",
   "repository": "https://github.com/modootoday/datalab-extension-autopilot",
   "license": "MIT",
   "keywords": [
@@ -26,7 +26,7 @@
       "Interactive",
       "Write"
     ],
-    "websiteURL": "https://github.com/modootoday/datalab-extension-autopilot",
+    "websiteURL": "https://autopilot.datalab.tools/",
     "composerIcon": "./assets/logo.svg",
     "logo": "./assets/logo.svg",
     "defaultPrompt": [

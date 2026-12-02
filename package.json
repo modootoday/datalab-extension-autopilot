@@ -6,7 +6,7 @@
   "private": true,
   "license": "MIT",
   "author": "modootoday",
-  "homepage": "https://github.com/modootoday/datalab-extension-autopilot#readme",
+  "homepage": "https://autopilot.datalab.tools/",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/modootoday/datalab-extension-autopilot.git"

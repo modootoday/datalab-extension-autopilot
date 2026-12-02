@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+
+# AI search & answer engine indexing
+# Concise machine-readable summary: https://autopilot.datalab.tools/llms.txt
+
+Sitemap: https://autopilot.datalab.tools/sitemap.xml

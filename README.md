@@ -9,6 +9,7 @@
 <h1>데이터랩 블로그 오토파일럿 빌더</h1>
 
 `Windows` · `macOS` · `Linux` · `MIT 무료` &nbsp;|&nbsp;
+<a href="https://autopilot.datalab.tools/" target="_blank" rel="noopener noreferrer"><strong>공식 안내 페이지 ↗</strong></a> ·
 [시작하기](#시작하기-한-줄-복사해서-맡기기) ·
 [사용자 여정](#사용자-여정) ·
 [비용과 안전](#비용과-안전-약속) ·
@@ -223,4 +224,4 @@ npm run release:bump -- 0.1.1   # 모든 매니페스트·SKILL.md 버전 원자
 
 ---
 
-<sub>최종 업데이트: 2026-12-03 · 라이선스: MIT · AI 검색 요약 문서: <a href="https://github.com/modootoday/datalab-extension-autopilot/blob/main/llms.txt" target="_blank" rel="noopener noreferrer">llms.txt</a></sub>
+<sub>최종 업데이트: 2026-12-03 · 라이선스: MIT · 공식 사이트: <a href="https://autopilot.datalab.tools/" target="_blank" rel="noopener noreferrer">autopilot.datalab.tools</a> · AI 검색 요약 문서: <a href="https://autopilot.datalab.tools/llms.txt" target="_blank" rel="noopener noreferrer">llms.txt</a></sub>

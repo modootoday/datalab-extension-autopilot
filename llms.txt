@@ -2,6 +2,7 @@
 
 > Cross-OS interactive meta-plugin (MIT, free) that probes a user's PC read-only, runs three plain-Korean confirmations, and constructs a standalone local Naver Blog draft-only automation workspace (`~/데이터랩툴즈`) with a 5-tab review board, EXIF stripping, face/license-plate privacy blur, and weekly/monthly operations reports.
 
+- Official Website: https://autopilot.datalab.tools/
 - Canonical Repository: https://github.com/modootoday/datalab-extension-autopilot
 - Latest Release: https://github.com/modootoday/datalab-extension-autopilot/releases/tag/v0.1.0
 - License: MIT (100% free builder plugin, local 5-tab board, offline Excel/Word mode, and manual-approval execution)
