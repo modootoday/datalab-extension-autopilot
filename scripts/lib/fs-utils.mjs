@@ -1,4 +1,4 @@
-import { existsSync, lstatSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, lstatSync, readdirSync, readFileSync, realpathSync, statSync, writeFileSync } from "node:fs";
 import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -14,6 +14,21 @@ export function isPathInside(rootDir, targetPath) {
   const abs = resolve(targetPath);
   const rel = relative(root, abs).replace(/\\/g, "/");
   return rel === "" || (!rel.startsWith("..") && !isAbsolute(rel) && !/^[A-Za-z]:/.test(rel));
+}
+
+/**
+ * True when both `rootDir` and `targetPath` exist and `realpathSync(targetPath)`
+ * stays inside `realpathSync(rootDir)` (blocks symlink and Windows junction escapes).
+ * @param {string} rootDir
+ * @param {string} targetPath
+ * @returns {boolean}
+ */
+export function isRealPathInside(rootDir, targetPath) {
+  try {
+    return isPathInside(realpathSync(rootDir), realpathSync(targetPath));
+  } catch {
+    return false;
+  }
 }
 
 /**

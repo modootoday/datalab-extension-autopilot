@@ -85,6 +85,7 @@ describe("audit-dod workspace verification", () => {
       mkdirSync(join(pRoot, "profiles"), { recursive: true });
       mkdirSync(join(pRoot, "rules", "subdir.md"), { recursive: true });
       writeFileSync(join(pRoot, ".claude-plugin", "plugin.json"), "{NOT JSON");
+      writeFileSync(join(pRoot, "mcp_config.json"), JSON.stringify({ mcpServers: ["not-an-object"] }));
       writeFileSync(join(pRoot, "hooks.json"), "{}");
       writeFileSync(join(pRoot, "rules", "rule-2.md"), `\uFEFF---\nalwaysOn: true\n---\n${"a".repeat(1600)}\n`);
 
@@ -108,6 +109,7 @@ describe("audit-dod workspace verification", () => {
       assert.equal(res.errors.some((e) => e.includes("profiles")), true);
       assert.equal(res.errors.some((e) => e.includes("Invalid non-file rule entry")), true);
       assert.equal(res.errors.some((e) => e.includes("Invalid JSON")), true);
+      assert.equal(res.errors.some((e) => e.includes("non-empty mcpServers object")), true);
       assert.equal(res.errors.some((e) => e.includes("hooks.json")), true);
       assert.equal(res.errors.some((e) => e.includes("1,500B")), true);
       assert.equal(res.errors.some((e) => e.includes("exceeds max depth")), true);

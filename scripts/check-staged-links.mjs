@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 import { existsSync } from "node:fs";
 import { dirname, isAbsolute, relative, resolve } from "node:path";
-import { isDirectRun, isPathInside, isRegularFile, readText, walkFiles } from "./lib/fs-utils.mjs";
+import { isDirectRun, isPathInside, isRealPathInside, isRegularFile, readText, walkFiles } from "./lib/fs-utils.mjs";
 import { extractHeadingSlugs, extractMarkdownLinks } from "./lib/markdown-utils.mjs";
 
 /**
  * Verify every relative Markdown/HTML link and `#anchor` inside a staged release directory.
- * Ensures links stay inside `stageDir`, targets exist, and heading slugs match.
+ * Ensures links stay inside `stageDir` (lexically and via realpath), target regular files, and match heading slugs.
  * @param {string} stageDir
  * @returns {{ ok: boolean, filesChecked: number, linksChecked: number, errors: string[] }}
  */
@@ -34,7 +34,11 @@ export function checkStagedLinks(stageDir) {
         errors.push(`staged link escapes archive root in ${rel}: ${token}`);
       } else if (!existsSync(target)) {
         errors.push(`broken staged link in ${rel}: ${token}`);
-      } else if (anchor && target.endsWith(".md") && (!isRegularFile(target) || !slugsFor(target).has(anchor.toLowerCase()))) {
+      } else if (!isRealPathInside(root, target)) {
+        errors.push(`staged link escapes archive root via symlink/junction in ${rel}: ${token}`);
+      } else if (!isRegularFile(target)) {
+        errors.push(`staged link must target a regular file in ${rel}: ${token}`);
+      } else if (anchor && target.endsWith(".md") && !slugsFor(target).has(anchor.toLowerCase())) {
         errors.push(`broken staged anchor in ${rel}: ${token}`);
       }
     }

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { existsSync, lstatSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, lstatSync, readdirSync, readFileSync, realpathSync } from "node:fs";
 import { isAbsolute, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -113,7 +113,16 @@ function checkManifestsAndConfigs(pRoot, errors) {
     const logoAbs = logoUnsafe ? "" : resolve(pRoot, logoStr);
     const logoRel = logoAbs ? relative(pRoot, logoAbs).replace(/\\/g, "/") : "";
     const logoSt = logoAbs ? safeLstat(logoAbs) : null;
-    if (logoUnsafe || !logoRel || logoRel.startsWith("..") || isAbsolute(logoRel) || /^[A-Za-z]:/.test(logoRel) || !logoSt?.isFile()) {
+    let logoRealOk = false;
+    if (!logoUnsafe && logoSt?.isFile()) {
+      try {
+        const realRel = relative(realpathSync(pRoot), realpathSync(logoAbs)).replace(/\\/g, "/");
+        logoRealOk = Boolean(realRel) && !realRel.startsWith("..") && !isAbsolute(realRel) && !/^[A-Za-z]:/.test(realRel);
+      } catch {
+        logoRealOk = false;
+      }
+    }
+    if (logoUnsafe || !logoRel || logoRel.startsWith("..") || isAbsolute(logoRel) || /^[A-Za-z]:/.test(logoRel) || !logoRealOk) {
       errors.push(`$P/plugin.json requires valid in-bundle logo file (got "${plugin.logo ?? ""}")`);
     }
     const prompts = plugin.suggestedPrompts;
@@ -130,8 +139,8 @@ function checkManifestsAndConfigs(pRoot, errors) {
     errors.push('$P/.claude-plugin/plugin.json name must be "datalab-blog-autopilot"');
   }
   const mcp = readJsonStrict(join(pRoot, "mcp_config.json"), "$P/mcp_config.json", errors);
-  if (mcp && (!mcp.mcpServers || typeof mcp.mcpServers !== "object" || Object.keys(mcp.mcpServers).length === 0)) {
-    errors.push("$P/mcp_config.json must declare non-empty mcpServers");
+  if (mcp && (!mcp.mcpServers || typeof mcp.mcpServers !== "object" || Array.isArray(mcp.mcpServers) || Object.keys(mcp.mcpServers).length === 0)) {
+    errors.push("$P/mcp_config.json must declare non-empty mcpServers object");
   }
   const hooks = readJsonStrict(join(pRoot, "hooks.json"), "$P/hooks.json", errors);
   if (hooks && Object.keys(hooks).length === 0) errors.push("$P/hooks.json must not be empty {}");

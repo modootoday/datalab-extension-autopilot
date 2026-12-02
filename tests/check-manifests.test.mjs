@@ -46,13 +46,19 @@ describe("check-manifests and release-bump", () => {
       p.logo = ".";
       writeJson(join(tmp, "plugin.json"), p);
 
+      const claudePlugin = readJson(join(tmp, ".claude-plugin/plugin.json"));
+      claudePlugin.author = { name: "   " };
+      claudePlugin.skills = "./";
+      writeJson(join(tmp, ".claude-plugin/plugin.json"), claudePlugin);
+
       const claudeMp = readJson(join(tmp, ".claude-plugin/marketplace.json"));
-      claudeMp.plugins.push({ name: "evil-extra", version: "9.9.9", source: "../../outside", author: { name: "x" } });
+      claudeMp.plugins.push({ name: "evil-extra", version: "9.9.9", source: "../../outside", author: { name: "   " } });
       writeJson(join(tmp, ".claude-plugin/marketplace.json"), claudeMp);
 
       const codex = readJson(join(tmp, ".agents/plugins/marketplace.json"));
       codex.name = "modootoday";
-      codex.plugins = "not-an-array";
+      codex.interface = { displayName: "   " };
+      codex.plugins = [{ name: "datalab-extension-autopilot", version: "0.1.0", source: { source: "github" }, policy: { installation: "AVAILABLE" } }];
       writeJson(join(tmp, ".agents/plugins/marketplace.json"), codex);
 
       const res = checkManifests(tmp);
@@ -61,8 +67,12 @@ describe("check-manifests and release-bump", () => {
       assert.equal(res.errors.some((e) => e.includes('must not declare "skills"')), true);
       assert.equal(res.errors.some((e) => e.includes("forbidden root manifest key")), true);
       assert.equal(res.errors.some((e) => e.includes("logo file not found")), true);
+      assert.equal(res.errors.some((e) => e.includes("non-empty author.name")), true);
+      assert.equal(res.errors.some((e) => e.includes("containing <slug>/SKILL.md")), true);
       assert.equal(res.errors.some((e) => e.includes("evil-extra")), true);
       assert.equal(res.errors.some((e) => e.includes("valid in-repo source directory")), true);
+      assert.equal(res.errors.some((e) => e.includes("non-empty interface.displayName")), true);
+      assert.equal(res.errors.some((e) => e.includes("non-local Codex source requires url or repo")), true);
       assert.equal(res.errors.some((e) => e.includes("datalab-autopilot")), true);
 
       // null JSON root must produce structured error (no TypeError)
@@ -99,11 +109,17 @@ describe("check-manifests and release-bump", () => {
       assert.match(updatedSkill, /^  version: "0\.2\.0"$/m);
 
       const mp = readJson(join(tmp, ".claude-plugin/marketplace.json"));
+      mp.plugins = [];
+      writeJson(join(tmp, ".claude-plugin/marketplace.json"), mp);
+      const emptyMp = bumpReleaseVersion(tmp, "0.3.0");
+      assert.equal(emptyMp.ok, false);
+      assert.match(emptyMp.error ?? "", /non-empty array/);
+
       mp.plugins = "corrupt";
       writeJson(join(tmp, ".claude-plugin/marketplace.json"), mp);
       const badMp = bumpReleaseVersion(tmp, "0.3.0");
       assert.equal(badMp.ok, false);
-      assert.match(badMp.error ?? "", /plugins must be an array/);
+      assert.match(badMp.error ?? "", /non-empty array/);
       assert.equal(readJson(join(tmp, "package.json")).version, "0.2.0");
     } finally {
       rmSync(tmp, { recursive: true, force: true });

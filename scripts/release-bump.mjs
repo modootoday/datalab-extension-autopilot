@@ -78,8 +78,8 @@ export function bumpReleaseVersion(rootDir, nextVersion, opts = {}) {
     } catch (err) {
       return { ok: false, updated: [], error: `Invalid JSON in ${rel}: ${err.message}` };
     }
-    if (!Array.isArray(data?.plugins) || data.plugins.some((p) => p === null || typeof p !== "object" || Array.isArray(p))) {
-      return { ok: false, updated: [], error: `${rel} plugins must be an array of objects` };
+    if (!Array.isArray(data?.plugins) || data.plugins.length === 0 || data.plugins.some((p) => p === null || typeof p !== "object" || Array.isArray(p))) {
+      return { ok: false, updated: [], error: `${rel} plugins must be a non-empty array of objects` };
     }
     for (const plugin of data.plugins) {
       plugin.version = nextVersion;

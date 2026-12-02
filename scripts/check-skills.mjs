@@ -5,6 +5,7 @@ import {
   countLines,
   isDirectRun,
   isPathInside,
+  isRealPathInside,
   isRegularFile,
   parseFrontmatter,
   readJson,
@@ -136,7 +137,11 @@ function validateMarkdownLinks(skillDir, errors) {
         errors.push(`markdown link escapes skill root in ${mdFile.replace(/\\/g, "/")}: ${token}`);
       } else if (!existsSync(target)) {
         errors.push(`broken markdown link in ${mdFile.replace(/\\/g, "/")}: ${token}`);
-      } else if (anchor && target.endsWith(".md") && (!isRegularFile(target) || !slugsFor(target).has(anchor.toLowerCase()))) {
+      } else if (!isRealPathInside(skillRoot, target)) {
+        errors.push(`markdown link escapes skill root via symlink/junction in ${mdFile.replace(/\\/g, "/")}: ${token}`);
+      } else if (!isRegularFile(target)) {
+        errors.push(`markdown link must target a regular file in ${mdFile.replace(/\\/g, "/")}: ${token}`);
+      } else if (anchor && target.endsWith(".md") && !slugsFor(target).has(anchor.toLowerCase())) {
         errors.push(`broken markdown anchor in ${mdFile.replace(/\\/g, "/")}: ${token}`);
       }
     }

@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
-import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 import { checkPublicSurface } from "../scripts/check-public-surface.mjs";
 import { checkStagedLinks } from "../scripts/check-staged-links.mjs";
 import { readJson, repoRootFrom, writeJson } from "../scripts/lib/fs-utils.mjs";
-import { stripBalancedDetails } from "../scripts/lib/markdown-utils.mjs";
+import { extractMarkdownLinks, stripBalancedDetails } from "../scripts/lib/markdown-utils.mjs";
 
 const ROOT = repoRootFrom(import.meta.url, 1);
 
@@ -47,23 +47,52 @@ describe("check-public-surface consumer UX, transparency, staged links, and pers
     assert.equal(fourTicks.ok, true);
     assert.equal(fourTicks.blockCount, 1);
 
-    const stage = mkdtempSync(join(tmpdir(), "autopilot-stage-"));
+    const doubleBacktick = stripBalancedDetails("Consumer `` `<details>` `` ok\n<details><summary>Dev</summary>\nHidden\n</details>\n");
+    assert.equal(doubleBacktick.ok, true);
+    assert.equal(doubleBacktick.blockCount, 1);
+
+    const bridgedComment = stripBalancedDetails("<!-- `a --> SRP <!-- b` -->\n<details><summary>Real</summary>OK</details>\n");
+    assert.equal(bridgedComment.ok, true);
+    assert.equal(bridgedComment.blockCount, 1);
+    assert.match(bridgedComment.stripped, /\bSRP\b/);
+
+    assert.deepEqual(extractMarkdownLinks("Use `` `[broken](missing.md)` `` ok"), []);
+    assert.deepEqual(extractMarkdownLinks("<!-- [broken](missing.md) -->"), []);
+    assert.deepEqual(extractMarkdownLinks("See `start\n[broken](missing.md)\nend`"), []);
+    assert.equal(extractMarkdownLinks("[guide](docs/guide(v1).md)")[0]?.filePart, "docs/guide(v1).md");
+    assert.equal(extractMarkdownLinks("[guide](<docs/my guide.md>)")[0]?.filePart, "docs/my guide.md");
+
+    const stageOuter = mkdtempSync(join(tmpdir(), "autopilot-stage-wrap-"));
+    const stage = join(stageOuter, "stage");
+    const outside = join(stageOuter, "outside");
+    mkdirSync(join(stage, "docs"), { recursive: true });
+    mkdirSync(join(stage, "sub"), { recursive: true });
+    mkdirSync(outside, { recursive: true });
     try {
+      writeFileSync(join(outside, "secret.md"), "# Secret\n");
+      symlinkSync(outside, join(stage, "escape_dir"), process.platform === "win32" ? "junction" : "dir");
+      writeFileSync(join(stage, "docs", "한글 문서.md"), "# 제목 테스트\n");
       writeFileSync(
         join(stage, "README.md"),
-        '# Hello World\nSee [ok](#hello-world), [bad](#missing), [esc](../x.md), [ref][1], and <a href="missing-html.md">h</a>.\n\n[1]: ./missing-ref.md\n',
+        '# Hello World\nSee [ok](#hello-world), [bad](#missing), [esc](../x.md), [junc](escape_dir/secret.md), [dir](sub), [ref][1], and <a href="missing-html.md">h</a>.\n\n[1]: ./missing-ref.md\n',
       );
       const badStage = checkStagedLinks(stage);
       assert.equal(badStage.ok, false);
       assert.equal(badStage.errors.some((e) => e.includes("broken staged anchor")), true);
-      assert.equal(badStage.errors.some((e) => e.includes("escapes archive root")), true);
+      assert.equal(badStage.errors.some((e) => e.includes("escapes archive root in")), true);
+      assert.equal(badStage.errors.some((e) => e.includes("via symlink/junction")), true);
+      assert.equal(badStage.errors.some((e) => e.includes("must target a regular file")), true);
       assert.equal(badStage.errors.some((e) => e.includes("missing-ref.md")), true);
       assert.equal(badStage.errors.some((e) => e.includes("missing-html.md")), true);
 
-      writeFileSync(join(stage, "README.md"), "# Hello World\nSee [ok](#hello-world).\n");
-      assert.equal(checkStagedLinks(stage).ok, true);
+      writeFileSync(
+        join(stage, "README.md"),
+        "# Hello World\nSee [ok](#hello-world) and [pct](docs/한글%20문서.md#%EC%A0%9C%EB%AA%A9-%ED%85%8C%EC%8A%A4%ED%8A%B8).\n",
+      );
+      const goodStage = checkStagedLinks(stage);
+      assert.equal(goodStage.ok, true, goodStage.errors.join("; "));
     } finally {
-      rmSync(stage, { recursive: true, force: true });
+      rmSync(stageOuter, { recursive: true, force: true });
     }
   });
 

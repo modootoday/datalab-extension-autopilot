@@ -1,15 +1,23 @@
 #!/usr/bin/env node
-import { existsSync, statSync } from "node:fs";
+import { existsSync, readdirSync, statSync } from "node:fs";
 import { isAbsolute, join, resolve } from "node:path";
-import { isDirectRun, isPathInside, isRegularFile, readJson, repoRootFrom } from "./lib/fs-utils.mjs";
+import { isDirectRun, isPathInside, isRealPathInside, isRegularFile, readJson, repoRootFrom } from "./lib/fs-utils.mjs";
 
 const isDir = (p) => existsSync(p) && statSync(p).isDirectory();
 const isPlainObj = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+const isNonEmptyStr = (v) => typeof v === "string" && v.trim().length > 0;
 
 function isInsideRoot(rootDir, candidate) {
-  if (typeof candidate !== "string" || !candidate.trim()) return false;
+  if (!isNonEmptyStr(candidate)) return false;
   if (isAbsolute(candidate) || /^[A-Za-z]:/.test(candidate) || candidate.startsWith("\\\\")) return false;
   return isPathInside(rootDir, resolve(rootDir, candidate));
+}
+
+function hasSkillEntry(dir) {
+  if (!isDir(dir)) return false;
+  return readdirSync(dir, { withFileTypes: true }).some(
+    (d) => d.isDirectory() && isRegularFile(join(dir, d.name, "SKILL.md")),
+  );
 }
 
 export const EXPECTED_PLUGIN_NAME = "datalab-extension-autopilot";
@@ -58,23 +66,17 @@ export function findDeniedKeys(value, at, found = []) {
 export function checkManifests(rootDir, opts = {}) {
   const errors = [];
   const pkgPath = join(rootDir, "package.json");
-  if (!isRegularFile(pkgPath)) {
-    return { ok: false, version: "", errors: ["package.json is missing"] };
-  }
+  if (!isRegularFile(pkgPath)) return { ok: false, version: "", errors: ["package.json is missing"] };
   let pkg;
   try {
     pkg = readJson(pkgPath);
   } catch (err) {
     return { ok: false, version: "", errors: [`invalid JSON in package.json: ${err.message}`] };
   }
-  if (!isPlainObj(pkg)) {
-    return { ok: false, version: "", errors: ["package.json must contain a JSON object"] };
-  }
+  if (!isPlainObj(pkg)) return { ok: false, version: "", errors: ["package.json must contain a JSON object"] };
   const version = String(pkg.version ?? "");
 
-  if (!/^\d+\.\d+\.\d+$/.test(version)) {
-    errors.push(`package.json version must be SemVer X.Y.Z (got "${version}")`);
-  }
+  if (!/^\d+\.\d+\.\d+$/.test(version)) errors.push(`package.json version must be SemVer X.Y.Z (got "${version}")`);
   if ("tag" in opts && opts.tag !== `v${version}`) {
     errors.push(`release tag "${opts.tag ?? ""}" does not match package.json version v${version}`);
   }
@@ -101,12 +103,8 @@ export function checkManifests(rootDir, opts = {}) {
       continue;
     }
     parsedMap.set(rel, data);
-    for (const denied of findDeniedKeys(data, rel)) {
-      errors.push(`forbidden root manifest key: ${denied}`);
-    }
-    if (VERSIONED_MANIFESTS.includes(rel)) {
-      validateVersionedManifest(rootDir, rel, data, version, errors);
-    }
+    for (const denied of findDeniedKeys(data, rel)) errors.push(`forbidden root manifest key: ${denied}`);
+    if (VERSIONED_MANIFESTS.includes(rel)) validateVersionedManifest(rootDir, rel, data, version, errors);
   }
 
   validateMarketplaces(rootDir, parsedMap, version, errors);
@@ -114,31 +112,29 @@ export function checkManifests(rootDir, opts = {}) {
 }
 
 function validateVersionedManifest(rootDir, rel, data, version, errors) {
-  if (data.name !== EXPECTED_PLUGIN_NAME) {
-    errors.push(`${rel} name must be "${EXPECTED_PLUGIN_NAME}" (got "${data.name}")`);
-  }
-  if (data.version !== version) {
-    errors.push(`${rel} version ${data.version} != package.json ${version}`);
-  }
+  if (data.name !== EXPECTED_PLUGIN_NAME) errors.push(`${rel} name must be "${EXPECTED_PLUGIN_NAME}" (got "${data.name}")`);
+  if (data.version !== version) errors.push(`${rel} version ${data.version} != package.json ${version}`);
   if (SKILLS_PATH_MANIFESTS.has(rel)) {
-    if (!isInsideRoot(rootDir, data.skills) || !isDir(resolve(rootDir, data.skills))) {
-      errors.push(`${rel} requires existing in-repo skills directory path (got "${data.skills ?? ""}")`);
+    const absSkills = isInsideRoot(rootDir, data.skills) ? resolve(rootDir, data.skills) : "";
+    if (!absSkills || absSkills === resolve(rootDir) || !isRealPathInside(rootDir, absSkills) || !hasSkillEntry(absSkills)) {
+      errors.push(`${rel} requires existing in-repo skills directory containing <slug>/SKILL.md (got "${data.skills ?? ""}")`);
     }
   }
   if (rel === "plugin.json") {
     if ("skills" in data) {
       errors.push('plugin.json must not declare "skills" under Agent Plugins 1.0.0 schema (skills/<name>/SKILL.md auto-loads)');
     }
-    if (!isInsideRoot(rootDir, data.logo) || !isRegularFile(resolve(rootDir, data.logo))) {
+    const logoAbs = isInsideRoot(rootDir, data.logo) ? resolve(rootDir, data.logo) : "";
+    if (!logoAbs || !isRegularFile(logoAbs) || !isRealPathInside(rootDir, logoAbs)) {
       errors.push(`${rel} logo file not found inside repo: ${data.logo ?? ""}`);
     }
     const prompts = data.suggestedPrompts;
-    if (!Array.isArray(prompts) || prompts.length < 1 || prompts.length > 3 || prompts.some((s) => typeof s !== "string" || !s.trim())) {
+    if (!Array.isArray(prompts) || prompts.length < 1 || prompts.length > 3 || prompts.some((s) => !isNonEmptyStr(s))) {
       errors.push(`${rel} requires 1..3 non-empty suggestedPrompts`);
     }
   }
-  if (rel === ".claude-plugin/plugin.json" && !data.author?.name) {
-    errors.push(`${rel} should specify author.name`);
+  if (rel === ".claude-plugin/plugin.json" && !isNonEmptyStr(data.author?.name)) {
+    errors.push(`${rel} should specify non-empty author.name`);
   }
 }
 
@@ -149,7 +145,7 @@ function validateMarketplaceEntries(rootDir, rel, mp, version, kind, errors) {
   }
   const seen = new Set();
   for (const [idx, entry] of mp.plugins.entries()) {
-    if (!isPlainObj(entry) || typeof entry.name !== "string" || !entry.name.trim()) {
+    if (!isPlainObj(entry) || !isNonEmptyStr(entry.name)) {
       errors.push(`${rel} plugins[${idx}] must be an object with non-empty name`);
       continue;
     }
@@ -157,14 +153,20 @@ function validateMarketplaceEntries(rootDir, rel, mp, version, kind, errors) {
     seen.add(entry.name);
     if (entry.version !== version) errors.push(`${rel} plugins[${idx}] (${entry.name}) version ${entry.version} != ${version}`);
     if (kind === "claude") {
-      if (!entry.author?.name) errors.push(`${rel} plugins[${idx}] requires author.name`);
-      if (!isInsideRoot(rootDir, entry.source) || !isDir(resolve(rootDir, entry.source))) {
+      if (!isNonEmptyStr(entry.author?.name)) errors.push(`${rel} plugins[${idx}] requires non-empty author.name`);
+      const srcAbs = isInsideRoot(rootDir, entry.source) ? resolve(rootDir, entry.source) : "";
+      if (!srcAbs || !isDir(srcAbs) || !isRealPathInside(rootDir, srcAbs)) {
         errors.push(`${rel} plugins[${idx}] requires valid in-repo source directory (got "${entry.source ?? ""}")`);
       }
-    } else if (!isPlainObj(entry.source) || !entry.source.source || !isPlainObj(entry.policy) || !entry.policy.installation) {
+    } else if (!isPlainObj(entry.source) || !isNonEmptyStr(entry.source.source) || !isPlainObj(entry.policy) || !isNonEmptyStr(entry.policy.installation)) {
       errors.push(`${rel} plugins[${idx}] requires Codex source & policy objects`);
-    } else if (entry.source.source === "local" && (!isInsideRoot(rootDir, entry.source.path) || !isDir(resolve(rootDir, entry.source.path)))) {
-      errors.push(`${rel} plugins[${idx}] local source directory invalid or escapes repo: "${entry.source.path ?? ""}"`);
+    } else if (entry.source.source === "local") {
+      const srcAbs = isInsideRoot(rootDir, entry.source.path) ? resolve(rootDir, entry.source.path) : "";
+      if (!srcAbs || !isDir(srcAbs) || !isRealPathInside(rootDir, srcAbs)) {
+        errors.push(`${rel} plugins[${idx}] local source directory invalid or escapes repo: "${entry.source.path ?? ""}"`);
+      }
+    } else if (!isNonEmptyStr(entry.source.url) && !isNonEmptyStr(entry.source.repo)) {
+      errors.push(`${rel} plugins[${idx}] non-local Codex source requires url or repo`);
     }
   }
   if (!seen.has(EXPECTED_PLUGIN_NAME)) errors.push(`${rel} missing plugin "${EXPECTED_PLUGIN_NAME}"`);
@@ -178,14 +180,13 @@ function validateMarketplaces(rootDir, parsedMap, version, errors) {
     }
     validateMarketplaceEntries(rootDir, ".claude-plugin/marketplace.json", claudeMp, version, "claude", errors);
   }
-
   const codexMp = parsedMap.get(".agents/plugins/marketplace.json");
   if (codexMp) {
     if (FORBIDDEN_MARKETPLACE_NAMES.has(codexMp.name) || codexMp.name !== EXPECTED_MARKETPLACE_NAME) {
       errors.push(`.agents/plugins/marketplace.json name must be "${EXPECTED_MARKETPLACE_NAME}" (got "${codexMp.name}")`);
     }
-    if (!codexMp.interface?.displayName) {
-      errors.push(".agents/plugins/marketplace.json requires interface.displayName for Codex CLI");
+    if (!isNonEmptyStr(codexMp.interface?.displayName)) {
+      errors.push(".agents/plugins/marketplace.json requires non-empty interface.displayName for Codex CLI");
     }
     validateMarketplaceEntries(rootDir, ".agents/plugins/marketplace.json", codexMp, version, "codex", errors);
   }

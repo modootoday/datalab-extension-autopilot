@@ -5,6 +5,7 @@ import {
   isDirectRun,
   isKnownTextPath,
   isPathInside,
+  isRealPathInside,
   isRegularFile,
   readJson,
   readText,
@@ -170,7 +171,11 @@ function checkPublicDocLinks(rootDir, errors) {
         errors.push(`relative link escapes repository root in ${rel}: ${token}`);
       } else if (!existsSync(target)) {
         errors.push(`broken relative link in ${rel}: ${token}`);
-      } else if (anchor && target.endsWith(".md") && (!isRegularFile(target) || !slugsFor(target).has(anchor.toLowerCase()))) {
+      } else if (!isRealPathInside(rootDir, target)) {
+        errors.push(`relative link escapes repository root via symlink/junction in ${rel}: ${token}`);
+      } else if (!isRegularFile(target)) {
+        errors.push(`relative link must target a regular file in ${rel}: ${token}`);
+      } else if (anchor && target.endsWith(".md") && !slugsFor(target).has(anchor.toLowerCase())) {
         errors.push(`broken markdown anchor in ${rel}: ${token}`);
       }
     }
