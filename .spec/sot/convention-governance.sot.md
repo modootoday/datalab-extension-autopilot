@@ -3,7 +3,7 @@ id: sot:root/convention-governance
 title: "Convention Governance: Naming, Code Cohesion, Git and SemVer"
 status: active
 created: 2026-12-02T10:59:11Z
-updated: 2026-12-02T11:00:00Z
+updated: 2026-12-02T14:25:00Z
 verify:
   - npm run check:governance
   - npm run check:manifests
@@ -40,7 +40,7 @@ Never reuse conflicting names across the `modootoday` plugin ecosystem:
 ### 3. Git, Commits & Lockstep SemVer Releases
 - Default branch is `main`. Configure `core.precomposeunicode=true`, `core.quotepath=false`, `core.eol=lf`.
 - Commit messages follow **Conventional Commits**: `<type>(<scope>): <imperative summary>` (`feat`, `fix`, `docs`, `refactor`, `test`, `ci`, `chore`, `spec`).
-- **Single-Command Version Lockstep**: Never edit versions across manifests by hand. Always run `npm run release:bump -- <X.Y.Z>`, which atomically updates `package.json`, all 7 multi-host manifests, and `skills/blog-autopilot-builder/SKILL.md` (`metadata.version`), then verify with `npm run check` and update `CHANGELOG.md`.
+- **Single-Command Version Lockstep**: Never edit versions across manifests by hand. Always run `npm run release:bump -- <X.Y.Z>`, which atomically updates `package.json`, all 6 multi-host manifests, and `skills/blog-autopilot-builder/SKILL.md` (`metadata.version`), then verify with `npm run check` and update `CHANGELOG.md`.
 - Git tags MUST use `vX.Y.Z` format matching `package.json#version`.
 
 ## Why

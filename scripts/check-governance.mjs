@@ -51,8 +51,7 @@ const SECRET_AND_LEAK_PATTERNS = [
   { name: "Disallowed external skill reference", re: new RegExp(`\\b${"datalab"}-${"harness"}\\b`, "i") },
 ];
 
-const LF_EXTS = [".mjs", ".js", ".json", ".md", ".yml", ".yaml", ".toml", ".sh"];
-const SCAN_EXTS = [...LF_EXTS, ".ps1", ".svg", ".ts", ".txt"];
+const CRLF_ALLOWED_EXTS = [".ps1"];
 
 /**
  * Audit 5-pillar governance invariants across the repository.
@@ -143,24 +142,25 @@ function checkModuleLineBudgets(rootDir, errors) {
 }
 
 function scanFilesAndLineEndings(rootDir, errors) {
-  const files = walkFiles(rootDir, (abs, rel) => SCAN_EXTS.some((ext) => abs.endsWith(ext)) || rel.includes(".env"));
+  const files = walkFiles(rootDir);
+  let scanned = 0;
   for (const file of files) {
-    const rel = relative(rootDir, file).replace(/\\/g, "/");
     const rawBuf = readFileSync(file);
-    if (LF_EXTS.some((ext) => file.endsWith(ext))) {
-      if (rawBuf.length >= 3 && rawBuf[0] === 0xef && rawBuf[1] === 0xbb && rawBuf[2] === 0xbf) {
-        errors.push(`UTF-8 BOM forbidden in ${rel}`);
-      }
-      if (rawBuf.includes(0x0d)) {
-        errors.push(`CRLF line ending forbidden in ${rel} (use LF)`);
-      }
+    if (rawBuf.includes(0x00)) continue;
+    scanned += 1;
+    const rel = relative(rootDir, file).replace(/\\/g, "/");
+    if (rawBuf.length >= 3 && rawBuf[0] === 0xef && rawBuf[1] === 0xbb && rawBuf[2] === 0xbf) {
+      errors.push(`UTF-8 BOM forbidden in ${rel}`);
+    }
+    if (!CRLF_ALLOWED_EXTS.some((ext) => file.endsWith(ext)) && rawBuf.includes(0x0d)) {
+      errors.push(`CRLF line ending forbidden in ${rel} (use LF)`);
     }
     const content = rawBuf.toString("utf8");
     for (const pat of SECRET_AND_LEAK_PATTERNS) {
       if (pat.re.test(content)) errors.push(`potential ${pat.name} detected in ${rel}`);
     }
   }
-  return files.length;
+  return scanned;
 }
 
 if (isDirectRun(import.meta.url)) {

@@ -44,15 +44,18 @@ describe("check-governance 5-pillar invariants", () => {
       writeFileSync(join(tmp, "scripts", "bloated.mjs"), `${"// line\n".repeat(260)}`);
       writeFileSync(join(tmp, "scripts", "crlf.mjs"), "export const x = 1;\r\n");
       const fakeKey = ["sk", "proj", "1234567890abcdefghijklmnop"].join("-");
+      const fakeGh = ["ghp", "123456789012345678901234567890"].join("_");
       const bannedRef = ["datalab", "harness"].join("-");
       writeFileSync(join(tmp, "README.md"), `leak ${fakeKey} and ${bannedRef}\n`);
+      writeFileSync(join(tmp, ".github", "CODEOWNERS"), `* @myso-kr # ${fakeGh}\r\n`);
 
       const res = checkGovernance(`${tmp}/`);
       assert.equal(res.ok, false);
       assert.equal(res.errors.some((e) => e.includes("0 runtime dependencies")), true);
       assert.equal(res.errors.some((e) => e.includes("AGENTS.md")), true);
       assert.equal(res.errors.some((e) => e.includes("SRP line cap exceeded")), true);
-      assert.equal(res.errors.some((e) => e.includes("CRLF")), true);
+      assert.equal(res.errors.some((e) => e.includes("CRLF") && e.includes("CODEOWNERS")), true);
+      assert.equal(res.errors.some((e) => e.includes("GitHub PAT") && e.includes("CODEOWNERS")), true);
       assert.equal(res.errors.some((e) => e.includes("OpenAI Secret Key")), true);
       assert.equal(res.errors.some((e) => e.includes("Disallowed external skill reference")), true);
     } finally {

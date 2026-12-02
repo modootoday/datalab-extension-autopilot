@@ -17,6 +17,7 @@ describe("check-skills progressive disclosure, frontmatter, and link checks", ()
     assert.equal(parseFrontmatter(null), null);
     assert.deepEqual(parseFrontmatter("---\n---")?.data, {});
     assert.equal(parseFrontmatter("---\nname: ok\n---")?.data?.name, "ok");
+    assert.equal(parseFrontmatter("\uFEFF---\nname: bom-ok\n---\nbody")?.data?.name, "bom-ok");
   });
 
   it("rejects datalab- prefix, missing domain/locales/bin, broken #anchor, and escaping or broken links", () => {

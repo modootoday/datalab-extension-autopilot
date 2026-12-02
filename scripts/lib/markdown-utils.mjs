@@ -49,8 +49,17 @@ export function extractMarkdownLinks(markdown) {
   return links;
 }
 
+function maskMarkdownCode(text) {
+  const blank = (m) => " ".repeat(m.length);
+  return text
+    .replace(/```[\s\S]*?```/g, blank)
+    .replace(/~~~[\s\S]*?~~~/g, blank)
+    .replace(/`[^`\n]+`/g, blank);
+}
+
 /**
  * Strip balanced top-level `<details>...</details>` blocks after removing HTML comments.
+ * Ignores `<details>` tags inside fenced code blocks or inline code spans.
  * Reports errors for missing, unclosed, stray-closed, or nested `<details>` tags.
  * @param {string} markdown
  * @returns {{ ok: boolean, blockCount: number, stripped: string, error?: string }}
@@ -58,6 +67,7 @@ export function extractMarkdownLinks(markdown) {
 export function stripBalancedDetails(markdown) {
   if (typeof markdown !== "string") return { ok: false, blockCount: 0, stripped: "", error: "invalid markdown" };
   const text = markdown.replace(/<!--[\s\S]*?-->/g, "");
+  const scanText = maskMarkdownCode(text);
   const tagRe = /<details\b[^>]*>|<\/details>/gi;
   let depth = 0;
   let blockCount = 0;
@@ -65,7 +75,7 @@ export function stripBalancedDetails(markdown) {
   let out = "";
   let m;
 
-  while ((m = tagRe.exec(text)) !== null) {
+  while ((m = tagRe.exec(scanText)) !== null) {
     const isClose = m[0].toLowerCase().startsWith("</");
     if (!isClose) {
       if (depth > 0) {

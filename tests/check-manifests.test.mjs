@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
-import { cpSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 import { checkManifests } from "../scripts/check-manifests.mjs";
-import { readJson, repoRootFrom, writeJson } from "../scripts/lib/fs-utils.mjs";
+import { readJson, readText, repoRootFrom, writeJson } from "../scripts/lib/fs-utils.mjs";
 import { bumpReleaseVersion } from "../scripts/release-bump.mjs";
 
 const ROOT = repoRootFrom(import.meta.url, 1);
@@ -13,7 +13,6 @@ function copyManifestFixture(tmp) {
   for (const rel of [
     "package.json",
     "plugin.json",
-    ".antigravity-plugin",
     ".claude-plugin",
     ".codex-plugin",
     ".agents",
@@ -33,17 +32,23 @@ describe("check-manifests and release-bump", () => {
     assert.equal(checkManifests(ROOT, { tag: "" }).ok, false);
   });
 
-  it("rejects forbidden root keys, colliding marketplace name, bad skills path, and invalid marketplace JSON cleanly", () => {
+  it("rejects forbidden keys, coexisting .antigravity-plugin, plugin.json skills, escaping marketplace source, and bad JSON", () => {
     const tmp = mkdtempSync(join(tmpdir(), "autopilot-mp-"));
     try {
       copyManifestFixture(tmp);
+      mkdirSync(join(tmp, ".antigravity-plugin"), { recursive: true });
+      writeJson(join(tmp, ".antigravity-plugin/plugin.json"), { name: "datalab-extension-autopilot" });
+
       const p = readJson(join(tmp, "plugin.json"));
       p.hooks = { PreToolUse: [] };
-      p.skills = "./README.md";
+      p.skills = "./skills";
       p.logo = ".";
       writeJson(join(tmp, "plugin.json"), p);
 
-      writeFileSync(join(tmp, ".claude-plugin/marketplace.json"), "{broken json");
+      const claudeMp = readJson(join(tmp, ".claude-plugin/marketplace.json"));
+      claudeMp.plugins[0].source = "../";
+      writeJson(join(tmp, ".claude-plugin/marketplace.json"), claudeMp);
+
       const codex = readJson(join(tmp, ".agents/plugins/marketplace.json"));
       codex.name = "modootoday";
       codex.plugins = "not-an-array";
@@ -51,29 +56,39 @@ describe("check-manifests and release-bump", () => {
 
       const res = checkManifests(tmp);
       assert.equal(res.ok, false);
+      assert.equal(res.errors.some((e) => e.includes(".antigravity-plugin/plugin.json")), true);
+      assert.equal(res.errors.some((e) => e.includes('must not declare "skills"')), true);
       assert.equal(res.errors.some((e) => e.includes("forbidden root manifest key")), true);
-      assert.equal(res.errors.some((e) => e.includes("existing skills directory")), true);
       assert.equal(res.errors.some((e) => e.includes("logo file not found")), true);
-      assert.equal(res.errors.some((e) => e.includes("invalid JSON")), true);
+      assert.equal(res.errors.some((e) => e.includes("valid in-repo source directory")), true);
       assert.equal(res.errors.some((e) => e.includes("datalab-autopilot")), true);
     } finally {
       rmSync(tmp, { recursive: true, force: true });
     }
   });
 
-  it("bumps version atomically including quoted SKILL.md version without mutating on error", () => {
+  it("bumps only metadata.version in SKILL.md and fails cleanly on corrupt marketplace plugins", () => {
     const tmp = mkdtempSync(join(tmpdir(), "autopilot-bump-"));
     try {
       copyManifestFixture(tmp);
       const skillPath = join(tmp, "skills/blog-autopilot-builder/SKILL.md");
-      writeFileSync(skillPath, "---\nname: blog-autopilot-builder\nmetadata:\n  version: \"0.1.0\"\n---\nbody\n");
+      writeFileSync(
+        skillPath,
+        '---\nname: blog-autopilot-builder\nversion: 9.9.9\nmetadata:\n  version: "0.1.0"\n---\nbody\n',
+      );
       const bump = bumpReleaseVersion(tmp, "0.2.0");
       assert.equal(bump.ok, true, bump.error);
       assert.equal(checkManifests(tmp, { tag: "v0.2.0" }).ok, true);
+      const updatedSkill = readText(skillPath);
+      assert.match(updatedSkill, /^version: 9\.9\.9$/m);
+      assert.match(updatedSkill, /^  version: "0\.2\.0"$/m);
 
-      writeFileSync(skillPath, "no frontmatter\n");
-      const failBump = bumpReleaseVersion(tmp, "0.3.0");
-      assert.equal(failBump.ok, false);
+      const mp = readJson(join(tmp, ".claude-plugin/marketplace.json"));
+      mp.plugins = "corrupt";
+      writeJson(join(tmp, ".claude-plugin/marketplace.json"), mp);
+      const badMp = bumpReleaseVersion(tmp, "0.3.0");
+      assert.equal(badMp.ok, false);
+      assert.match(badMp.error ?? "", /plugins must be an array/);
       assert.equal(readJson(join(tmp, "package.json")).version, "0.2.0");
     } finally {
       rmSync(tmp, { recursive: true, force: true });

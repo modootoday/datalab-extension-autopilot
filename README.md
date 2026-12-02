@@ -62,7 +62,7 @@ gemini extensions install https://github.com/modootoday/datalab-extension-autopi
 ```
 
 ### Antigravity / Cursor / Windsurf
-- **Antigravity**: 저장소 루트의 `plugin.json` / `.antigravity-plugin/plugin.json`을 로컬 플러그인으로 추가합니다.
+- **Antigravity**: 저장소 루트의 `plugin.json`을 로컬 플러그인으로 추가합니다.
 - **Cursor / Windsurf / 기타**: `skills/blog-autopilot-builder/` 디렉터리를 `~/.agents/skills/blog-autopilot-builder`에 복사합니다.
 
 직접 설치를 마쳤다면 AI 채팅창에 아래 한 줄을 입력해 시작하세요.
@@ -83,7 +83,7 @@ gemini extensions install https://github.com/modootoday/datalab-extension-autopi
 - **Human Governance** ([`human-governance.sot.md`](https://github.com/modootoday/datalab-extension-autopilot/blob/main/.spec/sot/human-governance.sot.md)): `Confirm 1/2/3` 승인, 자동 공개 발행 영구 차단, 기본 `PAUSED` 스케줄, `.bak` 백업 기반 설정 병합
 - **Persona & Journey Governance** ([`persona-journey-governance.sot.md`](https://github.com/modootoday/datalab-extension-autopilot/blob/main/.spec/sot/persona-journey-governance.sot.md)): 5대 타겟 페르소나(`P1`–`P5`), 5단계 사용자 여정, 공개 표면 투명성 및 비개발자 용어 가드
 - **Convention Governance** ([`convention-governance.sot.md`](https://github.com/modootoday/datalab-extension-autopilot/blob/main/.spec/sot/convention-governance.sot.md)): 4계층 네임스페이스 분리, Node 22 ESM + `node --test`, Conventional Commits, 단일 명령 SemVer 동기화(`npm run release:bump`)
-- **Distribution Contract** ([`builder-distribution.sot.md`](https://github.com/modootoday/datalab-extension-autopilot/blob/main/.spec/sot/builder-distribution.sot.md)): 7종 멀티 호스트 루트 매니페스트 정합성과 제로 훅 계약
+- **Distribution Contract** ([`builder-distribution.sot.md`](https://github.com/modootoday/datalab-extension-autopilot/blob/main/.spec/sot/builder-distribution.sot.md)): 6종 멀티 호스트 루트 매니페스트 정합성과 제로 훅 계약
 
 ```bash
 npm run check                   # 매니페스트 · 스킬 · 거버넌스 · 공개 표면 · 단위 테스트 · Specfold 전체 검증

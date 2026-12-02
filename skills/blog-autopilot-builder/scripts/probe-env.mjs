@@ -27,18 +27,16 @@ function queryWinDocumentsDir(run, home, env) {
   const ps = run("powershell", [
     "-NoProfile",
     "-Command",
-    "[Console]::OutputEncoding=[Text.UTF8Encoding]::new(); [Environment]::GetFolderPath('MyDocuments')",
+    "[Console]::OutputEncoding=[Text.UTF8Encoding]::new($false); [Environment]::GetFolderPath('MyDocuments')",
   ]);
-  if (ps.ok && ps.out.trim()) return ps.out.trim().split(/\r?\n/)[0].trim();
+  const psOut = (ps?.out ?? "").replace(/^\uFEFF/, "").trim();
+  if (ps?.ok && psOut) return psOut.split(/\r?\n/)[0].trim();
 
-  const res = run("reg", [
-    "query",
-    "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\User Shell Folders",
-    "/v",
-    "Personal",
-  ]);
-  if (!res.ok) return null;
-  const m = res.out.match(/Personal\s+REG_(?:EXPAND_)?SZ\s+(.+)/i);
+  const regCmd =
+    '/d /c "chcp 65001 >nul && reg query "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\User Shell Folders" /v Personal"';
+  const res = run("cmd.exe", [regCmd], { verbatim: true });
+  if (!res?.ok) return null;
+  const m = res.out.replace(/^\uFEFF/, "").match(/Personal\s+REG_(?:EXPAND_)?SZ\s+(.+)/i);
   if (!m) return null;
   return m[1].trim().replace(/%([^%]+)%/g, (all, key) => {
     if (key.toUpperCase() === "USERPROFILE") return home;
@@ -110,12 +108,17 @@ export function probeCjkFont(ctx = {}) {
   const run = ctx.run ?? defaultRun;
   if (osName === "win32") return check("C:\\Windows\\Fonts\\malgun.ttf") || check("C:\\Windows\\Fonts\\malgunbd.ttf");
   if (osName === "darwin") return check("/System/Library/Fonts/AppleSDGothicNeo.ttc");
-  const fc = run("fc-match", [":lang=ko"]);
-  return fc.ok && fc.out.length > 0;
+  const fc = run("fc-list", [":lang=ko"]);
+  return Boolean(fc?.ok && fc.out.trim().length > 0);
 }
 
-function defaultRun(cmd, args) {
-  const res = spawnSync(cmd, args, { encoding: "utf8", timeout: 5000, windowsHide: true });
+function defaultRun(cmd, args, opts = {}) {
+  const res = spawnSync(cmd, args, {
+    encoding: "utf8",
+    timeout: 5000,
+    windowsHide: true,
+    windowsVerbatimArguments: Boolean(opts.verbatim),
+  });
   return { ok: res.status === 0, out: `${res.stdout ?? ""}\n${res.stderr ?? ""}`.trim() };
 }
 

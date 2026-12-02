@@ -51,24 +51,8 @@ jobs:
           STAGE="${RUNNER_TEMP}/datalab-extension-autopilot-${TAG}"
           OUT="${RUNNER_TEMP}/release-assets"
           mkdir -p "${STAGE}" "${OUT}"
-          cp -R plugin.json .antigravity-plugin .claude-plugin .codex-plugin .agents gemini-extension.json assets skills README.md CONTRIBUTING.md SECURITY.md CODE_OF_CONDUCT.md CHANGELOG.md LICENSE "${STAGE}/"
-          STAGE_DIR="${STAGE}" node --input-type=module -e '
-            import { existsSync, readFileSync } from "node:fs";
-            import { dirname, resolve } from "node:path";
-            import { walkFiles } from "./scripts/lib/fs-utils.mjs";
-            const stage = process.env.STAGE_DIR;
-            const bad = [];
-            for (const f of walkFiles(stage, (p) => p.endsWith(".md"))) {
-              const txt = readFileSync(f, "utf8").replace(/```[\s\S]*?```/g, "").replace(/`[^`\n]+`/g, "");
-              for (const m of txt.matchAll(/\[[^\]]*\]\(([^)]+)\)/g)) {
-                const raw = m[1].trim().split(/\s+/)[0].split("#")[0];
-                if (!raw || /^(https?:|mailto:|file:)/i.test(raw)) continue;
-                if (!existsSync(resolve(dirname(f), raw))) bad.push(`${f} -> ${raw}`);
-              }
-            }
-            if (bad.length > 0) { console.error("Broken archive links:", bad); process.exit(1); }
-            console.log("staged archive links: PASS");
-          '
+          cp -R plugin.json .claude-plugin .codex-plugin .agents gemini-extension.json assets skills README.md CONTRIBUTING.md SECURITY.md CODE_OF_CONDUCT.md CHANGELOG.md LICENSE "${STAGE}/"
+          node scripts/check-staged-links.mjs "${STAGE}"
           tar -czf "${OUT}/datalab-extension-autopilot-${TAG}.tar.gz" -C "${RUNNER_TEMP}" "datalab-extension-autopilot-${TAG}"
           (cd "${RUNNER_TEMP}" && zip -rq "${OUT}/datalab-extension-autopilot-${TAG}.zip" "datalab-extension-autopilot-${TAG}")
           (cd "${OUT}" && sha256sum *.tar.gz *.zip > SHA256SUMS.txt)
@@ -105,24 +89,8 @@ jobs:
           STAGE="${RUNNER_TEMP}/datalab-extension-autopilot-${TAG}"
           OUT="${RUNNER_TEMP}/release-assets"
           mkdir -p "${STAGE}" "${OUT}"
-          cp -R plugin.json .antigravity-plugin .claude-plugin .codex-plugin .agents gemini-extension.json assets skills README.md CONTRIBUTING.md SECURITY.md CODE_OF_CONDUCT.md CHANGELOG.md LICENSE "${STAGE}/"
-          STAGE_DIR="${STAGE}" node --input-type=module -e '
-            import { existsSync, readFileSync } from "node:fs";
-            import { dirname, resolve } from "node:path";
-            import { walkFiles } from "./scripts/lib/fs-utils.mjs";
-            const stage = process.env.STAGE_DIR;
-            const bad = [];
-            for (const f of walkFiles(stage, (p) => p.endsWith(".md"))) {
-              const txt = readFileSync(f, "utf8").replace(/```[\s\S]*?```/g, "").replace(/`[^`\n]+`/g, "");
-              for (const m of txt.matchAll(/\[[^\]]*\]\(([^)]+)\)/g)) {
-                const raw = m[1].trim().split(/\s+/)[0].split("#")[0];
-                if (!raw || /^(https?:|mailto:|file:)/i.test(raw)) continue;
-                if (!existsSync(resolve(dirname(f), raw))) bad.push(`${f} -> ${raw}`);
-              }
-            }
-            if (bad.length > 0) { console.error("Broken archive links:", bad); process.exit(1); }
-            console.log("staged archive links: PASS");
-          '
+          cp -R plugin.json .claude-plugin .codex-plugin .agents gemini-extension.json assets skills README.md CONTRIBUTING.md SECURITY.md CODE_OF_CONDUCT.md CHANGELOG.md LICENSE "${STAGE}/"
+          node scripts/check-staged-links.mjs "${STAGE}"
           tar -czf "${OUT}/datalab-extension-autopilot-${TAG}.tar.gz" -C "${RUNNER_TEMP}" "datalab-extension-autopilot-${TAG}"
           (cd "${RUNNER_TEMP}" && zip -rq "${OUT}/datalab-extension-autopilot-${TAG}.zip" "datalab-extension-autopilot-${TAG}")
           (cd "${OUT}" && sha256sum *.tar.gz *.zip > SHA256SUMS.txt)

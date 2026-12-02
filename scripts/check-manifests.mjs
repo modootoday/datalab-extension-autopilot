@@ -1,10 +1,17 @@
 #!/usr/bin/env node
 import { existsSync, statSync } from "node:fs";
-import { join } from "node:path";
+import { isAbsolute, join, relative, resolve } from "node:path";
 import { isDirectRun, readJson, repoRootFrom } from "./lib/fs-utils.mjs";
 
 const isDir = (p) => existsSync(p) && statSync(p).isDirectory();
 const isFile = (p) => existsSync(p) && statSync(p).isFile();
+
+function isInsideRoot(rootDir, candidate) {
+  if (typeof candidate !== "string" || !candidate.trim()) return false;
+  const abs = resolve(rootDir, candidate);
+  const rel = relative(rootDir, abs).replace(/\\/g, "/");
+  return rel === "" || (!rel.startsWith("..") && !isAbsolute(rel));
+}
 
 export const EXPECTED_PLUGIN_NAME = "datalab-extension-autopilot";
 export const EXPECTED_MARKETPLACE_NAME = "datalab-autopilot";
@@ -25,14 +32,12 @@ export const DENIED_ROOT_KEYS = new Set([
 
 const VERSIONED_MANIFESTS = [
   "plugin.json",
-  ".antigravity-plugin/plugin.json",
   ".claude-plugin/plugin.json",
   ".codex-plugin/plugin.json",
   "gemini-extension.json",
 ];
 
 const SKILLS_PATH_MANIFESTS = new Set([
-  "plugin.json",
   ".claude-plugin/plugin.json",
   ".codex-plugin/plugin.json",
 ]);
@@ -89,6 +94,9 @@ export function checkManifests(rootDir, opts = {}) {
   if ("tag" in opts && opts.tag !== `v${version}`) {
     errors.push(`release tag "${opts.tag ?? ""}" does not match package.json version v${version}`);
   }
+  if (existsSync(join(rootDir, ".antigravity-plugin", "plugin.json"))) {
+    errors.push(".antigravity-plugin/plugin.json must not coexist with root plugin.json (triggers Antigravity strict warning)");
+  }
 
   const parsedMap = new Map();
   for (const rel of ALL_MANIFESTS) {
@@ -125,13 +133,16 @@ function validateVersionedManifest(rootDir, rel, data, version, errors) {
     errors.push(`${rel} version ${data.version} != package.json ${version}`);
   }
   if (SKILLS_PATH_MANIFESTS.has(rel)) {
-    if (typeof data.skills !== "string" || !data.skills.trim() || !isDir(join(rootDir, data.skills))) {
-      errors.push(`${rel} requires existing skills directory path (got "${data.skills ?? ""}")`);
+    if (!isInsideRoot(rootDir, data.skills) || !isDir(resolve(rootDir, data.skills))) {
+      errors.push(`${rel} requires existing in-repo skills directory path (got "${data.skills ?? ""}")`);
     }
   }
-  if (rel === "plugin.json" || rel === ".antigravity-plugin/plugin.json") {
-    if (typeof data.logo !== "string" || !data.logo.trim() || !isFile(join(rootDir, data.logo))) {
-      errors.push(`${rel} logo file not found: ${data.logo ?? ""}`);
+  if (rel === "plugin.json") {
+    if ("skills" in data) {
+      errors.push('plugin.json must not declare "skills" under Agent Plugins 1.0.0 schema (skills/<name>/SKILL.md auto-loads)');
+    }
+    if (!isInsideRoot(rootDir, data.logo) || !isFile(resolve(rootDir, data.logo))) {
+      errors.push(`${rel} logo file not found inside repo: ${data.logo ?? ""}`);
     }
     const prompts = data.suggestedPrompts;
     if (!Array.isArray(prompts) || prompts.length < 1 || prompts.length > 3 || prompts.some((s) => typeof s !== "string" || !s.trim())) {
@@ -155,8 +166,8 @@ function validateMarketplaces(rootDir, parsedMap, version, errors) {
     } else {
       if (entry.version !== version) errors.push(`.claude-plugin/marketplace.json plugin version ${entry.version} != ${version}`);
       if (!entry.author?.name) errors.push(".claude-plugin/marketplace.json plugin entry requires author.name");
-      if (typeof entry.source === "string" && !isDir(join(rootDir, entry.source))) {
-        errors.push(`.claude-plugin/marketplace.json source directory not found: ${entry.source}`);
+      if (!isInsideRoot(rootDir, entry.source) || !isDir(resolve(rootDir, entry.source))) {
+        errors.push(`.claude-plugin/marketplace.json requires valid in-repo source directory (got "${entry.source ?? ""}")`);
       }
     }
   }
@@ -176,8 +187,11 @@ function validateMarketplaces(rootDir, parsedMap, version, errors) {
       if (entry.version !== version) errors.push(`.agents/plugins/marketplace.json plugin version ${entry.version} != ${version}`);
       if (!entry.source?.source || !entry.policy?.installation) {
         errors.push(".agents/plugins/marketplace.json plugin entry requires Codex source & policy objects");
-      } else if (entry.source.source === "local" && (typeof entry.source.path !== "string" || !isDir(join(rootDir, entry.source.path)))) {
-        errors.push(`.agents/plugins/marketplace.json local source directory not found: ${entry.source.path ?? ""}`);
+      } else if (
+        entry.source.source === "local" &&
+        (!isInsideRoot(rootDir, entry.source.path) || !isDir(resolve(rootDir, entry.source.path)))
+      ) {
+        errors.push(`.agents/plugins/marketplace.json local source directory invalid or escapes repo: "${entry.source.path ?? ""}"`);
       }
     }
   }

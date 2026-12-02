@@ -19,6 +19,5 @@
     "autopilot",
     "datalab-tools",
     "builder"
-  ],
-  "skills": "./skills"
+  ]
 }

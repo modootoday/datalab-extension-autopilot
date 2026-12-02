@@ -10,7 +10,6 @@
 
 # Multi-host plugin manifests & CI/CD release system
 /plugin.json @myso-kr
-/.antigravity-plugin/ @myso-kr
 /.claude-plugin/ @myso-kr
 /.codex-plugin/ @myso-kr
 /.agents/ @myso-kr

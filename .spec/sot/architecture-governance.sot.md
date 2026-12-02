@@ -3,7 +3,7 @@ id: sot:root/architecture-governance
 title: "Architecture Governance: SRP, Modularity and Trust Boundaries"
 status: active
 created: 2026-12-02T10:59:04Z
-updated: 2026-12-02T11:00:00Z
+updated: 2026-12-02T14:25:00Z
 verify:
   - npm run check:governance
   - npm run check:manifests
@@ -26,7 +26,7 @@ Every directory and executable module in `modootoday/datalab-extension-autopilot
 
 ```mermaid
 flowchart LR
-  M["Layer 1: Multi-Host Manifests<br/>plugin.json · .claude/.codex/.antigravity · gemini-extension"]
+  M["Layer 1: Multi-Host Manifests<br/>plugin.json · .claude/.codex/.agents · gemini-extension"]
   S["Layer 2: Progressive Skill Surface<br/>skills/blog-autopilot-builder/SKILL.md + references/"]
   X["Layer 3: Pure-Node Runtime Helpers<br/>skills/.../scripts/{probe-env,state-machine,audit-dod}.mjs"]
   G["Layer 4: Governance & Release CI<br/>scripts/{lib,check-*,release-bump}.mjs + .github/workflows/"]
@@ -56,5 +56,5 @@ Monolithic prompts and tightly coupled scripts degrade rapidly under AI-assisted
 ## Verification
 
 - `npm run check:governance` verifies module line caps (`<=250` lines), zero runtime `dependencies`, required governance SOT presence, and absence of secret/internal leaks.
-- `npm run check:manifests` verifies all 7 multi-host manifests stay synchronized and valid.
+- `npm run check:manifests` verifies all 6 multi-host manifests stay synchronized and valid.
 - `npm test` runs cross-OS deterministic unit tests against every script module.

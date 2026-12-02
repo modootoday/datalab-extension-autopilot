@@ -1,0 +1,53 @@
+#!/usr/bin/env node
+import { existsSync } from "node:fs";
+import { dirname, isAbsolute, relative, resolve } from "node:path";
+import { isDirectRun, readText, walkFiles } from "./lib/fs-utils.mjs";
+import { extractHeadingSlugs, extractMarkdownLinks } from "./lib/markdown-utils.mjs";
+
+/**
+ * Verify every relative Markdown link and `#anchor` inside a staged release directory.
+ * Ensures links stay inside `stageDir`, targets exist, and heading slugs match.
+ * @param {string} stageDir
+ * @returns {{ ok: boolean, filesChecked: number, linksChecked: number, errors: string[] }}
+ */
+export function checkStagedLinks(stageDir) {
+  if (typeof stageDir !== "string" || !stageDir.trim() || !existsSync(stageDir)) {
+    return { ok: false, filesChecked: 0, linksChecked: 0, errors: [`Staged directory not found: ${stageDir ?? ""}`] };
+  }
+  const root = resolve(stageDir);
+  const mdFiles = walkFiles(root, (abs) => abs.endsWith(".md"));
+  const slugCache = new Map();
+  const slugsFor = (abs) => {
+    if (!slugCache.has(abs)) slugCache.set(abs, extractHeadingSlugs(readText(abs)));
+    return slugCache.get(abs);
+  };
+
+  let linksChecked = 0;
+  const errors = [];
+  for (const abs of mdFiles) {
+    const rel = relative(root, abs).replace(/\\/g, "/");
+    for (const { token, filePart, anchor } of extractMarkdownLinks(readText(abs))) {
+      linksChecked += 1;
+      const target = filePart ? resolve(dirname(abs), filePart) : abs;
+      const targetRel = relative(root, target).replace(/\\/g, "/");
+      if (targetRel.startsWith("..") || isAbsolute(targetRel)) {
+        errors.push(`staged link escapes archive root in ${rel}: ${token}`);
+      } else if (!existsSync(target)) {
+        errors.push(`broken staged link in ${rel}: ${token}`);
+      } else if (anchor && target.endsWith(".md") && !slugsFor(target).has(anchor.toLowerCase())) {
+        errors.push(`broken staged anchor in ${rel}: ${token}`);
+      }
+    }
+  }
+  return { ok: errors.length === 0, filesChecked: mdFiles.length, linksChecked, errors };
+}
+
+if (isDirectRun(import.meta.url)) {
+  const stageDir = process.argv[2];
+  const result = checkStagedLinks(stageDir);
+  if (!result.ok) {
+    for (const err of result.errors) console.error(`check-staged-links: FAIL: ${err}`);
+    process.exit(1);
+  }
+  console.log(`check-staged-links: PASS (${result.filesChecked} docs, ${result.linksChecked} links & anchors verified)`);
+}

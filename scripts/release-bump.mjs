@@ -6,7 +6,6 @@ import { isDirectRun, readJson, readText, repoRootFrom, writeJson } from "./lib/
 const JSON_VERSION_FILES = [
   "package.json",
   "plugin.json",
-  ".antigravity-plugin/plugin.json",
   ".claude-plugin/plugin.json",
   ".codex-plugin/plugin.json",
   "gemini-extension.json",
@@ -18,6 +17,27 @@ const MARKETPLACE_FILES = [
 ];
 
 const SKILL_MD_REL = "skills/blog-autopilot-builder/SKILL.md";
+
+function replaceMetadataVersion(frontmatter, nextVersion) {
+  const lines = frontmatter.split("\n");
+  let inMetadata = false;
+  let replaced = false;
+  const updated = lines.map((line) => {
+    if (/^metadata:\s*$/.test(line)) {
+      inMetadata = true;
+      return line;
+    }
+    if (inMetadata && /^[A-Za-z0-9_-]+:/.test(line)) {
+      inMetadata = false;
+    }
+    if (inMetadata && !replaced && /^  version:\s*(["']?)[0-9]+\.[0-9]+\.[0-9]+\1\s*$/.test(line)) {
+      replaced = true;
+      return line.replace(/^(\s*version:\s*)(["']?)[0-9]+\.[0-9]+\.[0-9]+\2(\s*)$/, `$1$2${nextVersion}$2$3`);
+    }
+    return line;
+  });
+  return replaced ? updated.join("\n") : null;
+}
 
 /**
  * Synchronize SemVer atomically across package.json, all multi-host manifests, and SKILL.md.
@@ -36,7 +56,15 @@ export function bumpReleaseVersion(rootDir, nextVersion, opts = {}) {
   for (const rel of JSON_VERSION_FILES) {
     const abs = join(rootDir, rel);
     if (!existsSync(abs)) return { ok: false, updated: [], error: `Missing manifest file: ${rel}` };
-    const data = readJson(abs);
+    let data;
+    try {
+      data = readJson(abs);
+    } catch (err) {
+      return { ok: false, updated: [], error: `Invalid JSON in ${rel}: ${err.message}` };
+    }
+    if (data === null || typeof data !== "object" || Array.isArray(data)) {
+      return { ok: false, updated: [], error: `${rel} must contain a JSON object` };
+    }
     data.version = nextVersion;
     stagedJson.push({ rel, abs, data });
   }
@@ -44,8 +72,16 @@ export function bumpReleaseVersion(rootDir, nextVersion, opts = {}) {
   for (const rel of MARKETPLACE_FILES) {
     const abs = join(rootDir, rel);
     if (!existsSync(abs)) return { ok: false, updated: [], error: `Missing marketplace file: ${rel}` };
-    const data = readJson(abs);
-    for (const plugin of data.plugins ?? []) {
+    let data;
+    try {
+      data = readJson(abs);
+    } catch (err) {
+      return { ok: false, updated: [], error: `Invalid JSON in ${rel}: ${err.message}` };
+    }
+    if (!Array.isArray(data?.plugins) || data.plugins.some((p) => p === null || typeof p !== "object" || Array.isArray(p))) {
+      return { ok: false, updated: [], error: `${rel} plugins must be an array of objects` };
+    }
+    for (const plugin of data.plugins) {
       plugin.version = nextVersion;
     }
     stagedJson.push({ rel, abs, data });
@@ -53,7 +89,7 @@ export function bumpReleaseVersion(rootDir, nextVersion, opts = {}) {
 
   const skillAbs = join(rootDir, SKILL_MD_REL);
   if (!existsSync(skillAbs)) return { ok: false, updated: [], error: `Missing ${SKILL_MD_REL}` };
-  const current = readText(skillAbs);
+  const current = readText(skillAbs).replace(/^\uFEFF/, "");
   const fmEnd = /\n---(?:\n|$)/.exec(current.slice(3));
   if (!current.startsWith("---\n") || !fmEnd) {
     return { ok: false, updated: [], error: `Invalid YAML frontmatter in ${SKILL_MD_REL}` };
@@ -61,11 +97,10 @@ export function bumpReleaseVersion(rootDir, nextVersion, opts = {}) {
   const splitIdx = 3 + fmEnd.index;
   const frontmatter = current.slice(0, splitIdx);
   const rest = current.slice(splitIdx);
-  const verRe = /^(\s*version:\s*)(["']?)[0-9]+\.[0-9]+\.[0-9]+\2/m;
-  if (!verRe.test(frontmatter)) {
+  const nextFm = replaceMetadataVersion(frontmatter, nextVersion);
+  if (!nextFm) {
     return { ok: false, updated: [], error: `Could not locate metadata.version in ${SKILL_MD_REL}` };
   }
-  const nextFm = frontmatter.replace(verRe, `$1$2${nextVersion}$2`);
 
   const updated = [...stagedJson.map((item) => item.rel), SKILL_MD_REL];
   if (!opts.dryRun) {

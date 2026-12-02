@@ -17,7 +17,7 @@ import {
 const CLI = join(repoRootFrom(import.meta.url, 1), "skills/blog-autopilot-builder/scripts/state-machine.mjs");
 
 describe("state-machine bootstrap-state.json persistence", () => {
-  it("persists checkpoints atomically and advances nextResumePhase cleanly", () => {
+  it("persists checkpoints atomically, supports --flag=val, and tolerates UTF-8 BOM", () => {
     const ws = mkdtempSync(join(tmpdir(), "autopilot-state-"));
     try {
       assert.equal(readBootstrapState(ws), null);
@@ -30,47 +30,59 @@ describe("state-machine bootstrap-state.json persistence", () => {
         value: { backend: "local-office" },
         liveMode: "LOCAL_OFFICE_FALLBACK_READY",
       });
-      updateBootstrapState(ws, { phase: 1 });
-      updateBootstrapState(ws, { phase: 2, key: "confirm2", value: { schedule: "PAUSED" } });
 
-      const loaded = readBootstrapState(ws);
-      assert.deepEqual(loaded.completedPhases, [0, 1, 2]);
-      assert.equal(loaded.confirm1.backend, "local-office");
-      assert.equal(loaded.confirm2.schedule, "PAUSED");
-      assert.equal(nextResumePhase(loaded), 3);
+      const eqSave = spawnSync(
+        process.execPath,
+        [CLI, "save", `--workspace=${ws}`, "--phase=1", "--key=confirm2", '--json={"schedule":"PAUSED"}'],
+        { encoding: "utf8" },
+      );
+      assert.equal(eqSave.status, 0, eqSave.stderr);
+      const parsedOut = JSON.parse(eqSave.stdout);
+      assert.deepEqual(parsedOut.state.completedPhases, [0, 1]);
+      assert.equal(parsedOut.state.confirm2.schedule, "PAUSED");
+      assert.equal(parsedOut.nextPhase, 2);
+
+      // Simulate Windows PowerShell UTF-8 BOM on persisted state
+      const raw = JSON.stringify(parsedOut.state, null, 2);
+      writeFileSync(stateFilePath(ws), `\uFEFF${raw}`, "utf8");
+      const bomLoaded = readBootstrapState(ws);
+      assert.deepEqual(bomLoaded.completedPhases, [0, 1]);
     } finally {
       rmSync(ws, { recursive: true, force: true });
     }
   });
 
-  it("rejects empty --phase, empty --key, invalid JSON, and corrupt state files cleanly", () => {
+  it("rejects unknown flags, orphan --json, non-object checkpoints, whitespace workspace, and bad completedPhases", () => {
     const ws = mkdtempSync(join(tmpdir(), "autopilot-state-err-"));
     try {
       assert.throws(() => updateBootstrapState(ws, { phase: 99 }), /Invalid phase/);
       assert.throws(() => updateBootstrapState(ws, { key: "", value: {} }), /Unsupported checkpoint key/);
       assert.throws(() => updateBootstrapState(ws, { key: "confirm1", value: undefined }), /Missing --json value/);
+      assert.throws(() => updateBootstrapState(ws, { key: "confirm1", value: null }), /must be a JSON object/);
 
-      const emptyPhase = spawnSync(process.execPath, [CLI, "save", "--workspace", ws, "--phase", ""], { encoding: "utf8" });
-      assert.equal(emptyPhase.status, 1);
-      assert.match(emptyPhase.stderr, /Invalid --phase/);
+      const run = (...args) => spawnSync(process.execPath, [CLI, ...args], { encoding: "utf8" });
 
-      const emptyKey = spawnSync(process.execPath, [CLI, "save", "--workspace", ws, "--key", ""], { encoding: "utf8" });
-      assert.equal(emptyKey.status, 1);
-      assert.match(emptyKey.stderr, /Unsupported checkpoint key/);
-
-      const swallowed = spawnSync(process.execPath, [CLI, "init", "--workspace", "--phase", "0"], { encoding: "utf8" });
-      assert.equal(swallowed.status, 1);
+      assert.equal(run("init", "--workspace", "   ").status, 1);
+      assert.equal(run("init", "--workspace", "--phase", "0").status, 1);
+      assert.equal(run("save", "--workspace", ws).status, 1);
+      assert.equal(run("save", "--workspace", ws, "--phase", "").status, 1);
+      assert.equal(run("save", "--workspace", ws, "--key", "").status, 1);
+      assert.equal(run("save", "--workspace", ws, "--unknown", "1").status, 1);
+      assert.equal(run("save", "--workspace", ws, "--json", '{"orphan":true}').status, 1);
+      assert.equal(run("save", "--workspace", ws, "--key", "confirm2", "--json", "null").status, 1);
+      assert.equal(run("save", "--workspace", ws, "--key", "confirm2", "--json", "[1,2]").status, 1);
 
       writeBootstrapState(ws, createInitialState(ws));
+      writeFileSync(stateFilePath(ws), JSON.stringify({ completedPhases: [0, "bad", 99, null] }), "utf8");
+      const badEntries = run("status", "--workspace", ws);
+      assert.equal(badEntries.status, 1);
+      assert.match(badEntries.stderr, /invalid completedPhases entry/);
+
       writeFileSync(stateFilePath(ws), JSON.stringify({ completedPhases: "corrupt" }), "utf8");
-      const badArr = spawnSync(process.execPath, [CLI, "status", "--workspace", ws], { encoding: "utf8" });
-      assert.equal(badArr.status, 1);
-      assert.match(badArr.stderr, /completedPhases must be an array/);
+      assert.equal(run("status", "--workspace", ws).status, 1);
 
       writeFileSync(stateFilePath(ws), "{corrupt", "utf8");
-      const corrupt = spawnSync(process.execPath, [CLI, "status", "--workspace", ws], { encoding: "utf8" });
-      assert.equal(corrupt.status, 1);
-      assert.match(corrupt.stderr, /Corrupt bootstrap-state\.json/);
+      assert.equal(run("status", "--workspace", ws).status, 1);
     } finally {
       rmSync(ws, { recursive: true, force: true });
     }

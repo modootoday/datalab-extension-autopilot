@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { existsSync, readdirSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { isDirectRun, readJson, readText, repoRootFrom, walkFiles } from "./lib/fs-utils.mjs";
 import { extractHeadingSlugs, extractMarkdownLinks, stripBalancedDetails } from "./lib/markdown-utils.mjs";
@@ -100,7 +100,7 @@ function checkReadmeFrontDoor(rootDir, errors) {
 }
 
 function checkPluginCardPrompts(rootDir, errors) {
-  for (const rel of ["plugin.json", ".antigravity-plugin/plugin.json"]) {
+  for (const rel of ["plugin.json"]) {
     const abs = join(rootDir, rel);
     if (!existsSync(abs)) continue;
     let parsed;
@@ -191,12 +191,12 @@ function checkPersonaEvals(rootDir, errors) {
 }
 
 function scanLocalPathLeaks(rootDir, errors) {
-  const scanExts = [".md", ".json", ".yml", ".yaml", ".toml", ".mjs", ".svg"];
-  const files = walkFiles(rootDir, (abs) => scanExts.some((e) => abs.endsWith(e)));
-  for (const file of files) {
+  for (const file of walkFiles(rootDir)) {
     const rel = relative(rootDir, file).replace(/\\/g, "/");
     if (rel.startsWith("tests/")) continue;
-    if (LOCAL_PATH_LEAK_RE.test(readText(file))) {
+    const rawBuf = readFileSync(file);
+    if (rawBuf.includes(0x00)) continue;
+    if (LOCAL_PATH_LEAK_RE.test(rawBuf.toString("utf8").replace(/\r\n/g, "\n"))) {
       errors.push(`developer local machine path leaked in ${rel}`);
     }
   }

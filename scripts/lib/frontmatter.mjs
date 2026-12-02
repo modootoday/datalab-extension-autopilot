@@ -6,7 +6,7 @@
  */
 export function parseFrontmatter(text) {
   if (typeof text !== "string") return null;
-  const normalized = text.replace(/\r\n/g, "\n");
+  const normalized = text.replace(/^\uFEFF/, "").replace(/\r\n/g, "\n");
   if (!normalized.startsWith("---\n")) return null;
   const endMatch = /\n---(?:\n|$)/.exec(normalized.slice(3));
   if (!endMatch) return null;

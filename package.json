@@ -31,7 +31,6 @@
   ],
   "files": [
     "plugin.json",
-    ".antigravity-plugin",
     ".claude-plugin",
     ".codex-plugin",
     ".agents",

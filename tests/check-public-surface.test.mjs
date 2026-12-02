@@ -4,7 +4,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 import { checkPublicSurface } from "../scripts/check-public-surface.mjs";
+import { checkStagedLinks } from "../scripts/check-staged-links.mjs";
 import { readJson, repoRootFrom, writeJson } from "../scripts/lib/fs-utils.mjs";
+import { stripBalancedDetails } from "../scripts/lib/markdown-utils.mjs";
 
 const ROOT = repoRootFrom(import.meta.url, 1);
 
@@ -18,7 +20,6 @@ function copyPublicFixture(tmp) {
     "CHANGELOG.md",
     "LICENSE",
     "plugin.json",
-    ".antigravity-plugin",
     ".github",
     ".spec",
     "evals",
@@ -27,15 +28,33 @@ function copyPublicFixture(tmp) {
   }
 }
 
-describe("check-public-surface consumer UX, transparency, and persona evals", () => {
-  it("passes on live repository public surfaces and all 7 P1-P5 evals", () => {
+describe("check-public-surface consumer UX, transparency, staged links, and persona evals", () => {
+  it("passes on live repository public surfaces, ignores fenced <details>, and validates staged anchors", () => {
     const res = checkPublicSurface(ROOT);
     assert.equal(res.ok, true, res.errors.join("; "));
     assert.equal(res.checkedDocs, 7);
     assert.equal(res.checkedEvals, 7);
+
+    const fenced = stripBalancedDetails("```html\n<details>\n```\n<details><summary>dev</summary>x</details>");
+    assert.equal(fenced.ok, true);
+    assert.equal(fenced.blockCount, 1);
+
+    const stage = mkdtempSync(join(tmpdir(), "autopilot-stage-"));
+    try {
+      writeFileSync(join(stage, "README.md"), "# Hello World\nSee [ok](#hello-world) and [bad](#missing) and [esc](../x.md).\n");
+      const badStage = checkStagedLinks(stage);
+      assert.equal(badStage.ok, false);
+      assert.equal(badStage.errors.some((e) => e.includes("broken staged anchor")), true);
+      assert.equal(badStage.errors.some((e) => e.includes("escapes archive root")), true);
+
+      writeFileSync(join(stage, "README.md"), "# Hello World\nSee [ok](#hello-world).\n");
+      assert.equal(checkStagedLinks(stage).ok, true);
+    } finally {
+      rmSync(stage, { recursive: true, force: true });
+    }
   });
 
-  it("blocks unclosed <details>, SRP/MCP jargon, generic user path leaks, empty evals, broken anchors, and missing suggestedPrompts", () => {
+  it("blocks nested <details>, SRP/MCP jargon, generic user path leaks, empty evals, broken anchors, and jargon prompts", () => {
     const tmp = mkdtempSync(join(tmpdir(), "autopilot-pub-"));
     try {
       copyPublicFixture(tmp);
@@ -44,10 +63,6 @@ describe("check-public-surface consumer UX, transparency, and persona evals", ()
         join(tmp, "README.md"),
         `# Bad\n<details><details><summary>nested</summary></details></details>\nMCP_서버 at ${leakedPosix} [bad](#fake-anchor) [x](nope.md).\n`,
       );
-      const ap = readJson(join(tmp, ".antigravity-plugin/plugin.json"));
-      delete ap.suggestedPrompts;
-      writeJson(join(tmp, ".antigravity-plugin/plugin.json"), ap);
-
       const pj = readJson(join(tmp, "plugin.json"));
       pj.suggestedPrompts = ["MCP_서버 설정해 줘"];
       writeJson(join(tmp, "plugin.json"), pj);
@@ -61,7 +76,6 @@ describe("check-public-surface consumer UX, transparency, and persona evals", ()
       assert.equal(res.errors.some((e) => e.includes("nested <details>")), true);
       assert.equal(res.errors.some((e) => e.includes("3,300 KRW")), true);
       assert.equal(res.errors.some((e) => e.includes("internal developer jargon")), true);
-      assert.equal(res.errors.some((e) => e.includes("1..3 non-empty suggestedPrompts")), true);
       assert.equal(res.errors.some((e) => e.includes("suggestedPrompt leaks")), true);
       assert.equal(res.errors.some((e) => e.includes("valid @owner handle")), true);
       assert.equal(res.errors.some((e) => e.includes("broken markdown anchor")), true);

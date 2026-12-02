@@ -17,7 +17,7 @@ This repository is governed by 6 Specfold SOTs, 1 ADR, and 1 Runbook under `.spe
 - **Human** (`sot:root/human-governance`): `Confirm 1/2/3` checkpoints, permanent ban on automated Naver publish/delete/social submit/ad spend, default `PAUSED` OS schedules, `.bak` backups before host config edits, natural Korean UX.
 - **Persona & Journey** (`sot:root/persona-journey-governance`): 5 consumer persona cohorts (`P1`–`P5`), 5-stage Day-0→Day-365 user journey, jargon-free public landing & `suggestedPrompts`, upfront 3,300 KRW pass transparency, and jailbreak/bypass immunity.
 - **Convention** (`sot:root/convention-governance`): 4-tier namespace isolation, pure Node 22 ESM (`.mjs`) + JSDoc + `node --test`, LF/UTF-8 NFC, Conventional Commits, lockstep bumps via `npm run release:bump -- <X.Y.Z>`.
-- **Distribution** (`sot:root/builder-distribution`): 7 multi-host manifests + `evals/` + `blog-autopilot-builder` skill contract.
+- **Distribution** (`sot:root/builder-distribution`): 6 multi-host manifests + `evals/` + `blog-autopilot-builder` skill contract.
 
 ## 2. 4-Tier Namespace Invariants (Never Violate)
 
@@ -28,9 +28,9 @@ This repository is governed by 6 Specfold SOTs, 1 ADR, and 1 Runbook under `.spe
 
 ## 3. Repository Module Map (SRP Boundaries)
 
-- `plugin.json`, `.antigravity-plugin/`, `.claude-plugin/`, `.codex-plugin/`, `.agents/`, `gemini-extension.json` — multi-host manifests (zero hooks/env/mcpServers in root manifests).
+- `plugin.json`, `.claude-plugin/`, `.codex-plugin/`, `.agents/`, `gemini-extension.json` — multi-host manifests (zero hooks/env/mcpServers in root manifests).
 - `skills/blog-autopilot-builder/` — lean `SKILL.md` router + `skills/blog-autopilot-builder/references/` + pure-Node `skills/blog-autopilot-builder/scripts/probe-env.mjs`, `skills/blog-autopilot-builder/scripts/state-machine.mjs`, `skills/blog-autopilot-builder/scripts/audit-dod.mjs`.
-- `scripts/` — CI & governance checkers (`scripts/lib/fs-utils.mjs`, `scripts/check-manifests.mjs`, `scripts/check-skills.mjs`, `scripts/check-governance.mjs`, `scripts/check-public-surface.mjs`, `scripts/release-bump.mjs`).
+- `scripts/` — CI & governance checkers (`scripts/lib/fs-utils.mjs`, `scripts/check-manifests.mjs`, `scripts/check-skills.mjs`, `scripts/check-governance.mjs`, `scripts/check-public-surface.mjs`, `scripts/check-staged-links.mjs`, `scripts/release-bump.mjs`).
 - `tests/` — deterministic cross-OS unit tests (`node --test`).
 - `evals/` — behavioral regression prompts & graders.
 - `.spec/` — Specfold SOTs, ADRs, and Runbooks.
