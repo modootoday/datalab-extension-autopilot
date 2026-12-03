@@ -10,5 +10,5 @@
 - [ ] **Convention**: 4-tier namespace isolation intact, Conventional Commits used, and versions updated only via `npm run release:bump`.
 
 ## Verification Evidence
-- `npm run check` exit code:
+- `npm run check` exit code (includes `check:qa-governance`, `check:ci-policy`, `test`, `check:spec`):
 - Additional OS / host tests run:

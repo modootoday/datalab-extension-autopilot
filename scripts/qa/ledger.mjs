@@ -117,3 +117,28 @@ export function cleanupRunDir(runDir) {
   rmSync(runDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 150 });
   return !existsSync(runDir);
 }
+
+/**
+ * Render a Markdown QA convergence receipt suitable for GITHUB_STEP_SUMMARY.
+ * @param {object} result
+ * @returns {string}
+ */
+export function formatMarkdownSummary(result) {
+  const status = result.converged ? "CONVERGED" : "INCOMPLETE";
+  const rows = (result.items ?? []).slice(0, 60).map(
+    (item) => `| \`${item.id}\` | ${item.matrix ?? "-"} | \`${item.tier}\` | \`${item.status}\` |`,
+  );
+  return [
+    `### QA Convergence Receipt (\`${result.profile}\`) — ${status}`,
+    "",
+    `- In Scope: **${result.inScope}** / Catalog Total: **${result.totalCatalog}**`,
+    `- Verified: **${result.verified}** | Skipped: **${result.skipped}** | Failed: **${result.failed}** | Unverified: **${result.unverified}**`,
+    `- Platform: \`${process.platform}\` | Node: \`${process.version}\``,
+    "",
+    "| ID | Matrix | Tier | Status |",
+    "| :--- | :--- | :--- | :--- |",
+    ...rows,
+    "",
+  ].join("\n");
+}
+

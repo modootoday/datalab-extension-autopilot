@@ -1,9 +1,10 @@
 #!/usr/bin/env node
-import { writeFileSync } from "node:fs";
+import { appendFileSync, writeFileSync } from "node:fs";
 import { isDirectRun, repoRootFrom } from "./lib/fs-utils.mjs";
 import {
   cleanupRunDir,
   createEphemeralRun,
+  formatMarkdownSummary,
   loadVerificationCatalog,
   persistLedger,
   recordReceipt,
@@ -53,7 +54,14 @@ export async function runQaConvergence(rootDir, opts = {}) {
 }
 
 function parseCliArgs(argv) {
-  const opts = { profile: "ci", strict: false, json: false, allowLiveWhale: false, reportOut: null };
+  const opts = {
+    profile: "ci",
+    strict: false,
+    json: false,
+    allowLiveWhale: false,
+    reportOut: null,
+    githubSummary: false,
+  };
   for (let i = 0; i < argv.length; i += 1) {
     const a = argv[i];
     if (a.startsWith("--profile=")) opts.profile = a.slice("--profile=".length);
@@ -62,6 +70,7 @@ function parseCliArgs(argv) {
     else if (a === "--json") opts.json = true;
     else if (a === "--allow-live-whale") opts.allowLiveWhale = true;
     else if (a === "--report-out" && argv[i + 1]) opts.reportOut = argv[++i];
+    else if (a === "--github-summary") opts.githubSummary = true;
     else throw new Error(`Unknown or incomplete flag "${a}"`);
   }
   return opts;
@@ -74,6 +83,9 @@ if (isDirectRun(import.meta.url)) {
     const result = await runQaConvergence(rootDir, opts);
     const report = { ...result, cleanedUp: true };
     if (opts.reportOut) writeFileSync(opts.reportOut, `${JSON.stringify(report, null, 2)}\n`, "utf8");
+    if (opts.githubSummary && process.env.GITHUB_STEP_SUMMARY) {
+      appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${formatMarkdownSummary(report)}\n`, "utf8");
+    }
     if (opts.json) {
       console.log(JSON.stringify({ ...report, items: undefined }));
     } else {

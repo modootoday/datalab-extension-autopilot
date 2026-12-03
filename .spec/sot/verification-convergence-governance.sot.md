@@ -3,18 +3,26 @@ id: sot:root/verification-convergence-governance
 title: "Verification and Convergence Governance: Receipt-Driven QA SSOT"
 status: active
 created: 2026-12-03T08:20:00Z
-updated: 2026-12-03T08:20:00Z
+updated: 2026-12-03T08:40:00Z
 verify:
   - npm run check:qa-governance
-  - npm run qa:converge -- --profile=ci --strict
+  - npm run check:ci-policy
+  - npm run qa:converge -- --profile=ci --strict --github-summary
   - npm run check:spec
 rel:
   governs:
     - qa/verification-catalog.json
+    - qa/ci-policy.json
+    - .github/rulesets/main-ci-policy.json
+    - .github/workflows/ci-policy-reusable.yml
+    - .github/workflows/ci.yml
+    - .github/workflows/governance-audit.yml
     - scripts/check-qa-governance.mjs
+    - scripts/check-ci-policy.mjs
     - scripts/qa-converge.mjs
     - scripts/qa
     - tests/qa-convergence.test.mjs
+    - tests/ci-policy.test.mjs
 ---
 
 # Verification and Convergence Governance: Receipt-Driven QA SSOT
@@ -41,6 +49,11 @@ rel:
 
 ### 5. SoD Independent Audit Gate
 - Any code, schema, or contract remediation during a convergence loop MUST pass `npm run check`, an independent read-only verifier review (`VERDICT: PASS (P0: 0 | P1: 0)`), and a follow-up `Pass N+1` re-verification before closure. See [[runbook:root/iterative-qa-convergence]].
+
+### 6. GitHub Actions CI Policy & Supply-Chain Hardening
+- `qa/ci-policy.json` is the declarative SSOT for the portable GitHub Actions CI policy, consumed by `npm run check:ci-policy` (`scripts/check-ci-policy.mjs`), `.github/workflows/ci-policy-reusable.yml`, caller workflows (`ci.yml`, `governance-audit.yml`), and the repository ruleset blueprint `.github/rulesets/main-ci-policy.json`.
+- Every external `uses:` action across `.github/workflows/` MUST be pinned to an immutable 40-hex commit SHA, declare top-level `permissions: contents: read` without top-level `contents: write` or `write-all`, set `persist-credentials: false` on `actions/checkout`, declare `concurrency:`, and avoid `pull_request_target`.
+- `.github/workflows/ci.yml` MUST run cross-OS verification (`ubuntu-latest`, `windows-latest`, `macos-latest`) via `./.github/workflows/ci-policy-reusable.yml`, emit a Markdown QA receipt via `--github-summary` plus artifact upload (`qa-receipt-*`, `retention-days: 14`), and aggregate into a required status check job named `ci-policy-gate` (`if: always()`).
 
 ## Why
 

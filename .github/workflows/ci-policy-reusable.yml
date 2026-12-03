@@ -1,0 +1,89 @@
+name: Reusable CI Policy
+
+on:
+  workflow_call:
+    inputs:
+      os_matrix:
+        description: JSON array of runner labels
+        required: false
+        type: string
+        default: '["ubuntu-latest", "windows-latest", "macos-latest"]'
+      profile:
+        description: QA convergence profile
+        required: false
+        type: string
+        default: ci
+      strict:
+        description: Pass --strict to qa-converge
+        required: false
+        type: boolean
+        default: true
+      run_template_runtime:
+        description: Execute template runtime verification
+        required: false
+        type: boolean
+        default: true
+      upload_receipt:
+        description: Upload JSON QA receipt artifact
+        required: false
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: policy-${{ github.workflow }}-${{ github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    name: Policy Verify (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: ${{ fromJson(inputs.os_matrix) }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+
+      - name: Run deterministic governance & unit test suite
+        run: npm run check
+
+      - name: Verify minimal template runtime
+        if: inputs.run_template_runtime
+        run: npm run check:template-runtime
+
+      - name: Run QA convergence & generate Markdown summary + receipt
+        shell: bash
+        env:
+          INPUT_PROFILE: ${{ inputs.profile }}
+          INPUT_STRICT: ${{ inputs.strict }}
+          MATRIX_OS: ${{ matrix.os }}
+        run: |
+          STRICT_FLAG=""
+          if [ "${INPUT_STRICT}" = "true" ]; then
+            STRICT_FLAG="--strict"
+          fi
+          node scripts/qa-converge.mjs \
+            --profile="${INPUT_PROFILE}" \
+            ${STRICT_FLAG} \
+            --github-summary \
+            --report-out "${RUNNER_TEMP}/qa-receipt-${MATRIX_OS}.json"
+
+      - name: Upload QA receipt artifact
+        if: always() && inputs.upload_receipt
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: qa-receipt-${{ matrix.os }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/qa-receipt-${{ matrix.os }}.json
+          retention-days: 14
+          if-no-files-found: warn

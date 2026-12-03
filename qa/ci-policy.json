@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "schemaVersion": 1,
+  "requiredStatusCheckName": "ci-policy-gate",
+  "requiredMatrixOs": [
+    "ubuntu-latest",
+    "windows-latest",
+    "macos-latest"
+  ],
+  "nodeVersion": "22",
+  "reusableWorkflow": ".github/workflows/ci-policy-reusable.yml",
+  "rulesetBlueprint": ".github/rulesets/main-ci-policy.json",
+  "callerWorkflows": {
+    "ci": ".github/workflows/ci.yml",
+    "governanceAudit": ".github/workflows/governance-audit.yml"
+  },
+  "supplyChainPolicy": {
+    "requireCommitShaPinning": true,
+    "allowedActionPrefixes": [
+      "actions/"
+    ],
+    "allowThirdPartyPrefix": [],
+    "requiredTopLevelRead": "contents: read",
+    "forbidTopLevelPermissions": [
+      "contents: write",
+      "write-all"
+    ],
+    "requirePersistCredentialsFalse": true,
+    "requireConcurrency": true,
+    "forbidTriggers": [
+      "pull_request_target"
+    ]
+  },
+  "receiptPolicy": {
+    "artifactPrefix": "qa-receipt-",
+    "retentionDays": 14,
+    "githubStepSummaryFlag": "--github-summary",
+    "strictCiConvergenceFlag": "--profile=ci --strict"
+  }
+}

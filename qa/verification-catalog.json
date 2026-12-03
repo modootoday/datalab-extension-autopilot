@@ -37,6 +37,7 @@
       "turn1-probe-hard-stop"
     ],
     "workflows": [
+      "ci-policy-reusable.yml",
       "ci.yml",
       "governance-audit.yml",
       "pages.yml",

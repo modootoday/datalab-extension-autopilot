@@ -18,7 +18,7 @@ This repository is governed by 7 Specfold SOTs, 1 ADR, and 2 Runbooks under `.sp
 - **Persona & Journey** (`sot:root/persona-journey-governance`): 5 consumer persona cohorts (`P1`–`P5`), 5-stage Day-0→Day-365 user journey, jargon-free public landing & `suggestedPrompts`, upfront 3,300 KRW pass transparency, and jailbreak/bypass immunity.
 - **Convention** (`sot:root/convention-governance`): 4-tier namespace isolation, pure Node 22 ESM (`.mjs`) + JSDoc + `node --test`, LF/UTF-8 NFC, Conventional Commits, lockstep bumps via `npm run release:bump -- <X.Y.Z>`.
 - **Distribution** (`sot:root/builder-distribution`): 6 multi-host manifests + `evals/` + `blog-autopilot-builder` skill contract.
-- **Verification & Convergence** (`sot:root/verification-convergence-governance`, `runbook:root/iterative-qa-convergence`): SSOT 8-matrix `qa/verification-catalog.json` (0-drift parity, honest `ci`/`local-full`/`live-connected` tiers, `os.tmpdir()` cleanup, `[QA 테스트]` Whale write guard).
+- **Verification & Convergence** (`sot:root/verification-convergence-governance`, `runbook:root/iterative-qa-convergence`): SSOT 8-matrix `qa/verification-catalog.json` + portable CI policy `qa/ci-policy.json` (0-drift parity, honest `ci`/`local-full`/`live-connected` tiers, `os.tmpdir()` cleanup, `[QA 테스트]` Whale write guard, SHA-pinned reusable Actions + `ci-policy-gate`).
 
 ## 2. 4-Tier Namespace Invariants (Never Violate)
 
@@ -32,7 +32,7 @@ This repository is governed by 7 Specfold SOTs, 1 ADR, and 2 Runbooks under `.sp
 - `plugin.json`, `.claude-plugin/`, `.codex-plugin/`, `.agents/`, `gemini-extension.json` — multi-host manifests (zero hooks/env/mcpServers in root manifests).
 - `skills/blog-autopilot-builder/` — lean `SKILL.md` router + `skills/blog-autopilot-builder/references/` + pure-Node `probe-env.mjs`, `scaffold-workspace.mjs`, `state-machine.mjs`, `audit-dod.mjs`.
 - `templates/datalab-blog-autopilot/` — v2 (`0.2.x+`) minimal core skeleton only (`template-manifest.json`, manifests, `governance.json`, fail-closed `policy-hook-entry.mjs`, core TS guard/locator/hook/MCP seam; `<= 30` files; user-owned layers built in Phases 4–6).
-- `qa/` & `scripts/` — SSOT `qa/verification-catalog.json`, CI/governance checkers (`scripts/lib/`, `scripts/qa/`, `check-*.mjs`, `qa-converge.mjs`, `release-bump.mjs`).
+- `qa/` & `scripts/` — SSOT `qa/verification-catalog.json`, `qa/ci-policy.json`, CI/governance checkers (`scripts/lib/`, `scripts/qa/`, `check-*.mjs`, `qa-converge.mjs`, `release-bump.mjs`).
 - `tests/` — deterministic cross-OS unit tests (`node --test`).
 - `evals/` — behavioral regression prompts & graders.
 - `.spec/` — Specfold SOTs, ADRs, and Runbooks.
@@ -40,5 +40,5 @@ This repository is governed by 7 Specfold SOTs, 1 ADR, and 2 Runbooks under `.sp
 ## 4. Verification Commands
 
 - Full gate: `npm run check`
-- Individual gates: `npm run check:manifests`, `npm run check:skills`, `npm run check:governance`, `npm run check:public-surface`, `npm run check:templates`, `npm run check:qa-governance`, `npm run qa:converge -- --profile=ci --strict`, `npm test`, `npm run check:spec`
+- Individual gates: `npm run check:manifests`, `npm run check:skills`, `npm run check:governance`, `npm run check:public-surface`, `npm run check:templates`, `npm run check:qa-governance`, `npm run check:ci-policy`, `npm run qa:converge -- --profile=ci --strict`, `npm test`, `npm run check:spec`
 - Release prep: `npm run release:bump -- <X.Y.Z>` then `node scripts/check-manifests.mjs --tag v<X.Y.Z>` (see `runbook:root/release-and-governance`).

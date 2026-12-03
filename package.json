@@ -48,7 +48,7 @@
     "LICENSE"
   ],
   "scripts": {
-    "check": "npm run check:manifests && npm run check:skills && npm run check:governance && npm run check:public-surface && npm run check:templates && npm run check:qa-governance && npm test && npm run check:spec",
+    "check": "npm run check:manifests && npm run check:skills && npm run check:governance && npm run check:public-surface && npm run check:templates && npm run check:qa-governance && npm run check:ci-policy && npm test && npm run check:spec",
     "check:manifests": "node scripts/check-manifests.mjs",
     "check:skills": "node scripts/check-skills.mjs",
     "check:governance": "node scripts/check-governance.mjs",
@@ -56,6 +56,7 @@
     "check:templates": "node scripts/check-templates.mjs",
     "check:template-runtime": "node scripts/check-template-runtime.mjs",
     "check:qa-governance": "node scripts/check-qa-governance.mjs",
+    "check:ci-policy": "node scripts/check-ci-policy.mjs",
     "qa:converge": "node scripts/qa-converge.mjs",
     "check:spec": "npx --yes @modootoday/specfold@0.7.2 check",
     "test": "node --test tests/*.test.mjs",

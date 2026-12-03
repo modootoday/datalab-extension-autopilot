@@ -1,62 +1,41 @@
-name: ci
+name: CI
 
 on:
   push:
-    branches: [main]
-  pull_request: {}
+    branches:
+      - main
+    tags:
+      - "v*"
+  pull_request:
+    branches:
+      - main
 
 permissions:
   contents: read
 
 concurrency:
-  group: "ci-${{ github.ref }}"
+  group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  verify:
-    name: "Verify (${{ matrix.os }})"
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+  policy:
+    uses: ./.github/workflows/ci-policy-reusable.yml
+    with:
+      os_matrix: '["ubuntu-latest", "windows-latest", "macos-latest"]'
+      profile: ci
+      strict: true
+      run_template_runtime: true
+      upload_receipt: true
+
+  ci-policy-gate:
+    name: ci-policy-gate
+    runs-on: ubuntu-latest
+    needs: [policy]
+    if: always()
     steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Setup Node 22
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: "22"
-
-      - name: Check manifests
-        run: npm run check:manifests
-
-      - name: Check skills and progressive disclosure
-        run: npm run check:skills
-
-      - name: Check 5-pillar governance and SRP budgets
-        run: npm run check:governance
-
-      - name: Check public surface, consumer jargon, and persona evals
-        run: npm run check:public-surface
-
-      - name: Check starter template bundle
-        run: npm run check:templates
-
-      - name: Compile and test starter template runtime
-        run: npm run check:template-runtime
-
-      - name: Check QA governance catalog & drift
-        run: npm run check:qa-governance
-
-      - name: Run deterministic QA convergence suite
-        run: npm run qa:converge -- --profile=ci --strict
-
-      - name: Run unit tests
-        run: npm test
-
-      - name: Check Specfold integrity
-        run: npm run check:spec
+      - name: Enforce reusable CI policy gate
+        env:
+          POLICY_RESULT: ${{ needs.policy.result }}
+        run: |
+          echo "policy result=${POLICY_RESULT}"
+          test "${POLICY_RESULT}" = "success"

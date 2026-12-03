@@ -1,32 +1,23 @@
-name: governance-audit
+name: Governance Audit
 
 on:
   schedule:
-    - cron: "0 1 * * 1" # Every Monday 10:00 KST (01:00 UTC)
-  workflow_dispatch: {}
+    - cron: "0 1 * * 1"
+  workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   audit:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Setup Node 22
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: "22"
-
-      - name: Run full Specfold & 5-pillar governance audit
-        run: npm run check
-
-      - name: Compile and test starter template runtime
-        run: npm run check:template-runtime
-
-      - name: Run deterministic QA convergence verification
-        run: npm run qa:converge -- --profile=ci --strict
+    uses: ./.github/workflows/ci-policy-reusable.yml
+    with:
+      os_matrix: '["ubuntu-latest"]'
+      profile: ci
+      strict: true
+      run_template_runtime: false
+      upload_receipt: true
