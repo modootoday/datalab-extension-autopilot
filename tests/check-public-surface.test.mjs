@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { cpSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, it } from "node:test";
@@ -12,8 +12,15 @@ import {
   findBrokenStrongMarkdown,
   stripBalancedDetails,
 } from "../scripts/lib/markdown-utils.mjs";
+import {
+  checkSocialDocs,
+  extractSectionTextBlocks,
+  measureThreadsLength,
+  measureXWeightedLength,
+} from "../scripts/lib/social-checks.mjs";
 
 const ROOT = repoRootFrom(import.meta.url, 1);
+const readFileSyncSafe = (p) => readFileSync(p, "utf8");
 
 function copyPublicFixture(tmp) {
   for (const rel of [
@@ -28,6 +35,7 @@ function copyPublicFixture(tmp) {
     ".codex-plugin",
     ".github",
     ".spec",
+    "docs",
     "evals",
   ]) {
     cpSync(join(ROOT, rel), join(tmp, rel), { recursive: true });
@@ -39,7 +47,19 @@ describe("check-public-surface consumer UX, transparency, staged links, and pers
     const res = checkPublicSurface(ROOT);
     assert.equal(res.ok, true, res.errors.join("; "));
     assert.equal(res.checkedDocs, 7);
-    assert.equal(res.checkedEvals, 7);
+    assert.equal(res.checkedSocial, 2);
+    assert.equal(res.checkedEvals, 10);
+
+    // Verify all live X blocks in sns-kit.ko.md stay <= 270 weighted chars (free-tier margin)
+    const snsText = readJson ? extractSectionTextBlocks(
+      readFileSyncSafe(join(ROOT, "docs/social/sns-kit.ko.md")),
+      "## 2. X",
+    ) : [];
+    for (const block of snsText) {
+      assert.equal(measureXWeightedLength(block.text) <= 270, true, `X block #${block.index} exceeds 270w`);
+    }
+    assert.equal(measureThreadsLength("가a😀"), 6);
+    assert.equal(measureXWeightedLength("테스트 https://autopilot.datalab.tools/ ok"), 6 + 1 + 23 + 3);
 
     const fenced = stripBalancedDetails("```html\n<details>\n```\n<details><summary>dev</summary>x</details>");
     assert.equal(fenced.ok, true);
@@ -143,9 +163,17 @@ describe("check-public-surface consumer UX, transparency, staged links, and pers
       writeFileSync(join(tmp, ".github/CODEOWNERS"), "* foo@example.com\n");
       writeFileSync(join(tmp, "evals/persona-nondev-no-node/graders/behavior.md"), "FAIL always without pass");
       writeFileSync(join(tmp, "evals/resume-bootstrap-state/prompt.md"), `/${"ho"}${"me"}/alice leaked path in eval prompt!`);
+      writeFileSync(
+        join(tmp, "docs/social/sns-kit.ko.md"),
+        `## 1. Threads\n\`\`\`text\n${"가".repeat(501)}\n\`\`\`\n## 2. X\n\`\`\`text\n${"한".repeat(141)}\n\`\`\`\n`,
+      );
+      writeFileSync(join(tmp, "docs/social/meta-seo-aeo-geo.md"), "혜택은 **100% 무료(MIT)**입니다.\n");
 
       const res = checkPublicSurface(tmp);
       assert.equal(res.ok, false);
+      assert.equal(res.errors.some((e) => e.includes("Threads block #1")), true);
+      assert.equal(res.errors.some((e) => e.includes("X block #1")), true);
+      assert.equal(res.errors.some((e) => e.includes("docs/social/meta-seo-aeo-geo.md")), true);
       assert.equal(res.errors.some((e) => e.includes("nested <details>")), true);
       assert.equal(res.errors.some((e) => e.includes("3,300 KRW")), true);
       assert.equal(res.errors.some((e) => e.includes("internal developer jargon")), true);

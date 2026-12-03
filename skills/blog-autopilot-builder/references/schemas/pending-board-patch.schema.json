@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://autopilot.datalab.tools/schemas/pending-board-patch.schema.json",
+  "title": "Deferred Local Office AI-Column Patch Queue ($W/.runtime/pending-board-patch.json)",
+  "type": "object",
+  "required": ["schemaVersion", "boardPath", "lockReason", "queuedAt", "patches"],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "boardPath": { "type": "string", "minLength": 1 },
+    "lockReason": { "enum": ["OFFICE_LOCK_FILE", "EBUSY", "APPLE_BUNDLE_NEWER_NEEDS_EXPORT"] },
+    "queuedAt": { "type": "string", "format": "date-time" },
+    "patches": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["tabName", "rowKey", "expectedRowHash", "aiColumns"],
+        "additionalProperties": false,
+        "properties": {
+          "tabName": { "type": "string", "minLength": 1 },
+          "rowKey": { "type": "string", "minLength": 1 },
+          "expectedRowHash": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+          "aiColumns": {
+            "type": "object",
+            "minProperties": 1,
+            "propertyNames": {
+              "not": {
+                "enum": [
+                  "verdict",
+                  "scheduleSlot",
+                  "planOK",
+                  "draftOK",
+                  "mediaOK",
+                  "humanMemo",
+                  "reviewState",
+                  "priority",
+                  "humanDirective"
+                ]
+              }
+            },
+            "additionalProperties": { "type": ["string", "number", "boolean", "null"] }
+          }
+        }
+      }
+    }
+  }
+}

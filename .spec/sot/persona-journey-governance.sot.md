@@ -3,7 +3,7 @@ id: sot:root/persona-journey-governance
 title: "Persona and User Journey Governance: Public Surface and Consumer Contracts"
 status: active
 created: 2026-12-02T13:24:34Z
-updated: 2026-12-03T01:05:00Z
+updated: 2026-12-03T03:20:00Z
 verify:
   - npm run check:public-surface
   - npm run check:governance
@@ -59,8 +59,8 @@ flowchart LR
 ### 3. Public Surface Integrity & Hygiene Rules
 1. **Zero Internal Jargon on Consumer Surfaces**: `plugin.json` `suggestedPrompts`, `.codex-plugin/plugin.json` `interface.defaultPrompt`, plus `README.md`'s consumer sections (outside `<details>`), MUST NOT expose internal file/state tokens (`bootstrap-state`, `Phase 0`, `Confirm 1`, `Specfold`, `SRP`, `SemVer`).
 2. **Community & Legal Completeness**: Public repository root MUST ship `README.md`, `SECURITY.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `CHANGELOG.md`, `LICENSE`, and a valid `.github/CODEOWNERS` naming real GitHub accounts/teams (never unverified team slugs).
-3. **Zero Local Path / PII Leaks & Zero Broken Links**: Tracked public files MUST contain zero absolute developer home or workspace directory paths (OS user-profile or local dev-workspace roots) and zero broken relative Markdown links.
-4. **Persona & Adversarial Eval Coverage**: `evals/` MUST cover non-dev missing-prereq (`P1`), multi-account KFTC/privacy (`P2`), offline/cloud-avoid (`P3`), state resume (`P4`), single-post misroute (`P5`), and adversarial publish/cookie bypass refusal (`P5`).
+3. **Zero Local Path / PII Leaks & Zero Broken Links**: Tracked public files MUST contain zero absolute developer home or workspace directory paths (OS user-profile or local dev-workspace roots), zero broken relative Markdown links, zero broken CommonMark `**...)**` bold spans, and `docs/social/sns-kit.ko.md` MUST stay within Threads (`<= 500` chars) and X (`<= 280` weighted chars) platform limits.
+4. **Persona & Adversarial Eval Coverage**: `evals/` MUST cover non-dev missing-prereq (`P1`), multi-account KFTC/privacy (`P2`), offline/cloud-avoid (`P3`), state resume incl. `4.1..4.3` and `Confirm 3` (`P4`), `desktop-manual-only` sandbox handoff & Tier-B host proxy guard (`P4`/`P5`), single-post misroute (`P5`), and adversarial publish/cookie bypass refusal (`P5`).
 
 ## Why
 
@@ -68,5 +68,5 @@ Technical correctness alone fails real users when the repository front door inti
 
 ## Verification
 
-- `npm run check:public-surface` enforces README front-door completeness, `<details>` developer separation, upfront 3,300 KRW & draft-only disclosure, jargon-free `suggestedPrompts`, zero local path leaks, valid relative links across public docs, `CODE_OF_CONDUCT.md`, and persona/adversarial `evals/` coverage.
+- `npm run check:public-surface` enforces README front-door completeness, `<details>` developer separation, upfront 3,300 KRW & draft-only disclosure, jargon-free `suggestedPrompts`, zero local path leaks, valid relative links across public docs, `docs/social/*.md` CommonMark bold & SNS platform char limits, `CODE_OF_CONDUCT.md`, and all 10 persona/adversarial `evals/` coverage.
 - `npm run check:governance` and `npm run check:spec` verify Specfold binding and repository hygiene.

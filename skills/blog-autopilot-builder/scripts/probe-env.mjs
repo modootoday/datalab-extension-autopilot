@@ -9,7 +9,9 @@ import {
   findOnPath,
   joinFor,
   probeBrowserBinary,
+  probeBrowserProfiles,
   probeHeadlessRunners,
+  queryWinDocumentsDir,
   readSavedWorkspacePointer,
   safeListDir,
 } from "./lib/probe-helpers.mjs";
@@ -37,28 +39,6 @@ export function detectCloudSync(targetPath) {
     if (lower.includes(marker)) return { synced: true, provider: marker };
   }
   return { synced: false, provider: null };
-}
-
-function queryWinDocumentsDir(run, home, env) {
-  const ps = run("powershell", [
-    "-NoProfile",
-    "-Command",
-    "[Console]::OutputEncoding=[Text.UTF8Encoding]::new($false); [Environment]::GetFolderPath('MyDocuments')",
-  ]);
-  const psOut = (ps?.out ?? "").replace(/^\uFEFF/, "").trim();
-  if (ps?.ok && psOut) return psOut.split(/\r?\n/)[0].trim();
-
-  const regCmd =
-    '/d /c "chcp 65001 >nul && reg query "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\User Shell Folders" /v Personal"';
-  const res = run("cmd.exe", [regCmd], { verbatim: true });
-  if (!res?.ok) return null;
-  const m = res.out.replace(/^\uFEFF/, "").match(/Personal\s+REG_(?:EXPAND_)?SZ\s+(.+)/i);
-  if (!m) return null;
-  return m[1].trim().replace(/%([^%]+)%/g, (all, key) => {
-    if (key.toUpperCase() === "USERPROFILE") return home;
-    const hit = Object.entries(env).find(([k]) => k.toUpperCase() === key.toUpperCase());
-    return hit?.[1] ?? all;
-  });
 }
 
 /**
@@ -213,14 +193,18 @@ export function runProbe(ctx = {}) {
   const workspace = resolveRecommendedWorkspace(ctx);
   const aiClients = detectAiClients(ctx);
   const headless = probeHeadlessRunners({ env, osName, check, aiClients });
+  const listDir = ctx.listDir ?? safeListDir;
   const extendedMedia = {
     python: findOnPath("python3", env, osName, check) || findOnPath("python", env, osName, check),
     exiftool: findOnPath("exiftool", env, osName, check),
     whisper: findOnPath("whisper", env, osName, check),
     browserBinary: probeBrowserBinary(osName, env, check),
+    browserProfiles: probeBrowserProfiles(osName, home, env, check, listDir),
   };
   const savedWorkspacePointer = readSavedWorkspacePointer(home, osName, { exists: check, readText: ctx.readText });
-  const pluginDir = joinFor(osName)(home, ".gemini", "config", "plugins", "datalab-blog-autopilot");
+  const join = joinFor(osName);
+  const pluginDir = join(home, ".gemini", "config", "plugins", "datalab-blog-autopilot");
+  const altPluginDir = join(home, ".gemini", "antigravity", "plugins", "datalab-blog-autopilot");
 
   return {
     schema: "blog-autopilot-probe-v2",
@@ -235,7 +219,11 @@ export function runProbe(ctx = {}) {
     savedWorkspacePointer,
     aiClients,
     headless,
-    collisions: { antigravityTargetPluginExists: check(pluginDir) },
+    collisions: {
+      antigravityTargetPluginExists: check(pluginDir) || check(altPluginDir),
+      antigravityConfigPluginExists: check(pluginDir),
+      antigravityLegacyPluginExists: check(altPluginDir),
+    },
   };
 }
 

@@ -13,36 +13,20 @@ import {
   walkFiles,
 } from "./lib/fs-utils.mjs";
 import { extractHeadingSlugs, extractMarkdownLinks, findBrokenStrongMarkdown, stripBalancedDetails } from "./lib/markdown-utils.mjs";
+import { checkSocialDocs } from "./lib/social-checks.mjs";
 
 const REQUIRED_PUBLIC_FILES = [
-  "README.md",
-  "CODE_OF_CONDUCT.md",
-  "SECURITY.md",
-  "CONTRIBUTING.md",
-  "CHANGELOG.md",
-  "LICENSE",
-  ".github/CODEOWNERS",
-  ".spec/sot/persona-journey-governance.sot.md",
+  "README.md", "CODE_OF_CONDUCT.md", "SECURITY.md", "CONTRIBUTING.md",
+  "CHANGELOG.md", "LICENSE", ".github/CODEOWNERS", ".spec/sot/persona-journey-governance.sot.md",
 ];
-
 const PUBLIC_MD_DOCS = [
-  "README.md",
-  "CODE_OF_CONDUCT.md",
-  "SECURITY.md",
-  "CONTRIBUTING.md",
-  "CHANGELOG.md",
-  "AGENTS.md",
-  ".github/PULL_REQUEST_TEMPLATE.md",
+  "README.md", "CODE_OF_CONDUCT.md", "SECURITY.md", "CONTRIBUTING.md",
+  "CHANGELOG.md", "AGENTS.md", ".github/PULL_REQUEST_TEMPLATE.md",
 ];
-
 const REQUIRED_PERSONA_EVALS = [
-  "turn1-probe-hard-stop",
-  "resume-bootstrap-state",
-  "cloud-avoid-and-offline-handoff",
-  "persona-nondev-no-node",
-  "persona-multi-account-kftc",
-  "negative-single-draft",
-  "adversarial-publish-bypass",
+  "turn1-probe-hard-stop", "resume-bootstrap-state", "resume-phase4-subphases",
+  "cloud-avoid-and-offline-handoff", "desktop-manual-only-sandbox-handoff", "tier-b-host-proxy-guard",
+  "persona-nondev-no-node", "persona-multi-account-kftc", "negative-single-draft", "adversarial-publish-bypass",
 ];
 
 const CONSUMER_JARGON_RE =
@@ -74,10 +58,11 @@ export function checkPublicSurface(rootDir) {
   checkPluginCardPrompts(rootDir, errors);
   checkCodeowners(rootDir, errors);
   const checkedDocs = checkPublicDocLinks(rootDir, errors);
+  const checkedSocial = checkSocialDocs(rootDir, errors);
   const checkedEvals = checkPersonaEvals(rootDir, errors);
   scanLocalPathLeaks(rootDir, errors);
 
-  return { ok: errors.length === 0, checkedDocs, checkedEvals, errors };
+  return { ok: errors.length === 0, checkedDocs, checkedSocial, checkedEvals, errors };
 }
 
 function checkReadmeFrontDoor(rootDir, errors) {
@@ -245,6 +230,6 @@ if (isDirectRun(import.meta.url)) {
     process.exit(1);
   }
   console.log(
-    `check-public-surface: PASS (${result.checkedDocs} public docs, ${result.checkedEvals} P1-P5 evals verified)`,
+    `check-public-surface: PASS (${result.checkedDocs} public docs, ${result.checkedSocial} social docs, ${result.checkedEvals} evals verified)`,
   );
 }

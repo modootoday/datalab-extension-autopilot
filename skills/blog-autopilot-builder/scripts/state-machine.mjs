@@ -150,6 +150,7 @@ export function nextResumePhase(state) {
     if (done.has(4) && PHASE4_SUBS.has(p)) continue;
     if (!done.has(p)) return p;
   }
+  if (!state.confirm3) return "CONFIRM_3";
   return "DONE";
 }
 

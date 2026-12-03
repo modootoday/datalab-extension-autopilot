@@ -63,7 +63,7 @@ Node.js나 Git이 없으면 설치 방법부터 안내한 뒤 내 PC 환경 점�
 
 - **무료 범위**: 이 빌더, 로컬 5탭 검수 보드, 오프라인 Excel(`.xlsx`)·Word(`.docx`) 모드, 수동 승인 실행은 <strong>100% 무료(MIT)</strong>입니다. 네이버 확장이나 Google 계정을 연결하지 않은 상태에서도 바로 구축할 수 있습니다.
 - **선택 이용권**: 확장 팝업 없이 주말 무인 예약 실행을 돌릴 때만 <strong><a href="https://chromewebstore.google.com/detail/ldoknfkedngbdfgdkeicojmhnojgpdcb?hl=ko" target="_blank" rel="noopener noreferrer">데이터랩툴즈 도우미 확장</a> 설정 페이지</strong>에서 <strong>자동승인 이용권(1시트 월 3,300원부터)</strong>을 선택할 수 있습니다(<a href="https://datalab.tools" target="_blank" rel="noopener noreferrer">datalab.tools</a>).
-- **영구 차단 · 프라이버시**: 자동 공개·예약 발행, 글 삭제, 댓글·공감·이웃, 유료 광고, 로그인 쿠키 저장, 영수증 없는 `내돈내산` 표기를 차단합니다. 계정별 브라우저 프로필을 격리하고 사진 위치정보(EXIF) 제거와 행인 얼굴·차량번호 모자이크를 적용합니다.
+- **영구 차단 · 프라이버시**: 자동 공개·예약 발행, 글 삭제, 댓글·공감·이웃, 유료 광고, 로그인 쿠키 저장, 영수증 없는 `내돈내산` 표기를 차단합니다. 계정별 브라우저 프로필을 격리하고 사진 위치정보(EXIF) 제거와 2단계 초상권 보호(로컬 CV 선택 시 자동 블러, 기본은 업로드 전 수동 가림 확인)를 적용합니다.
 
 ---
 
@@ -77,7 +77,7 @@ Node.js나 Git이 없으면 설치 방법부터 안내한 뒤 내 PC 환경 점�
     </td>
     <td width="50%" valign="top">
       <strong>다중 블로그 · 매장 · 브랜드 운영자</strong><br />
-      계정 혼선 차단, 공정위 표기 점검, 초상권 모자이크, 주간·월간 성과 리포트가 필요한 분
+      계정 혼선 차단, 공정위 표기 점검, 2단계 초상권 가림 보호, 주간·월간 성과 리포트가 필요한 분
     </td>
   </tr>
   <tr>
@@ -151,7 +151,7 @@ gemini extensions install https://github.com/modootoday/datalab-extension-autopi
 <details>
 <summary><strong>네이버 블로그 자동화를 쓰면 저품질이나 계정 제재를 받지 않나요?</strong></summary>
 
-자동 공개·예약 발행, 글 삭제, 댓글·공감·이웃 등록은 영구 차단됩니다. AI는 출처 교차검증, 위치정보(EXIF) 제거, 얼굴·차량번호 모자이크, 공정위 표기 점검을 마친 뒤 네이버 **임시저장함**까지만 저장하며, 최종 발행은 사람이 직접 15~30분 이상 불규칙 간격으로 진행합니다.
+자동 공개·예약 발행, 글 삭제, 댓글·공감·이웃 등록은 영구 차단됩니다. AI는 출처 교차검증, 위치정보(EXIF) 제거, 2단계 초상권 가림 보호(로컬 CV 선택 시 자동 블러·기본은 수동 가림 확인 게이트), 공정위 표기 점검을 마친 뒤 네이버 **임시저장함**까지만 저장하며, 최종 발행은 사람이 직접 15~30분 이상 불규칙 간격으로 진행합니다.
 
 </details>
 
@@ -207,7 +207,7 @@ Windows, macOS, Linux를 모두 지원하며 Claude Code, Codex CLI, Gemini CLI,
 | **Architecture** | <a href="https://github.com/modootoday/datalab-extension-autopilot/blob/main/.spec/sot/architecture-governance.sot.md" target="_blank" rel="noopener noreferrer"><code>architecture-governance.sot.md</code></a> | 단일 책임 원칙(SRP), 모듈 `<=250`줄 제한, 순수 코어 + 주입형 I/O, 런타임 의존성 `0`개, 커넥터 저장소 신뢰 경계 격리 |
 | **Agent** | <a href="https://github.com/modootoday/datalab-extension-autopilot/blob/main/.spec/sot/agent-governance.sot.md" target="_blank" rel="noopener noreferrer"><code>agent-governance.sot.md</code></a> | `spec context` 선행, `AGENTS.md <= 6KB`, `SKILL.md <= 180줄` Progressive Disclosure, Turn-1 `HARD STOP`, `bootstrap-state.json` 복구 |
 | **Human** | <a href="https://github.com/modootoday/datalab-extension-autopilot/blob/main/.spec/sot/human-governance.sot.md" target="_blank" rel="noopener noreferrer"><code>human-governance.sot.md</code></a> | `Confirm 1/2/3` 승인, 자동 공개 발행 영구 차단, 기본 `PAUSED` 스케줄, `.bak` 백업 기반 설정 병합 |
-| **Persona & Journey** | <a href="https://github.com/modootoday/datalab-extension-autopilot/blob/main/.spec/sot/persona-journey-governance.sot.md" target="_blank" rel="noopener noreferrer"><code>persona-journey-governance.sot.md</code></a> | 5대 타겟 페르소나(`P1`–`P5`), 5단계 사용자 여정, 공개 표면 투명성 및 비개발자 용어 가드, 7종 회귀 `evals/` |
+| **Persona & Journey** | <a href="https://github.com/modootoday/datalab-extension-autopilot/blob/main/.spec/sot/persona-journey-governance.sot.md" target="_blank" rel="noopener noreferrer"><code>persona-journey-governance.sot.md</code></a> | 5대 타겟 페르소나(`P1`–`P5`), 5단계 사용자 여정, 공개 표면 투명성 및 비개발자 용어 가드, 10종 회귀 `evals/` |
 | **Convention** | <a href="https://github.com/modootoday/datalab-extension-autopilot/blob/main/.spec/sot/convention-governance.sot.md" target="_blank" rel="noopener noreferrer"><code>convention-governance.sot.md</code></a> | 4계층 네임스페이스 분리, Node 22 ESM + `node --test`, Conventional Commits, 단일 명령 SemVer 동기화(`npm run release:bump`) |
 | **Distribution** | <a href="https://github.com/modootoday/datalab-extension-autopilot/blob/main/.spec/sot/builder-distribution.sot.md" target="_blank" rel="noopener noreferrer"><code>builder-distribution.sot.md</code></a> | 6종 멀티 호스트 루트 매니페스트 정합성, 제로 훅 계약, 릴리스 스테이지 링크·호스트 CLI 검증 |
 

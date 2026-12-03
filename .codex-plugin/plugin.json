@@ -19,7 +19,7 @@
   "interface": {
     "displayName": "DataLab Tools Blog Autopilot Builder",
     "shortDescription": "네이버 블로그 무인 임시저장·5탭 검수 보드 환경을 한 줄로 세팅하는 빌더",
-    "longDescription": "터미널이나 코딩을 몰라도 3단계 한국어 확인을 거쳐 클라우드 회피 안전 폴더, 5탭 검수 보드, 초상권 모자이크·EXIF 제거 기반 네이버 블로그 무인 임시저장 환경을 구축합니다.",
+    "longDescription": "터미널이나 코딩을 몰라도 3단계 한국어 확인을 거쳐 클라우드 회피 안전 폴더, 5탭 검수 보드, 2단계 초상권 보호·EXIF 제거 기반 네이버 블로그 무인 임시저장 환경을 구축합니다.",
     "developerName": "modootoday",
     "category": "Productivity",
     "capabilities": [

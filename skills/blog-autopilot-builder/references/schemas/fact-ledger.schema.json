@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://autopilot.datalab.tools/schemas/fact-ledger.schema.json",
+  "title": "Cross-Checked Fact Ledger ($W/drafts/<YYYYMMDD-SLUG>/research/fact-ledger.json)",
+  "type": "object",
+  "required": ["schemaVersion", "runId", "blogId", "claims", "updatedAt"],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "runId": { "type": "string", "minLength": 1 },
+    "blogId": { "type": "string", "minLength": 1 },
+    "claims": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["claimId", "statement", "tier", "status", "groundType", "sources"],
+        "additionalProperties": false,
+        "properties": {
+          "claimId": { "type": "string", "minLength": 1 },
+          "statement": { "type": "string", "minLength": 1 },
+          "tier": { "enum": ["A", "B", "C"] },
+          "status": { "enum": ["VERIFIED_FACT", "CONFLICTING_SOURCES", "UNVERIFIED_CLAIM"] },
+          "groundType": { "enum": ["direct-confirmed", "official-source", "reference-grounded"] },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["origin", "sha256", "tier"],
+              "additionalProperties": false,
+              "properties": {
+                "origin": { "type": "string", "minLength": 1 },
+                "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+                "tier": { "enum": ["A", "B", "C"] }
+              }
+            }
+          },
+          "conflictNote": { "type": ["string", "null"] }
+        },
+        "allOf": [
+          {
+            "if": { "properties": { "status": { "const": "VERIFIED_FACT" } }, "required": ["status"] },
+            "then": { "properties": { "sources": { "minItems": 1 } } }
+          }
+        ]
+      }
+    },
+    "updatedAt": { "type": "string", "format": "date-time" }
+  }
+}

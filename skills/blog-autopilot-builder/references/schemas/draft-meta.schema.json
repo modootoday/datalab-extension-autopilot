@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://autopilot.datalab.tools/schemas/draft-meta.schema.json",
+  "title": "Draft Folder Metadata & KFTC Economic Relation ($W/drafts/<YYYYMMDD-SLUG>/_meta.json)",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "slug",
+    "blogId",
+    "track",
+    "economicRelation",
+    "receiptVerified",
+    "sponsorDisclosureText",
+    "privacyReviewStatus",
+    "createdAt"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "slug": { "type": "string", "pattern": "^[0-9]{8}-[a-z0-9-]+$" },
+    "blogId": { "type": "string", "pattern": "^[A-Za-z0-9_-]+$" },
+    "track": { "enum": ["ZERO_INPUT_AUTONOMOUS", "DROP_DRIVEN_AUTONOMOUS", "REVISE_LOOP"] },
+    "economicRelation": {
+      "enum": ["none_pure_info", "self_purchased", "sponsored_product", "paid_review", "affiliate_link"]
+    },
+    "receiptVerified": { "type": "boolean" },
+    "sponsorDisclosureText": { "type": ["string", "null"] },
+    "privacyReviewStatus": { "enum": ["auto_blurred", "manual_review_required", "no_pii_detected"] },
+    "createdAt": { "type": "string", "format": "date-time" }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": { "economicRelation": { "enum": ["sponsored_product", "paid_review", "affiliate_link"] } },
+        "required": ["economicRelation"]
+      },
+      "then": {
+        "properties": { "sponsorDisclosureText": { "type": "string", "minLength": 1 } }
+      }
+    }
+  ]
+}

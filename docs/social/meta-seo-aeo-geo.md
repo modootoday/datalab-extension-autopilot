@@ -33,7 +33,7 @@
 <title>데이터랩툴즈 블로그 오토파일럿 빌더 — 코딩 없이 한 줄 복사로 완성하는 네이버 블로그 무인 임시저장</title>
 <meta
   name="description"
-  content="코딩 없이 AI 앱에 한 줄만 붙여넣으면 네이버 블로그 무인 임시저장·5탭 검수 보드·초상권 모자이크·EXIF 제거 환경을 자동 구축하는 데이터랩툴즈 무료(MIT) 로컬 플러그인. 자동 발행 영구 차단."
+  content="코딩 없이 AI 앱에 한 줄만 붙여넣으면 네이버 블로그 무인 임시저장·5탭 검수 보드·2단계 초상권 보호·EXIF 제거 환경을 자동 구축하는 데이터랩툴즈 무료(MIT) 로컬 플러그인. 자동 발행 영구 차단."
 />
 <link rel="canonical" href="https://autopilot.datalab.tools/" />
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
@@ -47,7 +47,7 @@
 <meta property="og:title" content="데이터랩툴즈 블로그 오토파일럿 빌더 — 코딩 없이 한 줄 복사로 완성하는 네이버 블로그 무인 임시저장" />
 <meta
   property="og:description"
-  content="자동 발행 영구 차단 · 기본 PAUSED · 초상권 모자이크 · EXIF 제거. Claude Desktop(Code 탭), ChatGPT Desktop(Codex 탭), Claude Code, Codex CLI, Gemini CLI, Antigravity 지원 무료(MIT) 플러그인."
+  content="자동 발행 영구 차단 · 기본 PAUSED · 2단계 초상권 가림 보호 · EXIF 제거. Claude Desktop(Code 탭), ChatGPT Desktop(Codex 탭), Claude Code, Codex CLI, Gemini CLI, Antigravity 지원 무료(MIT) 플러그인."
 />
 <meta
   property="og:image"
@@ -65,7 +65,7 @@
 <meta name="twitter:title" content="데이터랩툴즈 블로그 오토파일럿 빌더 — 코딩 0줄·자동 발행 영구 차단" />
 <meta
   name="twitter:description"
-  content="AI 앱에 한 줄만 붙여넣으면 5탭 검수 보드·얼굴 모자이크·EXIF 제거까지 자동 세팅. 100% 무료 MIT 오픈소스."
+  content="AI 앱에 한 줄만 붙여넣으면 5탭 검수 보드·초상권 가림 보호·EXIF 제거까지 자동 세팅. 100% 무료 MIT 오픈소스."
 />
 <meta
   name="twitter:image"
@@ -121,7 +121,7 @@
       "featureList": [
         "1-line non-developer AI prompt installation",
         "Permanent block on automated Naver Blog public publishing, scheduled publishing, post deletion, and social spam",
-        "Automatic EXIF metadata stripping and bystander face/license-plate privacy blur",
+        "Automatic EXIF metadata stripping and 2-tier bystander face/license-plate privacy guard (local CV auto-blur or pre-upload manual mask gate)",
         "Local 5-tab review board on 127.0.0.1 with offline Excel/Word mode",
         "Multi-host manifests for Claude Code/Desktop (Code tab), ChatGPT Desktop (Codex tab) / Codex CLI, Gemini CLI, and Antigravity"
       ]
@@ -135,7 +135,7 @@
           "name": "네이버 블로그 자동화를 쓰면 저품질이나 계정 제재를 받지 않나요?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "자동 공개 발행, 예약 발행, 기존 글 삭제, 댓글·공감·이웃 자동 등록은 영구 차단됩니다. AI는 출처 교차검증, EXIF 제거, 얼굴·번호판 모자이크, 공정위 표기 점검 후 네이버 임시저장함까지만 저장하며 최종 발행은 사람이 직접 15~30분 이상 불규칙 간격으로 진행합니다."
+            "text": "자동 공개 발행, 예약 발행, 기존 글 삭제, 댓글·공감·이웃 자동 등록은 영구 차단됩니다. AI는 출처 교차검증, EXIF 제거, 2단계 초상권 가림 보호(로컬 CV 선택 시 자동 블러·기본은 수동 가림 확인), 공정위 표기 점검 후 네이버 임시저장함까지만 저장하며 최종 발행은 사람이 직접 15~30분 이상 불규칙 간격으로 진행합니다."
           }
         },
         {

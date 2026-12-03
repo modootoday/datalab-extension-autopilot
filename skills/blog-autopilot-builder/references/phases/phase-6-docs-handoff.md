@@ -11,10 +11,10 @@ Load alongside: [board-office-docs.md](../contracts/board-office-docs.md), [targ
 2. **Deterministic Final Audit & Initial Tag**:
    - Run `node "<SKILL_DIR>/scripts/audit-dod.mjs" --workspace "<W>"` and `npm run secret:scan` (both MUST exit `0`).
    - Verify all 14 DoD gates in [target-layout-and-dod.md](../contracts/target-layout-and-dod.md).
-   - Commit tracked `$P` files (0 personal files), tag `v0.1.0-plugin`, and persist Phase 6 via `node "<SKILL_DIR>/scripts/state-machine.mjs" save --workspace "<W>" --phase 6 --live-mode <status>`.
+   - Commit tracked `$P` files (0 personal files), tag `v0.1.0-plugin`, and persist `liveMode` ONLY (do NOT mark `--phase 6` until Confirm 3 is signed off) via `node "<SKILL_DIR>/scripts/state-machine.mjs" save --workspace "<W>" --live-mode <status>`.
 3. **Final Report & Confirm 3 (`HARD STOP & WAIT`)**:
    - Present final status (`FULL_LIVE_READY` | `LOCAL_OFFICE_FALLBACK_READY` | `BOOTSTRAP_PARTIAL_PENDING_BROWSER`), DoD summary, verified AI apps + restart/toggle notes + 1-line Korean test command, and `$W`/board/docs paths.
    - Ask **Confirm 3** from [interviews.ko.md](../interviews.ko.md#4-confirm-3-phase-6-구축설치-완료-직후--hard-stop--wait) and **HARD STOP & WAIT**:
      1. Run 1 live Zero-Input draft-save trial now (auto-defer if browser unlinked).
      2. Activate Fri–Sun batch + D/W/M ops OS schedulers (`PAUSED` -> `ACTIVE`).
-   - Persist Confirm 3 reply via `node "<SKILL_DIR>/scripts/state-machine.mjs" save --workspace "<W>" --key confirm3 --json '<confirm3Json>'`.
+   - Only AFTER explicit Confirm 3 user sign-off, persist Confirm 3 + Phase 6 completion via `node "<SKILL_DIR>/scripts/state-machine.mjs" save --workspace "<W>" --phase 6 --key confirm3 --json '<confirm3Json>'`.

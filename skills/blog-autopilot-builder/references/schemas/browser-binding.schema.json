@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://autopilot.datalab.tools/schemas/browser-binding.schema.json",
+  "title": "Per-Blog Isolated Browser Profile Binding ($W/profiles/<blogId>/browser-binding.json)",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "expectedBlogId",
+    "browserApp",
+    "userDataDir",
+    "profileDirectory",
+    "profileLabel",
+    "browserId",
+    "sidePanelRequired",
+    "updatedAt"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "expectedBlogId": { "type": "string", "pattern": "^[A-Za-z0-9_-]+$" },
+    "browserApp": { "enum": ["chrome", "msedge", "whale"] },
+    "userDataDir": { "type": "string", "minLength": 1 },
+    "profileDirectory": { "type": "string", "minLength": 1 },
+    "profileLabel": { "type": "string", "minLength": 1 },
+    "browserId": { "type": ["string", "null"] },
+    "accountHint": { "type": ["string", "null"] },
+    "sidePanelRequired": { "const": true },
+    "updatedAt": { "type": "string", "format": "date-time" }
+  }
+}

@@ -54,6 +54,14 @@ describe("state-machine bootstrap-state.json persistence", () => {
       updateBootstrapState(ws, { phase: 4 });
       assert.equal(nextResumePhase(readBootstrapState(ws)), 5);
 
+      // P1-5 Confirm 3 guard: phase 6 saved without confirm3 must resume at CONFIRM_3, never DONE
+      updateBootstrapState(ws, { phase: 5 });
+      updateBootstrapState(ws, { phase: 5.5 });
+      updateBootstrapState(ws, { phase: 6, liveMode: "LOCAL_OFFICE_FALLBACK_READY" });
+      assert.equal(nextResumePhase(readBootstrapState(ws)), "CONFIRM_3");
+      updateBootstrapState(ws, { key: "confirm3", value: { trialRun: false, activateSchedule: false } });
+      assert.equal(nextResumePhase(readBootstrapState(ws)), "DONE");
+
       // Home-dir custom workspace pointer
       writeWorkspacePointer(ws, fakeHome);
       const ptr = JSON.parse(readFileSync(join(fakeHome, WORKSPACE_POINTER_FILE), "utf8"));

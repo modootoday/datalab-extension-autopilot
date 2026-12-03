@@ -35,13 +35,28 @@
     "backoffSec": { "type": "integer", "minimum": 15, "maximum": 600 },
     "browserRecovery": {
       "type": "object",
-      "required": ["autoLaunchProfile", "waitReadySec"],
+      "required": ["autoLaunchProfile", "waitReadySec", "sidePanelRequired"],
+      "additionalProperties": false,
       "properties": {
         "autoLaunchProfile": { "type": "boolean" },
         "browserBinary": { "type": ["string", "null"] },
+        "userDataDir": { "type": ["string", "null"] },
         "profileDirectory": { "type": ["string", "null"] },
+        "sidePanelRequired": { "const": true },
         "waitReadySec": { "type": "integer", "minimum": 5, "maximum": 60 }
-      }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "autoLaunchProfile": { "const": true } }, "required": ["autoLaunchProfile"] },
+          "then": {
+            "required": ["userDataDir", "profileDirectory"],
+            "properties": {
+              "userDataDir": { "type": "string", "minLength": 1 },
+              "profileDirectory": { "type": "string", "minLength": 1 }
+            }
+          }
+        }
+      ]
     },
     "strictPauseSync": { "type": "boolean" },
     "desktopOnlyFallback": { "const": "LOGIN_CATCHUP_INTERACTIVE" }

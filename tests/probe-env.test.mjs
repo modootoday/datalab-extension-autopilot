@@ -11,6 +11,7 @@ import {
   resolveRecommendedWorkspace,
   runProbe,
 } from "../skills/blog-autopilot-builder/scripts/probe-env.mjs";
+import { probeBrowserBinary, probeBrowserProfiles, readSavedWorkspacePointer } from "../skills/blog-autopilot-builder/scripts/lib/probe-helpers.mjs";
 
 describe("probe-env cloud avoidance, Windows convert guard, and host detection", () => {
   it("detects cloud paths (incl. Korean My Drive), unwritable D:, macOS iCloud, and Win UTF-8 fallback", () => {
@@ -135,6 +136,7 @@ describe("probe-env cloud avoidance, Windows convert guard, and host detection",
           "C:\\Tools\\CLI\\codex.cmd",
           "C:\\Windows\\Fonts\\malgun.ttf",
           "C:\\Users\\dev\\.datalab-autopilot-workspace.json",
+          "E:\\CustomAutopilot",
         ].includes(p),
       readText: () => JSON.stringify({ workspaceRoot: "E:\\CustomAutopilot", updatedAt: "2026-12-03T00:00:00Z" }),
       listDir: () => [],
@@ -147,6 +149,46 @@ describe("probe-env cloud avoidance, Windows convert guard, and host detection",
     assert.equal(sandboxed.headless.headlessCapable, true);
     assert.equal(sandboxed.headless.recommendedRunner, "codex-cli");
     assert.equal(sandboxed.savedWorkspacePointer?.workspaceRoot, "E:\\CustomAutopilot");
+
+    // P0-2 & P2-9 regressions: agy folder != agy CLI, stale $W pointer ignored, Whale paths, legacy collision, browser profiles
+    const agyFolderOnly = runProbe({
+      platform: "darwin",
+      home: "/Users/agy",
+      env: { PATH: "" },
+      exists: (p) => [
+        "/Users/agy/.gemini/antigravity",
+        "/Users/agy/.gemini/antigravity/plugins/datalab-blog-autopilot",
+        "/Users/agy/.datalab-autopilot-workspace.json",
+      ].includes(p),
+      readText: () => JSON.stringify({ workspaceRoot: "/Users/agy/MissingWorkspace" }),
+      listDir: () => [],
+      run: () => ({ ok: false, out: "" }),
+    });
+    assert.equal(agyFolderOnly.aiClients.antigravity, true);
+    assert.equal(agyFolderOnly.headless.runners.agyCli, false);
+    assert.equal(agyFolderOnly.headless.recommendedRunner, "desktop-manual-only");
+    assert.equal(agyFolderOnly.headless.desktopOnlyWarning, true);
+    assert.equal(agyFolderOnly.savedWorkspacePointer, null);
+    assert.equal(agyFolderOnly.collisions.antigravityTargetPluginExists, true);
+    assert.equal(agyFolderOnly.collisions.antigravityLegacyPluginExists, true);
+
+    assert.equal(
+      probeBrowserBinary("win32", {}, (p) => p === "C:\\Program Files (x86)\\Naver\\Naver Whale\\Application\\whale.exe"),
+      "C:\\Program Files (x86)\\Naver\\Naver Whale\\Application\\whale.exe",
+    );
+    assert.equal(probeBrowserBinary("linux", {}, (p) => p === "/opt/naver/whale/whale"), "/opt/naver/whale/whale");
+    assert.equal(
+      readSavedWorkspacePointer("/h", "linux", { exists: (p) => p === "/h/.datalab-autopilot-workspace.json", readText: () => '{"workspaceRoot":"/gone"}' }),
+      null,
+    );
+    const profiles = probeBrowserProfiles(
+      "win32",
+      "C:\\Users\\p2",
+      { LOCALAPPDATA: "C:\\Users\\p2\\AppData\\Local" },
+      (p) => p === "C:\\Users\\p2\\AppData\\Local\\Google\\Chrome\\User Data",
+      () => ["Default", "Profile 2", "System Profile"],
+    );
+    assert.deepEqual(profiles, [{ browser: "chrome", userDataDir: "C:\\Users\\p2\\AppData\\Local\\Google\\Chrome\\User Data", profiles: ["Default", "Profile 2"] }]);
 
     assert.equal(meetsMinNodeVersion("v20.10.9"), false);
     assert.equal(meetsMinNodeVersion("v20.11.0"), true);

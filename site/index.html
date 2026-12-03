@@ -7,7 +7,7 @@
   <script>try{document.querySelector('meta[name="color-scheme"]').content=localStorage.getItem("color-scheme")??"light dark";}catch{}</script>
 
   <title>데이터랩툴즈 블로그 오토파일럿 빌더 — 코딩 없이 한 줄 복사로 완성하는 네이버 블로그 무인 임시저장</title>
-  <meta name="description" content="터미널이나 코딩을 몰라도 내 PC에 네이버 블로그 무인 임시저장, 5탭 검수 보드, EXIF 제거·초상권 모자이크, 주간·월간 운영 리포트 환경을 자동 구축하는 데이터랩툴즈 무료(MIT) 크로스 OS 플러그인. 자동 발행 영구 차단." />
+  <meta name="description" content="터미널이나 코딩을 몰라도 내 PC에 네이버 블로그 무인 임시저장, 5탭 검수 보드, EXIF 제거·2단계 초상권 보호, 주간·월간 운영 리포트 환경을 자동 구축하는 데이터랩툴즈 무료(MIT) 크로스 OS 플러그인. 자동 발행 영구 차단." />
   <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
   <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f8fafc" />
   <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0f172a" />
@@ -30,7 +30,7 @@
   <!-- X (Twitter) Card -->
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="데이터랩툴즈 블로그 오토파일럿 빌더 — 코딩 없이 완성하는 네이버 블로그 무인 임시저장" />
-  <meta name="twitter:description" content="한 줄 붙여넣기로 내 PC에 네이버 블로그 임시저장 전용 자동화·5탭 검수 보드·초상권 모자이크 환경을 구축합니다. 무료(MIT), 자동 발행 영구 차단." />
+  <meta name="twitter:description" content="한 줄 붙여넣기로 내 PC에 네이버 블로그 임시저장 전용 자동화·5탭 검수 보드·2단계 초상권 보호 환경을 구축합니다. 무료(MIT), 자동 발행 영구 차단." />
   <meta name="twitter:image" content="https://autopilot.datalab.tools/og.png" />
   <meta name="twitter:image:alt" content="데이터랩툴즈 블로그 오토파일럿 빌더 공식 프리뷰 카드" />
 
@@ -83,7 +83,7 @@
           "코딩 없이 AI 채팅창 한 줄 복사·붙여넣기로 자동 환경 점검 및 설치",
           "네이버 블로그 자동 발행·예약발행·삭제·댓글·공감·광고 영구 차단",
           "예약 스케줄 기본 PAUSED 시작 및 1클릭 PAUSE_ALL 비상정지",
-          "사진 위치정보(EXIF) 제거 및 행인 얼굴·차량번호 자동 모자이크",
+          "사진 위치정보(EXIF) 제거 및 2단계 초상권 보호(로컬 감지기 선택 시 자동 블러, 기본은 업로드 전 수동 가림 확인)",
           "로컬 5탭 검수 보드(127.0.0.1 전용) 및 오프라인 Excel/Word 모드 지원",
           "Claude Desktop Code 탭, ChatGPT Desktop Codex 탭, Claude Code, Codex CLI, Gemini CLI, Google Antigravity, Cursor, Windsurf 지원"
         ]
@@ -97,7 +97,7 @@
             "name": "네이버 블로그 자동화를 쓰면 저품질이나 계정 제재를 받지 않나요?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "자동 공개 발행, 예약 발행, 기존 글 삭제, 댓글·공감·이웃 자동 등록은 영구 차단됩니다. AI는 출처 교차검증, 사진 위치정보(EXIF) 제거, 얼굴·차량번호 모자이크, 공정위 표기 점검을 마친 뒤 네이버 임시저장함까지만 저장하며, 최종 발행은 사람이 직접 15~30분 이상 불규칙 간격으로 진행합니다."
+              "text": "자동 공개 발행, 예약 발행, 기존 글 삭제, 댓글·공감·이웃 자동 등록은 영구 차단됩니다. AI는 출처 교차검증, 사진 위치정보(EXIF) 제거, 2단계 초상권 가림 보호(로컬 감지기 선택 시 자동 블러·기본은 수동 가림 확인), 공정위 표기 점검을 마친 뒤 네이버 임시저장함까지만 저장하며, 최종 발행은 사람이 직접 15~30분 이상 불규칙 간격으로 진행합니다."
             }
           },
           {
@@ -177,7 +177,7 @@
 
       <h1>코딩 없이 한 줄 복사로 완성하는 네이버 블로그 무인 임시저장</h1>
       <p class="hero-sub">
-        터미널을 몰라도 내 PC에 임시저장 전용 작업 폴더, 5탭 검수 보드, 사진 위치정보 제거·모자이크, 주간 운영 리포트 환경을 자동 세팅합니다.
+        터미널을 몰라도 내 PC에 임시저장 전용 작업 폴더, 5탭 검수 보드, 사진 위치정보 제거·2단계 초상권 보호, 주간 운영 리포트 환경을 자동 세팅합니다.
       </p>
 
       <div id="start" class="prompt-card">
@@ -280,7 +280,7 @@ Node.js나 Git이 없으면 설치 방법부터 안내한 뒤 내 PC 환경 점�
         </div>
         <div class="persona-cell">
           <h3>다중 블로그 · 매장 · 브랜드 운영자</h3>
-          <p>계정 혼선 차단, 공정위 경제적 이해관계 표기 점검, 초상권 모자이크, 주간·월간 성과 리포트가 필요한 분</p>
+          <p>계정 혼선 차단, 공정위 경제적 이해관계 표기 점검, 2단계 초상권 가림 보호, 주간·월간 성과 리포트가 필요한 분</p>
         </div>
         <div class="persona-cell">
           <h3>로컬 · 보안 중시 사용자</h3>
@@ -414,6 +414,23 @@ codex plugin add datalab-extension-autopilot@datalab-autopilot</code></pre>
           </div>
 
           <div class="cli-group">
+            <h3>Google Antigravity</h3>
+            <p class="caption-note">저장소 루트의 <code>plugin.json</code>을 로컬 플러그인으로 추가합니다.</p>
+          </div>
+
+          <div class="cli-group">
+            <h3>Cursor / Windsurf / 기타</h3>
+            <div class="code-box">
+              <pre><code id="cli-agents">git clone https://github.com/modootoday/datalab-extension-autopilot.git
+# skills/blog-autopilot-builder/ 폴더를 ~/.agents/skills/blog-autopilot-builder 로 복사하세요</code></pre>
+              <span class="copy-wrap">
+                <button type="button" class="copy-btn copy-btn-subtle" command="--copy" commandfor="cli-agents" aria-label="Cursor 및 Windsurf 설치 명령 복사">복사</button>
+                <span class="copy-tip" role="status"></span>
+              </span>
+            </div>
+          </div>
+
+          <div class="cli-group">
             <h3>설치 후 시작 프롬프트</h3>
             <div class="code-box">
               <pre><code id="cli-start">내 컴퓨터 환경을 진단하고 네이버 블로그 무인 자동화 플러그인을 처음부터 구축해 줘</code></pre>
@@ -440,7 +457,7 @@ codex plugin add datalab-extension-autopilot@datalab-autopilot</code></pre>
         <details>
           <summary>네이버 블로그 자동화를 쓰면 저품질이나 계정 제재를 받지 않나요?</summary>
           <div class="details-body">
-            <p>자동 공개·예약 발행, 글 삭제, 댓글·공감·이웃 등록은 영구 차단됩니다. AI는 출처 교차검증, 위치정보(EXIF) 제거, 얼굴·차량번호 모자이크, 공정위 표기 점검을 마친 뒤 네이버 <strong>임시저장함</strong>까지만 저장하며, 최종 발행은 사람이 직접 15~30분 이상 불규칙 간격으로 진행합니다.</p>
+            <p>자동 공개·예약 발행, 글 삭제, 댓글·공감·이웃 등록은 영구 차단됩니다. AI는 출처 교차검증, 위치정보(EXIF) 제거, 2단계 초상권 가림 보호(로컬 감지기 선택 시 자동 블러·기본은 수동 가림 확인), 공정위 표기 점검을 마친 뒤 네이버 <strong>임시저장함</strong>까지만 저장하며, 최종 발행은 사람이 직접 15~30분 이상 불규칙 간격으로 진행합니다.</p>
           </div>
         </details>
 

@@ -49,7 +49,7 @@ participant DL as Datalab_SmartEditor
 participant R as Reviewer
 participant CP as Board_Docs_Alerts
 participant U as Human
-T->>C: Pull Board PAUSE_ALL=false -> preflight-wake-check(auto-launch browser/sidepanel/login/pass/binding)
+T->>C: Pull Board PAUSE_ALL=false -> cycle-mutex -> preflight-wake-check(isolated userDataDir/open MV3 sidepanel/login/pass/binding)
 C->>DL: blog lock -> DataLab demand/gap/AI-briefing-delta/dedup
 DL-->>C: Topic+KW (below bar -> PIVOT_ANGLE or SKIP_QUOTA_LOW_SIGNAL)
 C->>DL: 2-axis research: AI Web + Naver KiN/Blog/Cafe/News/Place
@@ -85,7 +85,7 @@ N1 --> A1["Audio .m4a/.mp3/.wav/.opus -> Whisper/Multimodal"]
 N1 --> P1["Photos .jpg/.png/.heic -> EXIF JSON only, -strip"]
 N1 --> V1["Video .mp4/.mov/.mkv"] --> V2["ffprobe HDR tonemap+VFR fps=30+rotate"]
 V2 --> F1["P0 FFmpeg scene+sharpness+dedup"] --> AI1["Multimodal best-cut"]
-P1 & AI1 --> PB1["privacy-blur-guard: faces/plates/PII blur"] --> M1["P0 ImageMagick sRGB max 9.5MB"]
+P1 & AI1 --> PB1["privacy-blur-guard: Tier1 local CV auto-blur | Tier2 manual mask gate"] --> M1["P0 ImageMagick sRGB max 9.5MB"]
 M1 --> G1["ffprobe 16:9 + center 9:16 safe-zone"]
 T1 & A1 --> E1["Split direct-confirmed vs reference-grounded"]
 G1 & E1 --> SE1["Serial SmartEditor: real aiMark=false, infographic aiMark=true"] --> RB1["Captions+KOGL1/CCL+KFTC+readback"]

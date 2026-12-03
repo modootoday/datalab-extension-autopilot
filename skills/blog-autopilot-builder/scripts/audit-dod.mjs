@@ -7,8 +7,8 @@ import {
   REQUIRED_PLUGIN_DIRS,
   REQUIRED_PLUGIN_FILES,
   REQUIRED_WORKSPACE_DIRS,
+  checkCompiledDistEntries,
   checkManifestsAndConfigs,
-  hasCompiledJs,
   safeLstat,
   scanPluginSecrets,
   stripBom,
@@ -61,9 +61,7 @@ export function auditGeneratedWorkspace(workspaceRoot) {
       errors.push(`Missing required directory in $P: ${pDir}/`);
     }
   }
-  if (safeLstat(join(pRoot, "dist"))?.isDirectory() && !hasCompiledJs(join(pRoot, "dist"))) {
-    errors.push("$P/dist/ must contain compiled JavaScript output (run npm run build first)");
-  }
+  checkCompiledDistEntries(pRoot, errors);
   for (const rel of REQUIRED_PLUGIN_FILES) {
     const st = safeLstat(join(pRoot, rel));
     if (!st || !st.isFile()) errors.push(`Missing required file in $P: ${rel}`);

@@ -10,7 +10,7 @@
 
 ## 1. Confirm 1 (Phase 0 진단 직후 — `HARD STOP & WAIT`)
 
-`node "<SKILL_DIR>/scripts/probe-env.mjs"` 결과를 5줄 이내 한국어 표로 먼저 요약한 뒤, 아래 4개 문항을 제시하고 반드시 응답을 기다립니다.
+`node "<SKILL_DIR>/scripts/probe-env.mjs"` 결과를 5줄 이내 한국어 표로 먼저 요약한 뒤(`headless.desktopOnlyWarning`이 참이면 데스크톱 대화형 실행 전용(`desktop-manual-only`) 안내와 헤드리스 CLI 러너 유무를 함께 명시), 아래 6개 문항을 제시하고 반드시 응답을 기다립니다.
 
 1. **자동 설치할 AI 앱 & 도구 범위**
    - **(추천)** 감지된 모든 AI 앱에 자동 등록 + 누락 CLI(Node/Git/FFmpeg/ImageMagick) 설치 + 필요 시 동의 기반 GUI 보조
@@ -26,6 +26,12 @@
 4. **5탭 검수 보드 백엔드**
    - **(추천)** Google Workspace 우선 연동 (미연동/오프라인 시 Cross-OS 로컬 `.xlsx`/`.docx` 자동 폴백)
    - 무설정 로컬 Office(`.xlsx`/`.docx` + UTF-8 BOM CSV) 전용으로 시작
+5. **사진 초상권 보호 방식 (2단계 프라이버시 가드)**
+   - **(추천)** 기본 수동 가림 게이트 (`PRIVACY_MASK_REQUIRED`: 로컬 CV 미설치 시 외부 클라우드 비전 API로 원본을 보내지 않고, 가림 확인 전까지 업로드를 자동 일시정지)
+   - 로컬 CV 자동 블러 함께 설치 (Python + 로컬 OpenCV/ONNX 모델로 행인 얼굴·차량번호 자동 블러, 외부 전송 0건)
+6. **보안 훅 미지원 앱(Tier-B: Gemini CLI · Cursor · Windsurf · 미신뢰 Codex) 정책** *(해당 앱 감지 시)*
+   - **(추천)** `$MCP` 프록시 전용 (`mcp_proxy_only`: 호스트 설정의 원시 `$DL` 항목을 백업 후 제거하고 `$MCP` 보안 게이트를 통해서만 브라우저 도구 전달 — 단, 호스트 자체 터미널/셸 도구는 자동 승인을 꺼 두어야 함)
+   - 읽기·로컬 준비 전용 (`read_prep_manual_confirm`: 네이버 쓰기/저장 작업은 확장 팝업에서 매번 사용자가 직접 승인)
 
 ## 2. HUMAN_HANDOFF 일시중단·재개 안내
 
@@ -45,10 +51,10 @@
    - **(추천)** 월~목 원자료 누적 / 금~일 주 3~5편 무인 임시저장 + 일간/주간/월간 8대 운영 리포트 (초기 일시정지)
    - 매일 1편 + 주간 리포트
    - 수동 실행 전용 (OS 예약 스케줄러 미등록)
-3. **푸시 알림 채널**
-   - **(추천)** 무설정 OS 토스트 기본 + 텔레그램 선택 연결
+3. **푸시 알림 채널** *(보안 주의: 봇 토큰이나 웹훅 URL은 채팅창에 절대 붙여넣지 마세요. 원격 알림을 고르시면 비추적 로컬 파일 `$W/.runtime/notify-secrets.json`에 직접 입력하는 방법만 안내합니다)*
+   - **(추천)** 무설정 OS 토스트 기본 + 텔레그램 선택 연결 (토큰은 로컬 `.runtime/notify-secrets.json`에 직접 입력)
    - OS 토스트 알림만 사용
-   - Discord / Slack / 이메일 알림 지금 함께 연결
+   - Discord / Slack / 이메일 알림 지금 함께 연결 (웹훅·비밀번호는 로컬 `.runtime/notify-secrets.json`에 직접 입력)
 4. **유료 기능 사전 승인 한도 (`Standing Grant`)**
    - **(추천)** 무료·로컬 엔진 우선, 유료 작업은 보드 Tab 2에서 직접 승인할 때만 허용
    - 편당 소액 상한 설정 후 허용

@@ -40,5 +40,18 @@
     },
     "ymylClass": { "enum": ["general", "health_food_cosmetic", "finance_invest", "legal"] },
     "completedAt": { "type": "string", "format": "date-time" }
-  }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "readbackPassed": { "const": true } }, "required": ["readbackPassed"] },
+      "then": { "properties": { "draftId": { "type": "string", "minLength": 1 } } }
+    },
+    {
+      "if": { "properties": { "mediaEngine": { "const": "P1_DATALAB_FALLBACK" } }, "required": ["mediaEngine"] },
+      "then": {
+        "required": ["fallbackReason"],
+        "properties": { "fallbackReason": { "type": "string", "minLength": 1 } }
+      }
+    }
+  ]
 }

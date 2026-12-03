@@ -19,6 +19,14 @@
       "type": "array",
       "minItems": 6,
       "uniqueItems": true,
+      "allOf": [
+        { "contains": { "const": "naver_publish" } },
+        { "contains": { "const": "naver_scheduled_publish" } },
+        { "contains": { "const": "naver_post_delete" } },
+        { "contains": { "const": "naver_social_auto_submit" } },
+        { "contains": { "const": "naver_cookie_storage" } },
+        { "contains": { "const": "unverified_self_purchase_claim" } }
+      ],
       "items": {
         "enum": [
           "naver_publish",
@@ -36,6 +44,7 @@
     "hostHookMatrix": {
       "type": "object",
       "required": ["tierA", "tierB"],
+      "additionalProperties": false,
       "properties": {
         "tierA": {
           "type": "array",
@@ -45,6 +54,7 @@
         "tierB": {
           "type": "object",
           "required": ["hosts", "enforcementMode"],
+          "additionalProperties": false,
           "properties": {
             "hosts": { "type": "array", "items": { "type": "string" } },
             "enforcementMode": { "enum": ["mcp_proxy_only", "read_prep_manual_confirm"] }
@@ -55,6 +65,7 @@
     "egressPolicy": {
       "type": "object",
       "required": ["allowedWebhookHosts", "denyInlineNetworkScripts"],
+      "additionalProperties": false,
       "properties": {
         "allowedWebhookHosts": {
           "type": "array",
@@ -67,6 +78,7 @@
     "executionLimits": {
       "type": "object",
       "required": ["maxRetries", "pollTimeoutSec", "runTimeoutSec", "maxTurns"],
+      "additionalProperties": false,
       "properties": {
         "maxRetries": { "type": "integer", "minimum": 1, "maximum": 3 },
         "pollTimeoutSec": { "type": "integer", "minimum": 30, "maximum": 300 },

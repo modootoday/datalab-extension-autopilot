@@ -80,6 +80,28 @@ export function findOnPath(cmd, env, osName, check = existsSync) {
   return dirs.some((dir) => exts.some((ext) => check(join(dir, `${cmd}${ext}`))));
 }
 
+export function queryWinDocumentsDir(run, home, env) {
+  const ps = run("powershell", [
+    "-NoProfile",
+    "-Command",
+    "[Console]::OutputEncoding=[Text.UTF8Encoding]::new($false); [Environment]::GetFolderPath('MyDocuments')",
+  ]);
+  const psOut = (ps?.out ?? "").replace(/^\uFEFF/, "").trim();
+  if (ps?.ok && psOut) return psOut.split(/\r?\n/)[0].trim();
+
+  const regCmd =
+    '/d /c "chcp 65001 >nul && reg query "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\User Shell Folders" /v Personal"';
+  const res = run("cmd.exe", [regCmd], { verbatim: true });
+  if (!res?.ok) return null;
+  const m = res.out.replace(/^\uFEFF/, "").match(/Personal\s+REG_(?:EXPAND_)?SZ\s+(.+)/i);
+  if (!m) return null;
+  return m[1].trim().replace(/%([^%]+)%/g, (all, key) => {
+    if (key.toUpperCase() === "USERPROFILE") return home;
+    const hit = Object.entries(env).find(([k]) => k.toUpperCase() === key.toUpperCase());
+    return hit?.[1] ?? all;
+  });
+}
+
 /**
  * Read optional home-dir workspace pointer written by Phase 1 for custom $W resume.
  * @param {string} home
@@ -93,8 +115,9 @@ export function readSavedWorkspacePointer(home, osName, io = {}) {
   if (!check(pointerPath)) return null;
   try {
     const parsed = JSON.parse(read(pointerPath).replace(/^\uFEFF/, ""));
-    if (parsed && typeof parsed.workspaceRoot === "string" && parsed.workspaceRoot.trim()) {
-      return { workspaceRoot: parsed.workspaceRoot.trim(), updatedAt: parsed.updatedAt ?? null };
+    const root = typeof parsed?.workspaceRoot === "string" ? parsed.workspaceRoot.trim() : "";
+    if (root && check(root)) {
+      return { workspaceRoot: root, updatedAt: parsed.updatedAt ?? null };
     }
   } catch {
     return null;
@@ -120,6 +143,7 @@ export function probeBrowserBinary(osName, env, check) {
           "C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe",
           ...(localAppData ? [win32.join(localAppData, "Microsoft\\Edge\\Application\\msedge.exe")] : []),
           "C:\\Program Files\\Naver\\Naver Whale\\Application\\whale.exe",
+          "C:\\Program Files (x86)\\Naver\\Naver Whale\\Application\\whale.exe",
           ...(localAppData ? [win32.join(localAppData, "Naver\\Naver Whale\\Application\\whale.exe")] : []),
         ]
       : osName === "darwin"
@@ -128,14 +152,53 @@ export function probeBrowserBinary(osName, env, check) {
             "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge",
             "/Applications/Whale.app/Contents/MacOS/Whale",
           ]
-        : [];
+        : ["/opt/naver/whale/whale"];
   for (const p of candidates) {
     if (check(p)) return p;
   }
-  for (const bin of ["google-chrome", "chromium", "chromium-browser", "microsoft-edge", "msedge", "chrome"]) {
+  for (const bin of ["google-chrome", "chromium", "chromium-browser", "microsoft-edge", "msedge", "chrome", "naver-whale-stable", "naver-whale"]) {
     if (findOnPath(bin, env, osName, check)) return bin;
   }
   return null;
+}
+
+/**
+ * Enumerate existing Chromium/Edge/Whale profile directories for isolated multi-account binding.
+ * @param {string} osName
+ * @param {string} home
+ * @param {Record<string, string | undefined>} env
+ * @param {(p: string) => boolean} check
+ * @param {(p: string) => string[]} listDir
+ */
+export function probeBrowserProfiles(osName, home, env, check, listDir = safeListDir) {
+  const join = joinFor(osName);
+  const localAppData = env.LOCALAPPDATA ?? join(home, "AppData", "Local");
+  const roots =
+    osName === "win32"
+      ? [
+          { browser: "chrome", userDataDir: join(localAppData, "Google", "Chrome", "User Data") },
+          { browser: "msedge", userDataDir: join(localAppData, "Microsoft", "Edge", "User Data") },
+          { browser: "whale", userDataDir: join(localAppData, "Naver", "Naver Whale", "User Data") },
+        ]
+      : osName === "darwin"
+        ? [
+            { browser: "chrome", userDataDir: join(home, "Library", "Application Support", "Google", "Chrome") },
+            { browser: "msedge", userDataDir: join(home, "Library", "Application Support", "Microsoft Edge") },
+            { browser: "whale", userDataDir: join(home, "Library", "Application Support", "Naver", "Whale") },
+          ]
+        : [
+            { browser: "chrome", userDataDir: join(home, ".config", "google-chrome") },
+            { browser: "msedge", userDataDir: join(home, ".config", "microsoft-edge") },
+            { browser: "whale", userDataDir: join(home, ".config", "naver-whale") },
+          ];
+
+  const found = [];
+  for (const { browser, userDataDir } of roots) {
+    if (!check(userDataDir)) continue;
+    const profiles = listDir(userDataDir).filter((name) => /^(?:Default|Profile \d+)$/.test(name)).sort();
+    if (profiles.length > 0) found.push({ browser, userDataDir, profiles });
+  }
+  return found;
 }
 
 /**
@@ -147,7 +210,7 @@ export function probeHeadlessRunners({ env, osName, check, aiClients }) {
     claudeCli: findOnPath("claude", env, osName, check),
     codexCli: findOnPath("codex", env, osName, check),
     geminiCli: findOnPath("gemini", env, osName, check),
-    agyCli: findOnPath("agy", env, osName, check) || Boolean(aiClients.antigravity),
+    agyCli: findOnPath("agy", env, osName, check),
   };
   let recommendedRunner = "desktop-manual-only";
   if (runners.claudeCli) recommendedRunner = "claude-cli";
@@ -156,6 +219,6 @@ export function probeHeadlessRunners({ env, osName, check, aiClients }) {
   else if (runners.geminiCli) recommendedRunner = "gemini-cli";
 
   const headlessCapable = recommendedRunner !== "desktop-manual-only";
-  const hasDesktopOnly = Boolean((aiClients.claudeDesktop || aiClients.chatgptDesktop) && !headlessCapable);
+  const hasDesktopOnly = Boolean((aiClients.claudeDesktop || aiClients.chatgptDesktop || aiClients.antigravity) && !headlessCapable);
   return { runners, headlessCapable, recommendedRunner, desktopOnlyWarning: hasDesktopOnly };
 }

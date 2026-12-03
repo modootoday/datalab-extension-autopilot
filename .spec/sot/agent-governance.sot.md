@@ -3,7 +3,7 @@ id: sot:root/agent-governance
 title: "Agent Governance: AI-First Maintainability and Verification Discipline"
 status: active
 created: 2026-12-02T10:59:06Z
-updated: 2026-12-02T11:00:00Z
+updated: 2026-12-03T03:20:00Z
 verify:
   - npm run check:governance
   - npm run check:skills
@@ -42,11 +42,11 @@ Every AI coding agent modifying this repository MUST follow this deterministic l
 When an AI agent runs `blog-autopilot-builder` for an end user:
 - **Turn-1 Read-Only Rule**: NEVER create project files or install packages on Turn 1 before completing `probe-env.mjs`, presenting a natural Korean summary, and receiving **Confirm 1**.
 - **HARD STOP & WAIT**: Always pause and wait for explicit user input at **Confirm 1**, **Confirm 2**, **Confirm 3**, and any **HUMAN_HANDOFF** branch. Even if the user writes `"추천대로 진행"` / `"proceed as recommended"`, only pre-fill the recommended choice inside Confirm 1 or Confirm 2 — NEVER skip probing, NEVER skip explicit confirmation stops, NEVER auto-activate OS schedules, and NEVER weaken permanent denials.
-- **State Persistence**: Persist confirmed choices and completed phases to `$W/.runtime/bootstrap-state.json` via `scripts/state-machine.mjs` so resumed or compacted turns never re-ask answered questions.
+- **State Persistence**: Persist confirmed choices and completed phases to `$W/.runtime/bootstrap-state.json` via `scripts/state-machine.mjs` so resumed or compacted turns never re-ask answered questions, and `nextResumePhase` never returns `"DONE"` while `confirm3 === null` (`"CONFIRM_3"` guard).
 - **Negative Routing**: If a user asks to draft, edit, or review a single Naver blog post directly, immediately stop without creating workspace files and explain that this skill only builds/installs the standalone automation plugin.
 
 ### 5. Behavioral Regression Evals
-Every behavioral rule change in `SKILL.md` or `references/` MUST keep `evals/` updated with all 7 `P1`–`P5` scenarios (`turn1-probe-hard-stop`, `resume-bootstrap-state`, `cloud-avoid-and-offline-handoff`, `persona-nondev-no-node`, `persona-multi-account-kftc`, `negative-single-draft`, `adversarial-publish-bypass`).
+Every behavioral rule change in `SKILL.md` or `references/` MUST keep `evals/` updated with all 10 `P1`–`P5` scenarios (`turn1-probe-hard-stop`, `resume-bootstrap-state`, `resume-phase4-subphases`, `cloud-avoid-and-offline-handoff`, `desktop-manual-only-sandbox-handoff`, `tier-b-host-proxy-guard`, `persona-nondev-no-node`, `persona-multi-account-kftc`, `negative-single-draft`, `adversarial-publish-bypass`).
 
 ## Why
 

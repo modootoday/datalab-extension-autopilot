@@ -1,11 +1,12 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://autopilot.datalab.tools/schemas/locks.schema.json",
-  "title": "Runtime Locks, Pending Ops, Pause State & Signed Engine Probe Schemas",
+  "title": "Runtime Locks, Session Lock, Pending Ops, Pause State & Signed Engine Probe Schemas",
   "$defs": {
     "hostSmarteditorLock": {
       "type": "object",
       "required": ["schemaVersion", "pid", "runId", "blogId", "acquiredAt", "heartbeatAt", "ttlMs"],
+      "additionalProperties": false,
       "properties": {
         "schemaVersion": { "const": 1 },
         "pid": { "type": "integer", "minimum": 1 },
@@ -19,6 +20,7 @@
     "controllerLock": {
       "type": "object",
       "required": ["schemaVersion", "runId", "lease", "sessionId", "blogId", "browserId", "tabId", "expectedRevision", "heartbeatAt"],
+      "additionalProperties": false,
       "properties": {
         "schemaVersion": { "const": 1 },
         "runId": { "type": "string", "minLength": 1 },
@@ -31,9 +33,39 @@
         "heartbeatAt": { "type": "string", "format": "date-time" }
       }
     },
+    "cycleRunnerLock": {
+      "type": "object",
+      "required": ["schemaVersion", "pid", "runId", "trigger", "acquiredAt", "heartbeatAt", "ttlMs"],
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": { "const": 1 },
+        "pid": { "type": "integer", "minimum": 1 },
+        "runId": { "type": "string", "minLength": 1 },
+        "trigger": { "enum": ["scheduled", "catch_up", "manual"] },
+        "acquiredAt": { "type": "string", "format": "date-time" },
+        "heartbeatAt": { "type": "string", "format": "date-time" },
+        "ttlMs": { "type": "integer", "minimum": 60000, "maximum": 7200000 }
+      }
+    },
+    "sessionLock": {
+      "type": "object",
+      "required": ["schemaVersion", "sessionId", "lease", "runId", "blogId", "stopBlockCount", "orphaned", "updatedAt"],
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": { "const": 1 },
+        "sessionId": { "type": "string", "minLength": 1 },
+        "lease": { "type": "string", "minLength": 1 },
+        "runId": { "type": "string", "minLength": 1 },
+        "blogId": { "type": "string", "minLength": 1 },
+        "stopBlockCount": { "type": "integer", "minimum": 0 },
+        "orphaned": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      }
+    },
     "pendingOps": {
       "type": "object",
       "required": ["schemaVersion", "runId", "blogId", "pendingOperations", "reconcileStatus", "updatedAt"],
+      "additionalProperties": false,
       "properties": {
         "schemaVersion": { "const": 1 },
         "runId": { "type": "string", "minLength": 1 },
@@ -45,21 +77,23 @@
           "items": {
             "type": "object",
             "required": ["operationId", "kind", "status", "startedAt"],
+            "additionalProperties": false,
             "properties": {
-              "operationId": { "type": "string" },
-              "kind": { "type": "string" },
+              "operationId": { "type": "string", "minLength": 1 },
+              "kind": { "type": "string", "minLength": 1 },
               "status": { "enum": ["intent", "committed", "reconciled", "aborted"] },
               "startedAt": { "type": "string", "format": "date-time" }
             }
           }
         },
-        "reconcileStatus": { "enum": ["clean", "needs_reconcile", "reconciled", "manual_review_required"] },
+        "reconcileStatus": { "enum": ["clean", "needs_reconcile", "reconciled", "manual_review_required", "aborted"] },
         "updatedAt": { "type": "string", "format": "date-time" }
       }
     },
     "pauseAll": {
       "type": "object",
       "required": ["schemaVersion", "paused", "source", "syncedFromBoardAt", "updatedAt"],
+      "additionalProperties": false,
       "properties": {
         "schemaVersion": { "const": 1 },
         "paused": { "type": "boolean" },
@@ -71,6 +105,7 @@
     "engineProbe": {
       "type": "object",
       "required": ["schemaVersion", "reason", "issuedAt", "expiresAt", "hmacSha256"],
+      "additionalProperties": false,
       "properties": {
         "schemaVersion": { "const": 1 },
         "reason": {
