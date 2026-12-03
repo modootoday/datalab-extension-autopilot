@@ -44,3 +44,36 @@ jobs:
           else
             gh issue create --title "$TITLE" --body "Daily unattended Governance Audit failed: ${RUN_URL}"
           fi
+
+  prune-merged-branches:
+    name: Prune Stale Merged Branches
+    needs: [audit]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: read
+    steps:
+      - name: Delete unprotected merged non-default branches
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          gh api "repos/${GH_REPO}/branches?per_page=100" --jq '.[] | select(.protected == false) | "\(.name)\t\(.commit.sha)"' | while IFS=$'\t' read -r BRANCH SHA; do
+            if [ -z "$BRANCH" ] || [ "$BRANCH" = "$DEFAULT_BRANCH" ]; then
+              continue
+            fi
+            OPEN_COUNT=$(gh pr list --state open --head "$BRANCH" --json number --jq 'length')
+            if [ "$OPEN_COUNT" != "0" ]; then
+              echo "Skipping ${BRANCH} (open PRs: ${OPEN_COUNT})"
+              continue
+            fi
+            MERGED_MATCH=$(gh pr list --state merged --head "$BRANCH" --json headRefOid,isCrossRepository | jq --arg sha "$SHA" 'map(select(.isCrossRepository == false and .headRefOid == $sha)) | length')
+            if [ "$MERGED_MATCH" -gt 0 ]; then
+              gh api --method DELETE "repos/${GH_REPO}/git/refs/heads/${BRANCH}"
+              echo "Pruned merged branch ${BRANCH} (${SHA})"
+            else
+              echo "Keeping unmerged branch ${BRANCH} (${SHA})"
+            fi
+          done
