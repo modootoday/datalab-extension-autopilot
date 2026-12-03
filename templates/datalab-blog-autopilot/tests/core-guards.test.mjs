@@ -106,11 +106,37 @@ describe("datalab-blog-autopilot core guards", () => {
       assert.equal(core.readPauseFlag(tmpWs).paused, false);
       assert.equal(core.readPendingOpsCount(tmpWs), 0);
 
-      // Relative entrypoint `node dist/mcp/blog-runtime-server.js` must answer JSON-RPC over stdio
+      // Reconciled pending ops allow writes; manual_review_required blocks even when array is empty
+      writeFileSync(join(tmpWs, ".runtime", "pending-ops.json"), JSON.stringify({
+        schemaVersion: 1, runId: "r1", blogId: "b1", draftId: "d1", lastKnownRevision: null,
+        pendingOperations: [{ operationId: "op1", kind: "editor_save_draft", status: "reconciled", startedAt: new Date().toISOString() }],
+        reconcileStatus: "reconciled", updatedAt: new Date().toISOString(),
+      }), "utf8");
+      assert.equal(core.readPendingOpsCount(tmpWs), 0);
+      writeFileSync(join(tmpWs, ".runtime", "pending-ops.json"), JSON.stringify({
+        schemaVersion: 1, runId: "r1", blogId: "b1", draftId: null, lastKnownRevision: null,
+        pendingOperations: [], reconcileStatus: "manual_review_required", updatedAt: new Date().toISOString(),
+      }), "utf8");
+      assert.equal(core.readPendingOpsCount(tmpWs), 1);
+      writeFileSync(join(tmpWs, ".runtime", "pending-ops.json"), '{"schemaVersion":1,"pendingOperations":[]}\n', "utf8");
+
+      // Unrelated CWD + fallbackDir resolves $W cleanly; resources/read works on AGENTS.md and rejects non-resource files
+      writeFileSync(join(tmpWs, ".datalab-workspace.local.json"), '{"schemaVersion":1}\n', "utf8");
+      const agentsDir = join(tmpWs, "plugins", "datalab-blog-autopilot", "rules");
+      mkdirSync(agentsDir, { recursive: true });
+      writeFileSync(join(agentsDir, "AGENTS.md"), "# User Agents\n", "utf8");
+      assert.equal(core.resolveWorkspaceRoot(tmpdir(), join(tmpWs, "missing-home"), join(tmpWs, "plugins", "datalab-blog-autopilot", "dist", "mcp")), tmpWs);
+
+      // Relative entrypoint `node dist/mcp/blog-runtime-server.js` must answer ping, resources/list+read, and tools over stdio
+      const agentsUri = pathToFileURL(join(agentsDir, "AGENTS.md")).href;
+      const outsideUri = pathToFileURL(join(tmpWs, ".runtime", "pending-ops.json")).href;
       const mcpInput = [
         JSON.stringify({ jsonrpc: "2.0", id: 1, method: "initialize", params: {} }),
-        JSON.stringify({ jsonrpc: "2.0", id: 2, method: "tools/list", params: {} }),
-        JSON.stringify({ jsonrpc: "2.0", id: 3, method: "tools/call", params: { name: "autopilot_status", arguments: {} } }),
+        JSON.stringify({ jsonrpc: "2.0", id: 2, method: "ping", params: {} }),
+        JSON.stringify({ jsonrpc: "2.0", id: 3, method: "tools/list", params: {} }),
+        JSON.stringify({ jsonrpc: "2.0", id: 4, method: "tools/call", params: { name: "autopilot_status", arguments: {} } }),
+        JSON.stringify({ jsonrpc: "2.0", id: 5, method: "resources/read", params: { uri: agentsUri } }),
+        JSON.stringify({ jsonrpc: "2.0", id: 6, method: "resources/read", params: { uri: outsideUri } }),
       ].join("\n") + "\n";
       const mcpRes = spawnSync(process.execPath, ["dist/mcp/blog-runtime-server.js"], {
         cwd: PLUGIN_ROOT,
@@ -120,10 +146,13 @@ describe("datalab-blog-autopilot core guards", () => {
       });
       assert.equal(mcpRes.status, 0, mcpRes.stderr);
       const replies = mcpRes.stdout.trim().split(/\r?\n/).map((line) => JSON.parse(line));
-      assert.equal(replies.length, 3);
+      assert.equal(replies.length, 6);
       assert.equal(replies[0].result.serverInfo.name, "datalab-blog-autopilot-runtime");
-      assert.deepEqual(replies[1].result.tools.map((t) => t.name), ["autopilot_status", "autopilot_proxy_check"]);
-      assert.equal(JSON.parse(replies[2].result.content[0].text).pause.paused, false);
+      assert.deepEqual(replies[1].result, {});
+      assert.deepEqual(replies[2].result.tools.map((t) => t.name), ["autopilot_status", "autopilot_proxy_check"]);
+      assert.equal(JSON.parse(replies[3].result.content[0].text).pause.paused, false);
+      assert.match(replies[4].result.contents[0].text, /# User Agents/);
+      assert.equal(replies[5].error.code, -32002);
 
       // 2-cycle routine (Job #1 -> Clean Stop -> Pending Ops Reconcile -> Job #2 -> Clean Stop)
       const hookRun = (ev, input = "") => spawnSync(process.execPath, ["hooks/policy-hook-entry.mjs", ev], {

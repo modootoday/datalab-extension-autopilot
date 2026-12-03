@@ -1,6 +1,8 @@
 import { appendFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
+import { homedir } from "node:os";
 import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { evaluatePreToolUse, evaluateStopHook } from "../domain/governance-guard.js";
 import { atomicWriteJson, readPauseFlag, readPendingOpsCount, resolveWorkspaceRoot } from "../platform/workspace-locator.js";
 
@@ -30,7 +32,7 @@ function emitDeny(eventName: string, reason: string): number {
  */
 export async function runPolicyHookCli(args: string[]): Promise<number> {
   const eventName = args[0] || "PreToolUse";
-  const ws = resolveWorkspaceRoot();
+  const ws = resolveWorkspaceRoot(process.cwd(), homedir(), dirname(fileURLToPath(import.meta.url)));
   if (!ws) return emitDeny(eventName, "Workspace root $W could not be resolved.");
 
   if (eventName === "Stop") {

@@ -1,5 +1,6 @@
 import { createInterface } from "node:readline";
 import { existsSync, readFileSync, realpathSync } from "node:fs";
+import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { evaluatePreToolUse } from "../domain/governance-guard.js";
@@ -40,6 +41,8 @@ export function handleMcpRequest(req: JsonRpcRequest, workspaceRoot: string | nu
         capabilities: { tools: {}, prompts: {}, resources: {} },
         serverInfo: { name: "datalab-blog-autopilot-runtime", version: readServerVersion() },
       });
+    case "ping":
+      return reply({});
     case "tools/list":
       return reply({ tools: CORE_TOOLS });
     case "prompts/list":
@@ -50,6 +53,16 @@ export function handleMcpRequest(req: JsonRpcRequest, workspaceRoot: string | nu
           ? [{ uri: pathToFileURL(join(workspaceRoot, "plugins", "datalab-blog-autopilot", "rules", "AGENTS.md")).href, name: "AGENTS.md", mimeType: "text/markdown" }]
           : [],
       });
+    case "resources/read": {
+      const reqUri = typeof req.params?.uri === "string" ? req.params.uri : "";
+      if (!reqUri) return { jsonrpc: "2.0", id: req.id, error: { code: -32602, message: "Missing resource uri" } };
+      const agentsPath = workspaceRoot ? join(workspaceRoot, "plugins", "datalab-blog-autopilot", "rules", "AGENTS.md") : "";
+      const agentsUri = agentsPath ? pathToFileURL(agentsPath).href : "";
+      if (!agentsUri || reqUri !== agentsUri || !existsSync(agentsPath)) {
+        return { jsonrpc: "2.0", id: req.id, error: { code: -32002, message: `Resource not found: ${reqUri}` } };
+      }
+      return reply({ contents: [{ uri: agentsUri, mimeType: "text/markdown", text: readFileSync(agentsPath, "utf8") }] });
+    }
     case "tools/call": {
       const name = String(req.params?.name ?? "");
       const args = (req.params?.arguments ?? {}) as Record<string, unknown>;
@@ -90,7 +103,7 @@ export function handleMcpRequest(req: JsonRpcRequest, workspaceRoot: string | nu
 }
 
 export function startStdioMcpServer(): void {
-  const ws = resolveWorkspaceRoot();
+  const ws = resolveWorkspaceRoot(process.cwd(), homedir(), dirname(fileURLToPath(import.meta.url)));
   const rl = createInterface({ input: process.stdin, crlfDelay: Infinity });
   rl.on("line", (line: string) => {
     if (!line.trim()) return;

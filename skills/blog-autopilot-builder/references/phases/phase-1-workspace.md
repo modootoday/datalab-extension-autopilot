@@ -21,5 +21,5 @@ Load alongside: [target-layout-and-dod.md](../contracts/target-layout-and-dod.md
    - Run `git init -b main` and set `core.precomposeunicode=true`, `core.quotepath=false`, `core.eol=lf`.
    - Confirm scaffolded `.editorconfig`, `.gitattributes`, `.gitignore`, `package.json`, and `tsconfig.json` match [target-layout-and-dod.md](../contracts/target-layout-and-dod.md) and block personal/runtime/secret patterns via `git check-ignore`.
    - Install dependencies (`devDeps`: `typescript`, `@types/node`, `@modootoday/specfold`, `eslint`/`oxlint`; `deps`: `@modelcontextprotocol/sdk`, `ajv`, `ajv-formats`, `exceljs`, `docx`, `jszip`, `fast-xml-parser`, `pdfjs-dist`, `exifr`, plus `googleapis` if Google API selected).
-5. **Initialize Specfold**:
-   - Run `npx spec --help && npx spec init --write`, conform `spec.toml`, and record Phase 1 completion via `node "<SKILL_DIR>/scripts/state-machine.mjs" save --workspace "<W>" --phase 1`.
+5. **Verify Specfold Baseline**:
+   - The minimal core skeleton already ships `spec.toml`; verify with `npx --yes @modootoday/specfold@0.7.2 check` (run `init --write` only if `spec.toml` is absent), then record Phase 1 completion via `node "<SKILL_DIR>/scripts/state-machine.mjs" save --workspace "<W>" --phase 1`.

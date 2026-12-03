@@ -59,27 +59,36 @@ export function readPauseFlag(workspaceRoot: string): PauseState {
 }
 
 /**
- * Count pending operations in .runtime/pending-ops.json, failing closed (>=1) on corrupt JSON.
+ * Evaluate pending operations in .runtime/pending-ops.json per locks.schema.json,
+ * failing closed (>=1) on corrupt JSON or needs_reconcile / manual_review_required status.
  */
 export function readPendingOpsCount(workspaceRoot: string): number {
   const file = join(workspaceRoot, ".runtime", "pending-ops.json");
   if (!existsSync(file)) return 0;
   try {
-    const parsed = JSON.parse(readFileSync(file, "utf8").replace(/^\uFEFF/, "")) as { pendingOperations?: unknown };
-    return Array.isArray(parsed?.pendingOperations) ? parsed.pendingOperations.length : 1;
+    const parsed = JSON.parse(readFileSync(file, "utf8").replace(/^\uFEFF/, "")) as {
+      pendingOperations?: unknown;
+      reconcileStatus?: unknown;
+    };
+    if (!parsed || typeof parsed !== "object" || !Array.isArray(parsed.pendingOperations)) return 1;
+    const unresolved = parsed.pendingOperations.filter((op: unknown) => {
+      if (!op || typeof op !== "object") return true;
+      const st = (op as { status?: unknown }).status;
+      return st !== "reconciled" && st !== "aborted";
+    }).length;
+    const status = parsed.reconcileStatus;
+    if (status === "needs_reconcile" || status === "manual_review_required") return Math.max(1, unresolved);
+    if (status !== undefined && status !== "clean" && status !== "reconciled" && status !== "aborted") {
+      return Math.max(1, unresolved);
+    }
+    return unresolved;
   } catch {
     return 1;
   }
 }
 
-/**
- * Resolve unified `$W` workspace root from env, ancestor marker, or home pointer.
- */
-export function resolveWorkspaceRoot(startDir = process.cwd(), homeDir = homedir()): string | null {
-  const envRoot = process.env.DATALAB_WORKSPACE_ROOT?.trim();
-  if (envRoot && existsSync(envRoot)) return resolve(envRoot);
-
-  let cur = resolve(startDir);
+function walkMarkerAncestors(baseDir: string): string | null {
+  let cur = resolve(baseDir);
   for (let i = 0; i < 8; i += 1) {
     if (existsSync(join(cur, ".datalab-workspace.local.json")) && existsSync(join(cur, ".runtime"))) {
       return cur;
@@ -87,6 +96,23 @@ export function resolveWorkspaceRoot(startDir = process.cwd(), homeDir = homedir
     const parent = dirname(cur);
     if (parent === cur) break;
     cur = parent;
+  }
+  return null;
+}
+
+/**
+ * Resolve unified `$W` workspace root from env, ancestor marker (CWD or entry script dir), or home pointer.
+ */
+export function resolveWorkspaceRoot(startDir = process.cwd(), homeDir = homedir(), fallbackDir?: string): string | null {
+  const envRoot = process.env.DATALAB_WORKSPACE_ROOT?.trim();
+  if (envRoot && existsSync(envRoot)) return resolve(envRoot);
+
+  const fromStart = walkMarkerAncestors(startDir);
+  if (fromStart) return fromStart;
+
+  if (fallbackDir) {
+    const fromFallback = walkMarkerAncestors(fallbackDir);
+    if (fromFallback) return fromFallback;
   }
 
   const pointerPath = join(resolve(homeDir), WORKSPACE_POINTER_FILE);

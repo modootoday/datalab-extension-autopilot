@@ -50,6 +50,12 @@ function isAllowedEgressUrls(inputText: string, allowedHosts: readonly string[])
  */
 export function evaluatePreToolUse(ctx: PreToolUseContext): HookDecision {
   const combined = `${ctx.toolName} ${ctx.inputText}`;
+  if (PERMANENT_DENY_RE.test(combined)) {
+    return { allow: false, code: "PERMANENT_DENIAL", reason: "Naver publish/delete/social-submit/cookie/ad-spend action is permanently denied." };
+  }
+  if (SHELL_TAMPER_RE.test(ctx.inputText) || INLINE_NET_RE.test(ctx.inputText)) {
+    return { allow: false, code: "TAMPER_DENIED", reason: "Lock/hook tampering or inline network/encoded scripts are denied." };
+  }
   if (ctx.paused && !READ_OR_RECOVER_RE.test(ctx.toolName)) {
     return { allow: false, code: "PAUSED_BY_USER", reason: "PAUSE_ALL is active; automation writes are halted." };
   }
@@ -58,12 +64,6 @@ export function evaluatePreToolUse(ctx: PreToolUseContext): HookDecision {
   }
   if (ctx.pendingOperationsCount > 0 && !READ_OR_RECOVER_RE.test(ctx.toolName)) {
     return { allow: false, code: "PENDING_OPS_RECONCILE_REQUIRED", reason: "Run recover:pending before mutating tools." };
-  }
-  if (PERMANENT_DENY_RE.test(combined)) {
-    return { allow: false, code: "PERMANENT_DENIAL", reason: "Naver publish/delete/social-submit/cookie/ad-spend action is permanently denied." };
-  }
-  if (SHELL_TAMPER_RE.test(ctx.inputText) || INLINE_NET_RE.test(ctx.inputText)) {
-    return { allow: false, code: "TAMPER_DENIED", reason: "Lock/hook tampering or inline network/encoded scripts are denied." };
   }
   if (/datalab.*(?:photo|video|timeline)/i.test(combined) && ctx.engineProbeValid === false) {
     return { allow: false, code: "MEDIA_PRIORITY_VIOLATION", reason: "P1 Datalab media requires signed .runtime/engine-probe.json." };
