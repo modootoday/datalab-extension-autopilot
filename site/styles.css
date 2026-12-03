@@ -731,5 +731,9 @@ footer {
   .details-body { padding-inline: 16px; }
 }
 @media (max-width: 480px) {
+  .top-bar-inner { padding: 0 12px; gap: 8px; }
+  .brand { font-size: 14.5px; gap: 7px; }
+  .brand-word span { font-size: 12.5px; }
+  .bar-actions { gap: 6px; }
   .journey-grid { grid-template-columns: 1fr; }
 }

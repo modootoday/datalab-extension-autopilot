@@ -1,87 +1,22 @@
-export function roundRect(ctx, x, y, w, h, r) {
-  const rad = Math.min(r, w / 2, h / 2);
-  ctx.beginPath();
-  ctx.moveTo(x + rad, y);
-  ctx.arcTo(x + w, y, x + w, y + h, rad);
-  ctx.arcTo(x + w, y + h, x, y + h, rad);
-  ctx.arcTo(x, y + h, x, y, rad);
-  ctx.arcTo(x, y, x + w, y, rad);
-  ctx.closePath();
-}
-
-export function drawCard(ctx, x, y, w, h, r, fill, stroke, lineWidth = 1.2, shadow = false) {
-  ctx.save();
-  if (shadow) {
-    ctx.shadowColor = "rgba(15, 23, 42, 0.08)";
-    ctx.shadowBlur = 12;
-    ctx.shadowOffsetY = 4;
-  }
-  roundRect(ctx, x, y, w, h, r);
-  ctx.fillStyle = fill;
-  ctx.fill();
-  ctx.restore();
-  if (stroke) {
-    ctx.lineWidth = lineWidth;
-    ctx.strokeStyle = stroke;
-    roundRect(ctx, x, y, w, h, r);
-    ctx.stroke();
-  }
-}
-
-export function drawPill(ctx, x, y, text, bg, fg, border, fontPx = 12) {
-  ctx.font = `700 ${fontPx}px "Pretendard Variable", "Malgun Gothic", sans-serif`;
-  const w = ctx.measureText(text).width + 20;
-  const h = fontPx + 12;
-  drawCard(ctx, x, y, w, h, h / 2, bg, border, 1);
-  ctx.fillStyle = fg;
-  ctx.textBaseline = "middle";
-  ctx.textAlign = "left";
-  ctx.fillText(text, x + 10, y + h / 2 + 0.5);
-  return w;
-}
-
-export function drawBackdropGrid(ctx, w, h, t, pal, reduced) {
-  ctx.fillStyle = pal.canvasBg;
-  ctx.fillRect(0, 0, w, h);
-
-  const glow = ctx.createRadialGradient(w * 0.72, h * 0.42, 10, w * 0.72, h * 0.42, Math.max(w, h) * 0.58);
-  glow.addColorStop(0, pal.glowA);
-  glow.addColorStop(0.55, pal.glowB);
-  glow.addColorStop(1, "transparent");
-  ctx.fillStyle = glow;
-  ctx.fillRect(0, 0, w, h);
-
-  ctx.strokeStyle = pal.grid;
-  ctx.lineWidth = 1;
-  const step = w < 640 ? 28 : 36;
-  const shift = reduced ? 0 : (t * 8) % step;
-  ctx.beginPath();
-  for (let gx = (shift % step) - step; gx < w; gx += step) {
-    ctx.moveTo(gx, 0);
-    ctx.lineTo(gx, h);
-  }
-  for (let gy = 0; gy < h; gy += step) {
-    ctx.moveTo(0, gy);
-    ctx.lineTo(w, gy);
-  }
-  ctx.stroke();
-}
+import { drawCard, drawCrossIcon, drawPill, fitText } from "./hero-canvas-primitives.js";
 
 export function drawScene_problem(ctx, rect, state, pal) {
   const manual = state.mode === "manual";
-  const pad = Math.min(18, rect.w * 0.04);
+  const compact = rect.w < 380 || rect.h < 245;
+  const pad = compact ? 8 : 16;
   const cx = rect.x + pad;
   const cw = rect.w - pad * 2;
   const rows = [
     { label: "소재 발굴 · 키워드 정리", man: "60분", auto: "자동" },
-    { label: "사진 EXIF · 얼굴 모자이크", man: "45분", auto: "0분" },
+    { label: "사진 EXIF · 초상권 보호", man: "45분", auto: "0분" },
     { label: "초안 작성 · 공정위 점검", man: "95분", auto: "주말" },
     { label: "검수 및 직접 발행", man: "40분", auto: "5~10분" },
   ];
-  const headerH = 38;
-  const rowGap = 10;
-  const rowH = Math.min(48, (rect.h - pad * 2 - headerH - rowGap * 4) / 4);
-  const sy = rect.y + (rect.h - (headerH + rows.length * (rowH + rowGap))) / 2;
+  const headerH = compact ? 29 : 36;
+  const rowGap = compact ? 6 : 10;
+  const rowH = Math.min(48, Math.floor((rect.h - pad * 2 - headerH - rowGap * 3) / rows.length));
+  const totalH = headerH + rows.length * rowH + (rows.length - 1) * rowGap;
+  const sy = rect.y + Math.max(pad, Math.floor((rect.h - totalH) / 2));
 
   drawPill(
     ctx,
@@ -91,26 +26,27 @@ export function drawScene_problem(ctx, rect, state, pal) {
     manual ? pal.warnSoft : pal.brandSoft,
     manual ? pal.warnFg : pal.brandFg,
     manual ? pal.warnBorder : pal.brandBorder,
-    12,
+    compact ? 11 : 12,
+    cw,
   );
 
   rows.forEach((row, i) => {
     const ry = sy + headerH + i * (rowH + rowGap);
-    const jitter = manual && !state.reducedMotion ? Math.sin(state.t * 3.5 + i * 1.7) * 2.5 : 0;
-    drawCard(ctx, cx + jitter, ry, cw, rowH, 10, pal.cardBg, manual ? pal.warnBorder : pal.cardBorder, 1.2, true);
+    const jitter = manual && !state.reducedMotion ? Math.sin(state.t * 3.5 + i * 1.7) * 2.2 : 0;
+    drawCard(ctx, cx + jitter, ry, cw, rowH, 9, pal.cardBg, manual ? pal.warnBorder : pal.cardBorder, 1.2, true);
     const barW = Math.max(24, (cw - 24) * (manual ? 0.72 + (i % 2) * 0.16 : 0.22 + i * 0.05));
-    drawCard(ctx, cx + jitter + 12, ry + rowH - 8, barW, 4, 2, manual ? pal.warnFg : pal.brand, null);
+    drawCard(ctx, cx + jitter + 11, ry + rowH - 7, barW, 3.5, 2, manual ? pal.warnFg : pal.brand, null);
 
-    ctx.font = `700 ${cw < 320 ? 12 : 13}px "Pretendard Variable", "Malgun Gothic", sans-serif`;
+    fitText(ctx, row.label, cw - 86, "700", compact ? 12 : 13, 10);
     ctx.fillStyle = pal.ink;
     ctx.textAlign = "left";
     ctx.textBaseline = "middle";
-    ctx.fillText(row.label, cx + jitter + 14, ry + rowH * 0.36);
+    ctx.fillText(row.label, cx + jitter + 12, ry + rowH * 0.38);
 
-    ctx.font = `700 12px ui-monospace, Consolas, monospace`;
+    ctx.font = `700 ${compact ? 11 : 12}px ui-monospace, Consolas, monospace`;
     ctx.fillStyle = manual ? pal.warnFg : pal.brandFg;
     ctx.textAlign = "right";
-    ctx.fillText(manual ? row.man : row.auto, cx + jitter + cw - 14, ry + rowH * 0.36);
+    ctx.fillText(manual ? row.man : row.auto, cx + jitter + cw - 12, ry + rowH * 0.38);
   });
 }
 
@@ -125,33 +61,54 @@ export function drawScene_setup(ctx, rect, state, pal) {
 
 export function drawScene_pipeline(ctx, rect, state, pal) {
   const nodes = [
-    { tag: "평일 0~2분", title: "사진 · 영수증 드롭 (또는 트렌드 발굴)", sub: "주말 소재 자동 발굴" },
-    { tag: "프라이버시", title: "EXIF 위치정보 제거 · 모자이크", sub: "얼굴 · 차량번호 보호" },
+    { tag: "평일 2분", title: "사진 · 영수증 드롭 (또는 자동 발굴)", sub: "주말 소재 자동 발굴" },
+    { tag: "프라이버시", title: "EXIF 제거 · 2단계 초상권 보호", sub: "위치정보 · 얼굴 보호" },
     { tag: "임시저장", title: "공정위 표기 교차검증 후 저장", sub: "자동 공개 영구 차단" },
   ];
   drawStepCards(ctx, rect, state, pal, nodes, true);
 }
 
 function drawStepCards(ctx, rect, state, pal, items, showPulse) {
-  const pad = Math.min(18, rect.w * 0.04);
+  const compact = rect.w < 380 || rect.h < 245;
+  const pad = compact ? 8 : 16;
   const cw = rect.w - pad * 2;
-  const cardH = Math.min(68, (rect.h - pad * 2 - 40) / 3);
-  const gap = 18;
-  const sy = rect.y + (rect.h - (items.length * cardH + (items.length - 1) * gap)) / 2;
+  const gap = compact ? 12 : 18;
+  const cardH = Math.min(compact ? 52 : 68, Math.floor((rect.h - pad * 2 - gap * 2) / 3));
+  const totalH = items.length * cardH + (items.length - 1) * gap;
+  const sy = rect.y + Math.max(pad, Math.floor((rect.h - totalH) / 2));
   const sx = rect.x + pad;
 
   items.forEach((item, idx) => {
     const cy = sy + idx * (cardH + gap);
     const active = state.reducedMotion || Math.floor(state.t * 1.1) % 3 === idx;
-    drawCard(ctx, sx, cy, cw, cardH, 12, pal.cardBg, active ? pal.brand : pal.cardBorder, active ? 1.8 : 1.1, true);
-    drawPill(ctx, sx + 14, cy + 12, item.tag, active ? pal.brandSoft : pal.surfaceMuted, active ? pal.brandFg : pal.muted, active ? pal.brandBorder : pal.cardBorder, 10.5);
-    ctx.font = `700 ${cw < 320 ? 12.5 : 13.5}px "Pretendard Variable", "Malgun Gothic", sans-serif`;
-    ctx.fillStyle = pal.ink;
-    ctx.textAlign = "left";
-    ctx.textBaseline = "middle";
-    ctx.fillText(item.title, sx + 14, cy + cardH - 18);
+    drawCard(ctx, sx, cy, cw, cardH, 11, pal.cardBg, active ? pal.brand : pal.cardBorder, active ? 1.7 : 1.1, true);
 
-    if (cw > 340) {
+    if (compact) {
+      const pill = drawPill(
+        ctx,
+        sx + 10,
+        cy + (cardH - 21) / 2,
+        item.tag,
+        active ? pal.brandSoft : pal.surfaceMuted,
+        active ? pal.brandFg : pal.muted,
+        active ? pal.brandBorder : pal.cardBorder,
+        10,
+        92,
+      );
+      const tx = sx + 10 + pill.w + 9;
+      fitText(ctx, item.title, cw - (tx - sx) - 10, "700", 12.5, 10);
+      ctx.fillStyle = pal.ink;
+      ctx.textAlign = "left";
+      ctx.textBaseline = "middle";
+      ctx.fillText(item.title, tx, cy + cardH / 2 + 0.5);
+    } else {
+      drawPill(ctx, sx + 14, cy + 12, item.tag, active ? pal.brandSoft : pal.surfaceMuted, active ? pal.brandFg : pal.muted, active ? pal.brandBorder : pal.cardBorder, 10.5);
+      fitText(ctx, item.title, cw - 150, "700", 13.5, 11);
+      ctx.fillStyle = pal.ink;
+      ctx.textAlign = "left";
+      ctx.textBaseline = "middle";
+      ctx.fillText(item.title, sx + 14, cy + cardH - 18);
+
       ctx.font = `600 11.5px "Pretendard Variable", "Malgun Gothic", sans-serif`;
       ctx.fillStyle = showPulse ? pal.brandFg : pal.muted;
       ctx.textAlign = "right";
@@ -161,7 +118,7 @@ function drawStepCards(ctx, rect, state, pal, items, showPulse) {
     if (idx < items.length - 1) {
       const mx = sx + cw * 0.5;
       ctx.strokeStyle = pal.brand;
-      ctx.lineWidth = 2;
+      ctx.lineWidth = 1.8;
       ctx.beginPath();
       ctx.moveTo(mx, cy + cardH + 2);
       ctx.lineTo(mx, cy + cardH + gap - 2);
@@ -169,7 +126,7 @@ function drawStepCards(ctx, rect, state, pal, items, showPulse) {
       if (showPulse) {
         const px = mx + (state.reducedMotion ? 0 : Math.sin(state.t * 4 - idx) * 3);
         ctx.beginPath();
-        ctx.arc(px, cy + cardH + gap * 0.5, 3.5, 0, Math.PI * 2);
+        ctx.arc(px, cy + cardH + gap * 0.5, 3, 0, Math.PI * 2);
         ctx.fillStyle = pal.brand;
         ctx.fill();
       }
@@ -178,21 +135,51 @@ function drawStepCards(ctx, rect, state, pal, items, showPulse) {
 }
 
 export function drawScene_firewall(ctx, rect, state, pal) {
+  const threats = ["자동 발행", "예약 발행", "글 삭제", "댓글·공감", "광고 집행", "쿠키 저장"];
+  const compact = rect.w < 380 || rect.h < 250;
+
+  if (compact) {
+    const pad = 10;
+    const cw = rect.w - pad * 2;
+    const sx = rect.x + pad;
+    const bannerH = 44;
+    const gap = 8;
+    const pillH = 30;
+    const totalH = bannerH + 14 + pillH * 3 + gap * 2;
+    const sy = rect.y + Math.max(8, Math.floor((rect.h - totalH) / 2));
+
+    drawCard(ctx, sx, sy, cw, bannerH, 12, pal.brandSoft, pal.brand, 1.8, true);
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    fitText(ctx, "영구 차단 방화벽 · DEFAULT PAUSED", cw - 24, "800", 13, 10.5);
+    ctx.fillStyle = pal.brandFg;
+    ctx.fillText("영구 차단 방화벽 · DEFAULT PAUSED", sx + cw / 2, sy + bannerH / 2 + 0.5);
+
+    const colW = (cw - gap) / 2;
+    threats.forEach((label, i) => {
+      const col = i % 2;
+      const row = Math.floor(i / 2);
+      const px = sx + col * (colW + gap);
+      const py = sy + bannerH + 14 + row * (pillH + gap);
+      drawCard(ctx, px, py, colW, pillH, 15, pal.warnSoft, pal.warnBorder, 1.1, true);
+      drawCrossIcon(ctx, px + 16, py + pillH / 2, 7, pal.warnFg);
+      fitText(ctx, label, colW - 34, "700", 11.5, 9.5);
+      ctx.fillStyle = pal.warnFg;
+      ctx.textAlign = "left";
+      ctx.fillText(label, px + 26, py + pillH / 2 + 0.5);
+    });
+    return;
+  }
+
   const cx = rect.x + rect.w * 0.5;
   const cy = rect.y + rect.h * 0.5;
-  const r = Math.min(rect.w, rect.h) * 0.23;
-
+  const r = Math.min(rect.w * 0.16, rect.h * 0.24, 68);
   ctx.save();
   ctx.setLineDash([6, 6]);
   ctx.strokeStyle = pal.brandBorder;
   ctx.lineWidth = 1.6;
   ctx.beginPath();
-  ctx.arc(cx, cy, r * 1.48, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.setLineDash([]);
-  ctx.strokeStyle = pal.grid;
-  ctx.beginPath();
-  ctx.arc(cx, cy, r * 1.78, 0, Math.PI * 2);
+  ctx.arc(cx, cy, r * 1.44, 0, Math.PI * 2);
   ctx.stroke();
   ctx.restore();
 
@@ -213,30 +200,25 @@ export function drawScene_firewall(ctx, rect, state, pal) {
 
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.font = `800 ${r < 54 ? 13 : 15}px "Pretendard Variable", "Malgun Gothic", sans-serif`;
+  ctx.font = `800 15px "Pretendard Variable", "Malgun Gothic", sans-serif`;
   ctx.fillStyle = pal.brandFg;
   ctx.fillText("영구 차단", cx, cy - 8);
   ctx.font = `700 11px ui-monospace, Consolas, monospace`;
   ctx.fillText("DEFAULT PAUSED", cx, cy + 12);
 
-  const threats = ["자동 발행", "예약 발행", "글 삭제", "댓글·공감", "광고 집행", "쿠키 저장"];
+  const rx = Math.min(rect.w * 0.37, 178);
+  const ry = Math.min(rect.h * 0.38, 120);
   threats.forEach((label, i) => {
     const a = (Math.PI * 2 * i) / threats.length - Math.PI / 2;
-    const dist = r * 1.92 + (state.reducedMotion ? 0 : Math.sin(state.t * 2.5 + i) * 3);
-    const tx = cx + Math.cos(a) * Math.min(dist, rect.w * 0.4);
-    const ty = cy + Math.sin(a) * Math.min(dist, rect.h * 0.4);
-    drawCard(ctx, tx - 40, ty - 13, 80, 26, 13, pal.warnSoft, pal.warnBorder, 1.1, true);
-    ctx.strokeStyle = pal.warnFg;
-    ctx.lineWidth = 1.6;
-    ctx.beginPath();
-    ctx.moveTo(tx - 31, ty - 3.5);
-    ctx.lineTo(tx - 24, ty + 3.5);
-    ctx.moveTo(tx - 24, ty - 3.5);
-    ctx.lineTo(tx - 31, ty + 3.5);
-    ctx.stroke();
-    ctx.font = `700 11px "Pretendard Variable", "Malgun Gothic", sans-serif`;
+    const wave = state.reducedMotion ? 0 : Math.sin(state.t * 2.5 + i) * 3;
+    const tx = cx + Math.cos(a) * (rx + wave);
+    const ty = cy + Math.sin(a) * (ry + wave);
+    const pw = 88;
+    drawCard(ctx, tx - pw / 2, ty - 14, pw, 28, 14, pal.warnSoft, pal.warnBorder, 1.1, true);
+    drawCrossIcon(ctx, tx - pw / 2 + 15, ty, 6.5, pal.warnFg);
+    ctx.font = `700 11.5px "Pretendard Variable", "Malgun Gothic", sans-serif`;
     ctx.fillStyle = pal.warnFg;
     ctx.textAlign = "left";
-    ctx.fillText(label, tx - 19, ty + 0.5);
+    ctx.fillText(label, tx - pw / 2 + 24, ty + 0.5);
   });
 }

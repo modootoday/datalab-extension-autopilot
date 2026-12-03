@@ -1,12 +1,4 @@
-import {
-  CUES,
-  FX_CLIPS,
-  PALETTES,
-  SLIDES,
-  cueAtProgress,
-  cueStartMs,
-  totalDurationMs,
-} from "./hero-data.js";
+import { CUES, FX_CLIPS, PALETTES, SLIDES, cueAtProgress, cueStartMs, totalDurationMs } from "./hero-data.js";
 import { renderHeroFrame } from "./hero-scenes-b.js";
 import { createAudioSequencer } from "./hero-audio.js";
 import { bindHeroUI, resolveActiveTheme, syncHeroDOM } from "./hero-ui.js";
@@ -40,19 +32,15 @@ function initHeroStage() {
     sceneAlpha: 1,
     width: 960,
     height: 520,
+    dockHeight: 118,
     dpr: Math.min(2, window.devicePixelRatio || 1),
   };
 
   const logos = { light: new Image(), dark: new Image() };
-  const logoLightSrc = root.dataset.logoSrc;
-  const logoDarkSrc = root.dataset.logoDarkSrc;
-  if (logoLightSrc) {
-    logos.light.addEventListener("load", () => drawSingleFrame(), { signal });
-    logos.light.src = logoLightSrc;
-  }
-  if (logoDarkSrc) {
-    logos.dark.addEventListener("load", () => drawSingleFrame(), { signal });
-    logos.dark.src = logoDarkSrc;
+  for (const [key, attr] of [["light", "logoSrc"], ["dark", "logoDarkSrc"]]) {
+    if (!root.dataset[attr]) continue;
+    logos[key].addEventListener("load", () => drawSingleFrame(), { signal });
+    logos[key].src = root.dataset[attr];
   }
 
   let rafId = 0;
@@ -68,6 +56,8 @@ function initHeroStage() {
   function resizeCanvas() {
     const rect = canvas.getBoundingClientRect();
     if (rect.width <= 0 || rect.height <= 0) return;
+    const dockEl = root.querySelector(".hs-dock");
+    state.dockHeight = dockEl ? Math.round(dockEl.getBoundingClientRect().height) : 118;
     state.dpr = Math.min(2, window.devicePixelRatio || 1);
     state.width = Math.round(rect.width);
     state.height = Math.round(rect.height);
