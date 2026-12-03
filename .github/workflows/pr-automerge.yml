@@ -14,7 +14,7 @@ concurrency:
 jobs:
   arm-automerge:
     name: Arm Unattended Auto-Merge
-    if: github.event.pull_request.head.repo.full_name == github.repository
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.repo.id == github.event.pull_request.base.repo.id
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -25,13 +25,19 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
           IS_DRAFT: ${{ github.event.pull_request.draft }}
           HOLD_PRESENT: ${{ contains(github.event.pull_request.labels.*.name, 'hold') }}
         run: |
-          ASSOC=$(gh api "repos/${GH_REPO}/pulls/${PR_NUMBER}" --jq '.author_association')
-          case "$ASSOC" in
-            OWNER|MEMBER|COLLABORATOR) ;;
-            *) echo "Skipping auto-merge for author_association=${ASSOC}"; exit 0 ;;
+          IS_CROSS=$(gh pr view "$PR_NUMBER" --json isCrossRepository --jq '.isCrossRepository')
+          if [ "$IS_CROSS" != "false" ]; then
+            echo "Skipping cross-repository PR #${PR_NUMBER}"
+            exit 0
+          fi
+          PERM=$(gh api "repos/${GH_REPO}/collaborators/${PR_AUTHOR}/permission" --jq '.permission' 2>/dev/null || echo "unavailable")
+          case "$PERM" in
+            admin|maintain|write|unavailable) ;;
+            *) echo "Skipping auto-merge for permission=${PERM}"; exit 0 ;;
           esac
           ALREADY=$(gh pr view "$PR_NUMBER" --json autoMergeRequest --jq '.autoMergeRequest != null')
           if [ "$IS_DRAFT" = "true" ] || [ "$HOLD_PRESENT" = "true" ]; then

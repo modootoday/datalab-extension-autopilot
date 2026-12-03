@@ -165,7 +165,12 @@ function validatePolicyContracts(rootDir, policy, wfMap, errors) {
     if (policy.prPolicy?.sameRepoOnly && !prMergeText.includes("github.event.pull_request.head.repo.full_name == github.repository")) {
       errors.push(`${prMergeName}: missing same-repo non-fork guard (head.repo.full_name == github.repository).`);
     }
-    if (!prMergeText.includes("author_association")) errors.push(`${prMergeName}: missing author_association guard.`);
+    if (!prMergeText.includes("github.event.pull_request.head.repo.id == github.event.pull_request.base.repo.id")) {
+      errors.push(`${prMergeName}: missing head/base repo id equality guard.`);
+    }
+    if (!prMergeText.includes("isCrossRepository")) {
+      errors.push(`${prMergeName}: missing isCrossRepository verification.`);
+    }
     if (prMergeText.includes("actions/checkout")) errors.push(`${prMergeName}: must not run actions/checkout.`);
     if (!prMergeText.includes("github.event.pull_request.draft")) errors.push(`${prMergeName}: missing draft check.`);
     const hold = policy.prPolicy?.holdLabel ?? "hold";

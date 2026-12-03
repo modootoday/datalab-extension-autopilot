@@ -115,8 +115,8 @@ test("checkCiPolicy rejects pr-automerge.yml missing same-repo non-fork guard", 
   const dir = makeSandboxRepo(t);
   const wfPath = join(dir, ".github/workflows/pr-automerge.yml");
   const patched = readFileSync(wfPath, "utf8").replace(
-    "github.event.pull_request.head.repo.full_name == github.repository &&",
-    "true &&",
+    "github.event.pull_request.head.repo.full_name == github.repository",
+    "true",
   );
   writeFileSync(wfPath, patched, "utf8");
   const res = checkCiPolicy(dir);
