@@ -79,7 +79,7 @@ function checkReadmeFrontDoor(rootDir, errors) {
     { label: "permanent draft-only / no auto-publish guarantee", re: /자동 발행.*영구 차단|임시저장/ },
     { label: "default PAUSED schedule disclosure", re: /PAUSED/ },
     { label: "1-line copy-paste GitHub prompt", re: /https:\/\/github\.com\/modootoday\/datalab-extension-autopilot/ },
-    { label: "upfront 3,300 KRW Auto-Approve Pass disclosure", re: /데이터랩툴즈 도우미 확장[\s\S]{0,60}자동승인 이용권[\s\S]{0,30}3,300원/ },
+    { label: "upfront 3,300 KRW Auto-Approve Pass disclosure", re: /데이터랩툴즈 헬퍼 확장[\s\S]{0,60}자동승인 이용권[\s\S]{0,30}3,300원/ },
     { label: "end-to-end user journey section", re: /사용자 여정/ },
   ];
   for (const item of requiredDisclosures) {

@@ -62,7 +62,7 @@ Node.js나 Git이 없으면 설치 방법부터 안내한 뒤 내 PC 환경 점�
 </div>
 
 - **무료 범위**: 이 빌더, 로컬 5탭 검수 보드, 오프라인 Excel(`.xlsx`)·Word(`.docx`) 모드, 수동 승인 실행은 <strong>100% 무료(MIT)</strong>입니다. 네이버 확장이나 Google 계정을 연결하지 않은 상태에서도 바로 구축할 수 있습니다.
-- **선택 이용권**: 확장 팝업 없이 주말 무인 예약 실행을 돌릴 때만 <strong><a href="https://chromewebstore.google.com/detail/ldoknfkedngbdfgdkeicojmhnojgpdcb?hl=ko" target="_blank" rel="noopener noreferrer">데이터랩툴즈 도우미 확장</a> 설정 페이지</strong>에서 <strong>자동승인 이용권(1시트 월 3,300원부터)</strong>을 선택할 수 있습니다(<a href="https://datalab.tools" target="_blank" rel="noopener noreferrer">datalab.tools</a>).
+- **선택 이용권**: 확장 팝업 없이 주말 무인 예약 실행을 돌릴 때만 <strong><a href="https://chromewebstore.google.com/detail/ldoknfkedngbdfgdkeicojmhnojgpdcb?hl=ko" target="_blank" rel="noopener noreferrer">데이터랩툴즈 헬퍼 확장</a> 설정 페이지</strong>에서 <strong>자동승인 이용권(1시트 월 3,300원부터)</strong>을 선택할 수 있습니다(<a href="https://datalab.tools" target="_blank" rel="noopener noreferrer">datalab.tools</a>).
 - **영구 차단 · 프라이버시**: 자동 공개·예약 발행, 글 삭제, 댓글·공감·이웃, 유료 광고, 로그인 쿠키 저장, 영수증 없는 `내돈내산` 표기를 차단합니다. 계정별 브라우저 프로필을 격리하고 사진 위치정보(EXIF) 제거와 2단계 초상권 보호(로컬 CV 선택 시 자동 블러, 기본은 업로드 전 수동 가림 확인)를 적용합니다.
 
 ---
@@ -99,7 +99,7 @@ Node.js나 Git이 없으면 설치 방법부터 안내한 뒤 내 PC 환경 점�
 
 ## 지원 AI 앱 및 공식 다운로드
 
-사전 준비물: <a href="https://nodejs.org/ko/download" target="_blank" rel="noopener noreferrer">Node.js</a> `>=22.0.0` (생성 런타임 `>=20.11.0` 호환) · <a href="https://git-scm.com/downloads" target="_blank" rel="noopener noreferrer">Git</a> · 선택 연동: <a href="https://chromewebstore.google.com/detail/ldoknfkedngbdfgdkeicojmhnojgpdcb?hl=ko" target="_blank" rel="noopener noreferrer">데이터랩툴즈 도우미 확장</a> (<a href="https://datalab.tools" target="_blank" rel="noopener noreferrer">datalab.tools</a>)
+사전 준비물: <a href="https://nodejs.org/ko/download" target="_blank" rel="noopener noreferrer">Node.js</a> `>=22.0.0` (생성 런타임 `>=20.11.0` 호환) · <a href="https://git-scm.com/downloads" target="_blank" rel="noopener noreferrer">Git</a> · 선택 연동: <a href="https://chromewebstore.google.com/detail/ldoknfkedngbdfgdkeicojmhnojgpdcb?hl=ko" target="_blank" rel="noopener noreferrer">데이터랩툴즈 헬퍼 확장</a> (<a href="https://datalab.tools" target="_blank" rel="noopener noreferrer">datalab.tools</a>)
 
 | AI 앱 | 공식 다운로드 · 안내 | 추천 실행 방법 |
 | :--- | :--- | :--- |
@@ -165,7 +165,7 @@ gemini extensions install https://github.com/modootoday/datalab-extension-autopi
 <details>
 <summary><strong>완전 무료인가요? 유료 이용권은 언제 필요한가요?</strong></summary>
 
-빌더 플러그인, 로컬 5탭 검수 보드, 오프라인 Excel(`.xlsx`)·Word(`.docx`) 모드, 수동 승인 실행은 <strong>100% 무료(MIT)</strong>입니다. 확장 승인 팝업 없이 주말 무인 예약 실행을 돌릴 때만 <strong><a href="https://chromewebstore.google.com/detail/ldoknfkedngbdfgdkeicojmhnojgpdcb?hl=ko" target="_blank" rel="noopener noreferrer">데이터랩툴즈 도우미 확장</a> 설정 페이지</strong>에서 <strong>자동승인 이용권(1시트 월 3,300원부터)</strong>을 선택하면 됩니다(<a href="https://datalab.tools" target="_blank" rel="noopener noreferrer">datalab.tools</a>).
+빌더 플러그인, 로컬 5탭 검수 보드, 오프라인 Excel(`.xlsx`)·Word(`.docx`) 모드, 수동 승인 실행은 <strong>100% 무료(MIT)</strong>입니다. 확장 승인 팝업 없이 주말 무인 예약 실행을 돌릴 때만 <strong><a href="https://chromewebstore.google.com/detail/ldoknfkedngbdfgdkeicojmhnojgpdcb?hl=ko" target="_blank" rel="noopener noreferrer">데이터랩툴즈 헬퍼 확장</a> 설정 페이지</strong>에서 <strong>자동승인 이용권(1시트 월 3,300원부터)</strong>을 선택하면 됩니다(<a href="https://datalab.tools" target="_blank" rel="noopener noreferrer">datalab.tools</a>).
 
 </details>
 
