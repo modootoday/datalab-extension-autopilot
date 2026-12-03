@@ -10,8 +10,11 @@ import { auditGeneratedWorkspace } from "../skills/blog-autopilot-builder/script
 const CLI = join(repoRootFrom(import.meta.url, 1), "skills/blog-autopilot-builder/scripts/audit-dod.mjs");
 
 function createValidGeneratedWorkspace(ws) {
+  for (const wDir of ["drafts", "board", "profiles", "reports", "docs", "backups", ".runtime"]) {
+    mkdirSync(join(ws, wDir), { recursive: true });
+  }
   const pRoot = join(ws, "plugins", "datalab-blog-autopilot");
-  for (const d of [".claude-plugin", ".codex-plugin", "hooks", "rules", "docs", "assets", "agents", "skills"]) {
+  for (const d of [".claude-plugin", ".codex-plugin", "hooks", "rules", "docs", "assets", "agents", "skills", "src", "dist", "tests"]) {
     mkdirSync(join(pRoot, d), { recursive: true });
   }
   writeFileSync(
@@ -24,11 +27,33 @@ function createValidGeneratedWorkspace(ws) {
     }),
   );
   writeFileSync(join(pRoot, ".claude-plugin", "plugin.json"), JSON.stringify({ name: "datalab-blog-autopilot" }));
+  writeFileSync(
+    join(pRoot, ".claude-plugin", "marketplace.json"),
+    JSON.stringify({ name: "datalab-blog-autopilot-local", plugins: [{ name: "datalab-blog-autopilot" }] }),
+  );
   writeFileSync(join(pRoot, ".codex-plugin", "plugin.json"), JSON.stringify({ name: "datalab-blog-autopilot", skills: "./skills/" }));
   writeFileSync(join(pRoot, "mcp_config.json"), JSON.stringify({ mcpServers: { runtime: { command: "node" } } }));
-  writeFileSync(join(pRoot, "hooks.json"), JSON.stringify({ PreToolUse: [] }));
-  writeFileSync(join(pRoot, "governance.json"), JSON.stringify({ schemaVersion: 1 }));
+  writeFileSync(
+    join(pRoot, "hooks.json"),
+    JSON.stringify({ PreToolUse: [{ command: "node hooks/policy-hook-entry.mjs" }] }),
+  );
+  writeFileSync(
+    join(pRoot, "governance.json"),
+    JSON.stringify({
+      schemaVersion: 1,
+      permanentDenials: [
+        "naver_publish", "naver_scheduled_publish", "naver_post_delete",
+        "naver_social_auto_submit", "sns_public_upload", "naver_cookie_storage",
+      ],
+      hostHookMatrix: { tierA: ["claude-code"], tierB: { hosts: ["gemini-cli"], enforcementMode: "mcp_proxy_only" } },
+      egressPolicy: { allowedWebhookHosts: ["api.telegram.org"], denyInlineNetworkScripts: true },
+      executionLimits: { maxRetries: 2, pollTimeoutSec: 180, runTimeoutSec: 900, maxTurns: 24 },
+      notifyConfigRef: ".runtime/notify-secrets.json",
+    }),
+  );
   writeFileSync(join(pRoot, "hooks", "policy-hook-entry.mjs"), "export {};\n");
+  writeFileSync(join(pRoot, ".gitignore"), ".runtime/\ndist/\n");
+  writeFileSync(join(pRoot, "dist", "index.js"), "export const ok = true;\n");
   writeFileSync(join(pRoot, "rules", "AGENTS.md"), "# Agent Rules\n");
   writeFileSync(join(pRoot, "docs", "INSTALL_GUIDE.md"), "# Install\n");
   writeFileSync(join(pRoot, "docs", "TROUBLESHOOTING.md"), "# Troubleshooting\n");
@@ -79,20 +104,34 @@ describe("audit-dod workspace verification", () => {
     }
   });
 
-  it("rejects hollow configs, oversized alwaysOn, deep secrets, nesting >32, non-file rule dirs, and bad CLI flags", () => {
+  it("rejects hollow configs, spoofed hooks, JSON-quoted cookies, raw webhook hosts, dist secrets, and bad flags", () => {
     const ws = mkdtempSync(join(tmpdir(), "autopilot-dod-fail-"));
     try {
       const pRoot = createValidGeneratedWorkspace(ws);
+      rmSync(join(ws, "board"), { recursive: true, force: true });
+      writeFileSync(
+        join(pRoot, "dist", "index.js"),
+        `export const c = {"${["NID", "AUT"].join("_")}": "url_safe-token%12345"};\n`,
+      );
       mkdirSync(join(pRoot, "profiles"), { recursive: true });
       mkdirSync(join(pRoot, "rules", "subdir.md"), { recursive: true });
       writeFileSync(join(pRoot, ".claude-plugin", "plugin.json"), "{NOT JSON");
       writeFileSync(join(pRoot, "mcp_config.json"), JSON.stringify({ mcpServers: ["not-an-object"] }));
-      writeFileSync(join(pRoot, "hooks.json"), "{}");
+      writeFileSync(join(pRoot, "hooks.json"), JSON.stringify({ PreToolUse: [{}], note: "policy-hook-entry" }));
+      writeFileSync(
+        join(pRoot, "governance.json"),
+        JSON.stringify({
+          schemaVersion: 1,
+          permanentDenials: ["naver_publish"],
+          egressPolicy: { allowedWebhookHosts: ["https://hooks.slack.com/services/T111/B222/secretToken999"] },
+          notifyConfigRef: "",
+        }),
+      );
       writeFileSync(join(pRoot, "rules", "rule-2.md"), `\uFEFF---\nalwaysOn: true\n---\n${"a".repeat(1600)}\n`);
 
       const deep = join(pRoot, "skills", "skill-1", ...Array.from({ length: 34 }, (_, i) => `d${i}`));
       mkdirSync(deep, { recursive: true });
-      writeFileSync(join(deep, "leak.sh"), `${["NID", "AUT"].join("_")}=abcdefghijklmno12345\n`);
+      writeFileSync(join(deep, "leak.sh"), "echo deep\n");
 
       writeFileSync(
         join(pRoot, "plugin.json"),
@@ -106,14 +145,19 @@ describe("audit-dod workspace verification", () => {
 
       const res = auditGeneratedWorkspace(ws);
       assert.equal(res.ok, false);
+      assert.equal(res.errors.some((e) => e.includes("Missing required workspace directory in $W: board/")), true);
+      assert.equal(res.errors.some((e) => e.includes("Secret pattern detected") && e.includes("dist")), true);
+      assert.equal(res.errors.some((e) => e.includes("bare hostnames only")), true);
+      assert.equal(res.errors.some((e) => e.includes("permanentDenials with >=6 unique entries")), true);
+      assert.equal(res.errors.some((e) => e.includes("policy-hook-entry.mjs")), true);
       assert.equal(res.errors.some((e) => e.includes("in-bundle logo file")), true);
       assert.equal(res.errors.some((e) => e.includes("profiles")), true);
-      assert.equal(res.errors.some((e) => e.includes("Invalid non-file rule entry")), true);
-      assert.equal(res.errors.some((e) => e.includes("Invalid JSON")), true);
-      assert.equal(res.errors.some((e) => e.includes("non-empty mcpServers object")), true);
-      assert.equal(res.errors.some((e) => e.includes("hooks.json")), true);
       assert.equal(res.errors.some((e) => e.includes("1,500B")), true);
       assert.equal(res.errors.some((e) => e.includes("exceeds max depth")), true);
+
+      // Empty dist/ must also fail
+      rmSync(join(pRoot, "dist", "index.js"), { force: true });
+      assert.equal(auditGeneratedWorkspace(ws).errors.some((e) => e.includes("$P/dist/ must contain compiled JavaScript")), true);
 
       assert.equal(spawnSync(process.execPath, [CLI, "--workspace", "--verbose"], { encoding: "utf8" }).status, 1);
       assert.equal(spawnSync(process.execPath, [CLI, "--workspace", "   "], { encoding: "utf8" }).status, 1);

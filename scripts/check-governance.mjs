@@ -22,6 +22,7 @@ export const MAX_MODULE_LINES = 250;
 const REQUIRED_GOVERNANCE_FILES = [
   "AGENTS.md",
   "CLAUDE.md",
+  "GEMINI.md",
   "README.md",
   "CODE_OF_CONDUCT.md",
   "CONTRIBUTING.md",
@@ -107,12 +108,14 @@ function checkInstructionBudgets(rootDir, errors) {
       errors.push("AGENTS.md must be plain markdown without YAML frontmatter");
     }
   }
-  const claudePath = join(rootDir, "CLAUDE.md");
-  if (isRegularFile(claudePath)) {
-    const bytes = byteSize(claudePath);
-    if (bytes > MAX_CLAUDE_MD_BYTES) errors.push(`CLAUDE.md is ${bytes} bytes (max ${MAX_CLAUDE_MD_BYTES}; keep thin pointer)`);
-    if (!readText(claudePath).replace(/^\uFEFF/, "").startsWith("@AGENTS.md")) {
-      errors.push("CLAUDE.md must begin with @AGENTS.md pointer");
+  for (const thinFile of ["CLAUDE.md", "GEMINI.md"]) {
+    const thinPath = join(rootDir, thinFile);
+    if (isRegularFile(thinPath)) {
+      const bytes = byteSize(thinPath);
+      if (bytes > MAX_CLAUDE_MD_BYTES) errors.push(`${thinFile} is ${bytes} bytes (max ${MAX_CLAUDE_MD_BYTES}; keep thin pointer)`);
+      if (!readText(thinPath).replace(/^\uFEFF/, "").startsWith("@AGENTS.md")) {
+        errors.push(`${thinFile} must begin with @AGENTS.md pointer`);
+      }
     }
   }
 }

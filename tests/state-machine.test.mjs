@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 import { repoRootFrom } from "../scripts/lib/fs-utils.mjs";
+import { WORKSPACE_POINTER_FILE } from "../skills/blog-autopilot-builder/scripts/lib/probe-helpers.mjs";
 import {
   createInitialState,
   nextResumePhase,
@@ -12,13 +13,15 @@ import {
   stateFilePath,
   updateBootstrapState,
   writeBootstrapState,
+  writeWorkspacePointer,
 } from "../skills/blog-autopilot-builder/scripts/state-machine.mjs";
 
 const CLI = join(repoRootFrom(import.meta.url, 1), "skills/blog-autopilot-builder/scripts/state-machine.mjs");
 
 describe("state-machine bootstrap-state.json persistence", () => {
-  it("persists checkpoints atomically, supports --flag=val, and tolerates UTF-8 BOM", () => {
+  it("persists checkpoints, Phase 4 sub-phases (4.1..4.3), workspace pointer, and tolerates UTF-8 BOM", () => {
     const ws = mkdtempSync(join(tmpdir(), "autopilot-state-"));
+    const fakeHome = mkdtempSync(join(tmpdir(), "autopilot-home-"));
     try {
       assert.equal(readBootstrapState(ws), null);
       assert.equal(nextResumePhase(null), 0);
@@ -42,13 +45,27 @@ describe("state-machine bootstrap-state.json persistence", () => {
       assert.equal(parsedOut.state.confirm2.schedule, "PAUSED");
       assert.equal(parsedOut.nextPhase, 2);
 
+      // Phase 4 sub-phase progression & backward compatibility when phase 4 is saved
+      updateBootstrapState(ws, { phase: 2 });
+      updateBootstrapState(ws, { phase: 3 });
+      assert.equal(nextResumePhase(readBootstrapState(ws)), 4.1);
+      updateBootstrapState(ws, { phase: 4.1 });
+      assert.equal(nextResumePhase(readBootstrapState(ws)), 4.2);
+      updateBootstrapState(ws, { phase: 4 });
+      assert.equal(nextResumePhase(readBootstrapState(ws)), 5);
+
+      // Home-dir custom workspace pointer
+      writeWorkspacePointer(ws, fakeHome);
+      const ptr = JSON.parse(readFileSync(join(fakeHome, WORKSPACE_POINTER_FILE), "utf8"));
+      assert.equal(ptr.workspaceRoot, ws);
+
       // Simulate Windows PowerShell UTF-8 BOM on persisted state
-      const raw = JSON.stringify(parsedOut.state, null, 2);
+      const raw = JSON.stringify(readBootstrapState(ws), null, 2);
       writeFileSync(stateFilePath(ws), `\uFEFF${raw}`, "utf8");
-      const bomLoaded = readBootstrapState(ws);
-      assert.deepEqual(bomLoaded.completedPhases, [0, 1]);
+      assert.equal(readBootstrapState(ws).completedPhases.includes(4.1), true);
     } finally {
       rmSync(ws, { recursive: true, force: true });
+      rmSync(fakeHome, { recursive: true, force: true });
     }
   });
 

@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://autopilot.datalab.tools/schemas/cycle-receipt.schema.json",
+  "title": "Draft Production Cycle Receipt ($W/profiles/<blogId>/runs/<runId>/cycle-receipt.json)",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "runId",
+    "blogId",
+    "runnerType",
+    "track",
+    "draftId",
+    "savedRevision",
+    "readbackPassed",
+    "qualityAcceptance",
+    "mediaEngine",
+    "privacyStatus",
+    "economicRelation",
+    "ymylClass",
+    "completedAt"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "runId": { "type": "string", "minLength": 1 },
+    "blogId": { "type": "string", "minLength": 1 },
+    "runnerType": {
+      "enum": ["claude-cli", "codex-cli", "gemini-cli", "agy-automation", "interactive-chat"]
+    },
+    "track": { "enum": ["ZERO_INPUT_AUTONOMOUS", "DROP_DRIVEN_AUTONOMOUS", "REVISE_LOOP"] },
+    "draftId": { "type": ["string", "null"] },
+    "savedRevision": { "type": ["string", "integer", "null"] },
+    "readbackPassed": { "type": "boolean" },
+    "qualityAcceptance": { "type": "boolean" },
+    "mediaEngine": { "enum": ["P0_LOCAL", "P1_DATALAB_FALLBACK", "NONE"] },
+    "fallbackReason": { "type": ["string", "null"] },
+    "privacyStatus": { "enum": ["auto_blurred", "manual_review_required", "no_pii_detected"] },
+    "economicRelation": {
+      "enum": ["none_pure_info", "self_purchased", "sponsored_product", "paid_review", "affiliate_link"]
+    },
+    "ymylClass": { "enum": ["general", "health_food_cosmetic", "finance_invest", "legal"] },
+    "completedAt": { "type": "string", "format": "date-time" }
+  }
+}

@@ -3,7 +3,7 @@ id: sot:root/architecture-governance
 title: "Architecture Governance: SRP, Modularity and Trust Boundaries"
 status: active
 created: 2026-12-02T10:59:04Z
-updated: 2026-12-02T14:25:00Z
+updated: 2026-12-03T02:40:00Z
 verify:
   - npm run check:governance
   - npm run check:manifests
@@ -46,7 +46,7 @@ flowchart LR
 - The builder plugin MUST separate its generated runtime workspace (`$W = ~/데이터랩툴즈`, avoiding OneDrive/iCloud/Dropbox/Google Drive) into Git-tracked code (`$P = $W/plugins/datalab-blog-autopilot`) vs untracked personal data (`drafts/`, `board/`, `profiles/`, `reports/`, `backups/`, `.runtime/`).
 
 ### 3. Phased Evolution Contract (v1 -> v2)
-- **v1 (`0.1.x`)**: Progressive-disclosure instruction builder + zero-dependency Node verification/probing helpers (`probe-env.mjs`, `state-machine.mjs`, `audit-dod.mjs`).
+- **v1 (`0.1.x`)**: Progressive-disclosure instruction builder + canonical Draft 2020-12 JSON Schemas (`references/schemas/*.schema.json` for governance, locks/pending-ops, headless runner, and cycle receipts) + zero-dependency Node verification/probing helpers (`scripts/{probe-env,state-machine,audit-dod}.mjs` and cohesive `scripts/lib/` units).
 - **v2 (`0.2.x+`)**: Optional deterministic scaffold templates under `templates/` pinned by GitHub Release tags, keeping the exact same 4-layer boundary and `upgrade:safe` migration contract.
 
 ## Why

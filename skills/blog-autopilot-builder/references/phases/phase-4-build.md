@@ -1,20 +1,23 @@
-# Phase 4 — Build-First Implementation & Plugin Bundle Assembly
+# Phase 4 — Build-First Implementation & Plugin Bundle Assembly (Sub-Phases 4.1 -> 4.3)
 
 Load alongside: [governance-hooks-agents.md](../contracts/governance-hooks-agents.md), [board-office-docs.md](../contracts/board-office-docs.md), [ops-8-domains.md](../contracts/ops-8-domains.md), [lifecycle-installer-mcp.md](../contracts/lifecycle-installer-mcp.md), [cognitive-legal-media.md](../contracts/cognitive-legal-media.md), [target-layout-and-dod.md](../contracts/target-layout-and-dod.md).
+Canonical JSON Schemas (conform strictly): [governance.schema.json](../schemas/governance.schema.json), [locks.schema.json](../schemas/locks.schema.json), [headless-runner.schema.json](../schemas/headless-runner.schema.json), [cycle-receipt.schema.json](../schemas/cycle-receipt.schema.json).
 
-## Execution Steps
+Persist each sub-phase (`4.1`, `4.2`, `4.3`, then `4`) via `state-machine.mjs` so context compaction mid-Phase 4 resumes cleanly without regenerating completed layers.
 
-1. **Implement All `$P/src/` TypeScript Modules**:
-   - `platform/`: `workspace-locator`, `path-unicode`, `font-resolver`, `magick-resolver`, `gui-operator`, `client-detector`, `scheduler-installer`, `browser-profile-binder`.
-   - `domain/`: `schemas`, `governance-resolver`, `fact-crosscheck`, `compliance-guard`, `human-error-catalog`, `idea-incubator`, `angle-selector`, `intent-mapper`, `meaning-synthesizer`, `hook-architect`, `narrative-arc`, `prosody-ai-linter`, `creator-memory`, `reflection-evolver`, `cas-state`, `preflight-linter`, `decision-value`, `untrusted-envelope`, `receipt-validator`.
-   - `ops/`: all 8 modules (`report-generator`, `trend-radar`, `content-decay-auditor`, `cluster-hygiene`, `monetization-advisor`, `community-digest`, `competitor-radar`, `ops-health-auditor`).
-   - `ingest/`, `adapters/` (`control-plane`, `google-workspace`, `local-office`, `notify`, `datalab`), `media/`, `runtime/`, `migrations/`, `hooks/policy-hooks.ts`, `mcp/blog-runtime-server.ts`, and `cli/`.
-2. **Pass `npm run build` FIRST**:
-   - Compile TypeScript (`strict: true`, `NodeNext`) to `$P/dist/` and verify 0 compiler errors before assembling bundle metadata.
-3. **Assemble Installable Plugin Bundle in `$P`**:
-   - Create `assets/logo.svg` (`128+`, transparent, 10% padding), `assets/fonts/` (OFL CJK font), `assets/audio/` (allowlisted BGM), and `templates/`.
-   - Create `plugin.json` (`name="datalab-blog-autopilot"`, allowed top-level fields only, 3 natural Korean `suggestedPrompts`), `.claude-plugin/plugin.json`, `.codex-plugin/plugin.json` (with `skills: "./skills/"` and `interface.defaultPrompt` for ChatGPT Desktop Codex tab & Codex CLI), `mcp_config.json` (`$MCP`), CWD-independent `hooks.json` + `hooks/policy-hook-entry.mjs` (`pathToFileURL(realpathSync(p))` -> `dist/hooks/policy-hooks.js`), and `governance.json`.
-   - Emit host-aware hook templates respecting per-client differences (Claude `PreToolUse`, Antigravity `call_mcp_tool|run_command`, Codex `/hooks` trust notice, Gemini CLI skill-only warning) while enforcing ALL core safety rules inside `$MCP` and `src/adapters/`.
-   - Create `rules/AGENTS.md` (plain MD, `<=6,000B`) + 9 rules (`<=24,000B`, total `alwaysOn <= 6,000` CJK-weighted tokens), 11 skills under `skills/`, and 5 SoD agents under `agents/`.
-4. **Verify Governance Audit**:
-   - Run `npm run governance:audit` and persist Phase 4 via `node "<SKILL_DIR>/scripts/state-machine.mjs" save --workspace "<W>" --phase 4`.
+## Sub-Phase 4.1 — Platform, Domain Core & Ops Modules
+1. Implement `$P/src/platform/`: `workspace-locator`, `path-unicode`, `font-resolver`, `magick-resolver`, `gui-operator`, `client-detector`, `scheduler-installer` (Win `InteractiveToken`, macOS `launchd` `PATH`, Linux `linger`+`systemd-inhibit`), `browser-profile-binder`.
+2. Implement `$P/src/domain/`: `schemas` (loading canonical Draft 2020-12 schemas), `governance-resolver`, `fact-crosscheck`, `compliance-guard` (with `templates/legal-lexicon.ko.json`), `human-error-catalog` (`>=20` KR codes), `idea-incubator`, `angle-selector`, `intent-mapper`, `meaning-synthesizer`, `hook-architect`, `narrative-arc`, `prosody-ai-linter`, `creator-memory` (cross-account + `draft_list` dedup), `reflection-evolver`, `cas-state`, `preflight-linter`, `decision-value`, `untrusted-envelope` (closing-tag escape + nonce), `receipt-validator`.
+3. Implement all 8 `$P/src/ops/` modules (`report-generator`, `trend-radar`, `content-decay-auditor`, `cluster-hygiene`, `monetization-advisor`, `community-digest`, `competitor-radar`, `ops-health-auditor`).
+4. Save checkpoint: `node "<SKILL_DIR>/scripts/state-machine.mjs" save --workspace "<W>" --phase 4.1`.
+
+## Sub-Phase 4.2 — Adapters, Media, Runtime, Hooks, MCP Server & `npm run build`
+1. Implement `$P/src/ingest/`, `$P/src/adapters/` (`control-plane`, `google-workspace` with Docs tab capability negotiation, `local-office` with `pending-board-patch.json` CAS replay, `notify` reading untracked `$W/.runtime/notify-secrets.json`, `datalab` with `passMinutes` fallback & bounded `180s` confirm poll), `$P/src/media/` (`exifr`, 2-tier `privacy-blur-guard`, portrait pillarbox, headless Chromium/resvg Korean infographics, P1 HMAC-signed probe), `$P/src/runtime/` (`cycle-runner` reading `headless-runner.json`, `preflight-wake-check` with mandatory `PAUSE_ALL` board pull + browser profile auto-launch, `recover-pending`), `$P/src/migrations/`, `$P/src/hooks/policy-hooks.ts`, `$P/src/mcp/blog-runtime-server.ts` (`@modelcontextprotocol/sdk`, `stdio` + `127.0.0.1` HTTP + optional Tier-B `$DL` proxy), and `$P/src/cli/`.
+2. **Pass `npm run build` FIRST**: compile TypeScript (`strict: true`, `NodeNext`) to `$P/dist/` and verify 0 compiler errors before assembling bundle metadata.
+3. Save checkpoint: `node "<SKILL_DIR>/scripts/state-machine.mjs" save --workspace "<W>" --phase 4.2`.
+
+## Sub-Phase 4.3 — Installable Plugin Bundle Assembly & Governance Audit
+1. Create `assets/logo.svg` (`128+`, transparent, 10% pad), `templates/legal-lexicon.ko.json`, `templates/profile.schema.json`, `templates/USER_GUIDE.md` (use verified OS CJK fonts by default; `assets/fonts/` and `assets/audio/` remain optional so builds never stall on external binaries).
+2. Create `plugin.json` (`name="datalab-blog-autopilot"`, allowed top-level fields only, 3 natural Korean `suggestedPrompts`), `.claude-plugin/{plugin.json, marketplace.json}`, `.codex-plugin/plugin.json` (`skills: "./skills/"` + `interface.defaultPrompt`), `gemini-extension.json` (`contextFileName: "GEMINI.md"`) + `GEMINI.md`, `mcp_config.json` (`$MCP`), active CWD-independent `hooks.json` + `hooks/policy-hook-entry.mjs` (`pathToFileURL(realpathSync(p))` -> `dist/hooks/policy-hooks.js`), and non-secret `governance.json` conforming to [governance.schema.json](../schemas/governance.schema.json).
+3. Emit host-aware Tier-A/Tier-B hook configs and create `rules/AGENTS.md` (plain MD, `<=6,000B`) + 9 rules (`<=24,000B`, total `alwaysOn <= 6,000` CJK-weighted tokens), 11 skills under `skills/`, and 5 SoD agents under `agents/`.
+4. Run `npm run governance:audit`, save `4.3`, and finalize Phase 4 via `node "<SKILL_DIR>/scripts/state-machine.mjs" save --workspace "<W>" --phase 4`.

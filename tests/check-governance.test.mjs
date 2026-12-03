@@ -22,6 +22,7 @@ describe("check-governance 5-pillar invariants", () => {
         "package.json",
         "AGENTS.md",
         "CLAUDE.md",
+        "GEMINI.md",
         "README.md",
         "CODE_OF_CONDUCT.md",
         "CONTRIBUTING.md",

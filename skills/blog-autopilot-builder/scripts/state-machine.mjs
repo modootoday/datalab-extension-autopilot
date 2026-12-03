@@ -1,11 +1,13 @@
 #!/usr/bin/env node
-import { randomUUID } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { existsSync, readFileSync } from "node:fs";
+import { homedir } from "node:os";
+import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { WORKSPACE_POINTER_FILE, atomicWriteJson } from "./lib/probe-helpers.mjs";
 
 export const STATE_REL_PATH = ".runtime/bootstrap-state.json";
-export const VALID_PHASES = [0, 1, 2, 3, 4, 5, 5.5, 6];
+export const VALID_PHASES = [0, 1, 2, 3, 4.1, 4.2, 4.3, 4, 5, 5.5, 6];
+const PHASE4_SUBS = new Set([4.1, 4.2, 4.3]);
 const CHECKPOINT_KEYS = new Set(["confirm1", "confirm2", "confirm3"]);
 const SAVE_FLAGS = new Set(["--workspace", "--phase", "--key", "--json", "--live-mode", "--handoff"]);
 const SIMPLE_FLAGS = new Set(["--workspace"]);
@@ -40,17 +42,24 @@ export function createInitialState(workspaceRoot) {
   };
 }
 
-/**
- * Resolve state file path for a workspace root.
- * @param {string} workspaceRoot
- */
 export function stateFilePath(workspaceRoot) {
   return join(assertWorkspace(workspaceRoot), STATE_REL_PATH);
 }
 
 /**
+ * Persist home-dir workspace pointer so custom $W paths are auto-rediscovered on resume.
+ * @param {string} workspaceRoot
+ * @param {string} [homeDir]
+ */
+export function writeWorkspacePointer(workspaceRoot, homeDir = homedir()) {
+  const root = assertWorkspace(workspaceRoot);
+  const pointer = { schemaVersion: 1, workspaceRoot: root, updatedAt: new Date().toISOString() };
+  atomicWriteJson(join(resolve(homeDir), WORKSPACE_POINTER_FILE), pointer);
+  return pointer;
+}
+
+/**
  * Read persisted bootstrap state, returning null if absent.
- * Strips optional UTF-8 BOM and rejects corrupt JSON, missing schema fields, or invalid checkpoints.
  * @param {string} workspaceRoot
  */
 export function readBootstrapState(workspaceRoot) {
@@ -84,22 +93,18 @@ export function readBootstrapState(workspaceRoot) {
 }
 
 /**
- * Atomically persist bootstrap state via unique temp file + rename.
+ * Atomically persist bootstrap state via unique temp file + Windows-safe rename retry.
  * @param {string} workspaceRoot
  * @param {Record<string, any>} state
  */
 export function writeBootstrapState(workspaceRoot, state) {
-  const file = stateFilePath(workspaceRoot);
-  mkdirSync(dirname(file), { recursive: true });
   const next = { ...state, updatedAt: new Date().toISOString() };
-  const tmp = `${file}.${process.pid}.${randomUUID()}.tmp`;
-  writeFileSync(tmp, `${JSON.stringify(next, null, 2)}\n`, "utf8");
-  renameSync(tmp, file);
+  atomicWriteJson(stateFilePath(workspaceRoot), next);
   return next;
 }
 
 /**
- * Merge a checkpoint decision or phase completion into persisted state.
+ * Merge a checkpoint decision or phase/sub-phase completion into persisted state.
  * @param {string} workspaceRoot
  * @param {{ phase?: number, key?: string, value?: any, liveMode?: string, handoffState?: any }} patch
  */
@@ -134,13 +139,15 @@ export function updateBootstrapState(workspaceRoot, patch) {
 }
 
 /**
- * Compute next phase to resume based on completed phases.
+ * Compute next phase (or Phase 4 sub-phase 4.1..4.3) to resume.
+ * Backward compatible: completing phase 4 satisfies 4.1, 4.2, and 4.3.
  * @param {Record<string, any> | null} state
  */
 export function nextResumePhase(state) {
   if (!state) return 0;
   const done = new Set(state.completedPhases ?? []);
   for (const p of VALID_PHASES) {
+    if (done.has(4) && PHASE4_SUBS.has(p)) continue;
     if (!done.has(p)) return p;
   }
   return "DONE";
@@ -181,14 +188,13 @@ function parseJsonObjectFlag(name, raw) {
 
 function runCli() {
   const [cmd, ...rest] = process.argv.slice(2);
-  if (!cmd || !["status", "init", "save"].includes(cmd)) {
+  if (!cmd || !["status", "init", "save", "pointer"].includes(cmd)) {
     throw new Error(
-      "Usage: node state-machine.mjs <status|init|save> --workspace <W> [--phase N] [--key confirm1|2|3 --json '<obj>'] [--handoff '<obj>'] [--live-mode <mode>]",
+      "Usage: node state-machine.mjs <status|init|save|pointer> --workspace <W> [--phase N] [--key confirm1|2|3 --json '<obj>'] [--handoff '<obj>'] [--live-mode <mode>]",
     );
   }
   const flags = parseCliFlags(rest, cmd === "save" ? SAVE_FLAGS : SIMPLE_FLAGS);
-  const ws = flags.get("--workspace");
-  assertWorkspace(ws);
+  const ws = assertWorkspace(flags.get("--workspace"));
 
   if (cmd === "status") {
     const state = readBootstrapState(ws);
@@ -200,7 +206,11 @@ function runCli() {
     console.log(JSON.stringify({ initialized: true, state }, null, 2));
     return;
   }
-
+  if (cmd === "pointer") {
+    const pointer = writeWorkspacePointer(ws);
+    console.log(JSON.stringify({ saved: true, pointer }, null, 2));
+    return;
+  }
   let phase;
   if (flags.has("--phase")) {
     const raw = flags.get("--phase") ?? "";

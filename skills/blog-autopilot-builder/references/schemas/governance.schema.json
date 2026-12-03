@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://autopilot.datalab.tools/schemas/governance.schema.json",
+  "title": "Generated Plugin Governance Configuration ($P/governance.json)",
+  "description": "Git-tracked non-secret governance policy inside $P. Webhook URLs and bot tokens MUST live in untracked $W/.runtime/notify-secrets.json.",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "permanentDenials",
+    "hostHookMatrix",
+    "egressPolicy",
+    "executionLimits",
+    "notifyConfigRef"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "permanentDenials": {
+      "type": "array",
+      "minItems": 6,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "naver_publish",
+          "naver_scheduled_publish",
+          "naver_post_delete",
+          "naver_social_auto_submit",
+          "sns_public_upload",
+          "paid_ad_spend_or_checkout",
+          "google_delete_or_broad_share",
+          "naver_cookie_storage",
+          "unverified_self_purchase_claim"
+        ]
+      }
+    },
+    "hostHookMatrix": {
+      "type": "object",
+      "required": ["tierA", "tierB"],
+      "properties": {
+        "tierA": {
+          "type": "array",
+          "description": "Hosts with verified PreToolUse hook enforcement",
+          "items": { "type": "string" }
+        },
+        "tierB": {
+          "type": "object",
+          "required": ["hosts", "enforcementMode"],
+          "properties": {
+            "hosts": { "type": "array", "items": { "type": "string" } },
+            "enforcementMode": { "enum": ["mcp_proxy_only", "read_prep_manual_confirm"] }
+          }
+        }
+      }
+    },
+    "egressPolicy": {
+      "type": "object",
+      "required": ["allowedWebhookHosts", "denyInlineNetworkScripts"],
+      "properties": {
+        "allowedWebhookHosts": {
+          "type": "array",
+          "description": "Hostnames only (never include secret path segments or tokens)",
+          "items": { "type": "string", "pattern": "^[a-z0-9.-]+$" }
+        },
+        "denyInlineNetworkScripts": { "const": true }
+      }
+    },
+    "executionLimits": {
+      "type": "object",
+      "required": ["maxRetries", "pollTimeoutSec", "runTimeoutSec", "maxTurns"],
+      "properties": {
+        "maxRetries": { "type": "integer", "minimum": 1, "maximum": 3 },
+        "pollTimeoutSec": { "type": "integer", "minimum": 30, "maximum": 300 },
+        "runTimeoutSec": { "type": "integer", "minimum": 120, "maximum": 1800 },
+        "maxTurns": { "type": "integer", "minimum": 5, "maximum": 40 }
+      }
+    },
+    "notifyConfigRef": {
+      "const": ".runtime/notify-secrets.json",
+      "description": "Relative path under $W (outside Git-tracked $P) holding actual webhook URLs and bot tokens."
+    }
+  }
+}

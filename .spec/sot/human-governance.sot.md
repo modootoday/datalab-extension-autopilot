@@ -3,7 +3,7 @@ id: sot:root/human-governance
 title: "Human Governance: HITL Authority, Safety Gates and Ownership"
 status: active
 created: 2026-12-02T10:59:08Z
-updated: 2026-12-02T11:00:00Z
+updated: 2026-12-03T02:48:00Z
 verify:
   - npm run check:governance
 rel:
@@ -36,7 +36,7 @@ This builder and every runtime plugin it generates enforce non-negotiable human 
 - **No Unconsented Credential or Host-Config Mutation**: Never read, log, or commit Naver cookies (`NID_AUT`/`NID_SES`), OAuth tokens, or API keys. Never silently overwrite AI client configs (`~/.claude.json`, `~/.gemini/config/mcp_config.json`, `~/.codex/config.toml`) without `.bak` backup, atomic merge, and explicit user consent; NEVER hand-edit Antigravity's `config.json`.
 
 ### 3. Korean-First Clarity & Security Disclosure
-- All end-user prompts, interviews (`references/interviews.ko.md`), error translations (`15+` human error codes), and generated guides MUST use natural, jargon-minimized Korean so non-developers can operate and recover safely.
+- All end-user prompts, interviews (`references/interviews.ko.md`), error translations (`20+` human error codes incl. `recover:pending`), and generated guides MUST use natural, jargon-minimized Korean so non-developers can operate and recover safely.
 - Security vulnerabilities MUST be reported privately via `SECURITY.md` channels rather than public issues.
 
 ## Why

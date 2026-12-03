@@ -1,38 +1,18 @@
 #!/usr/bin/env node
-import { existsSync, lstatSync, readdirSync, readFileSync, realpathSync } from "node:fs";
-import { isAbsolute, join, relative, resolve } from "node:path";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-
-const ALLOWED_PLUGIN_FIELDS = new Set([
-  "$schema", "name", "displayName", "version", "description", "logo",
-  "suggestedPrompts", "author", "homepage", "repository", "license", "keywords",
-]);
-const FORBIDDEN_PERSONAL_ENTRIES = [
-  "drafts", "board", "profiles", "reports", "backups", ".runtime", ".datalab-workspace.local.json", ".env",
-];
-const REQUIRED_PLUGIN_FILES = [
-  "plugin.json", ".claude-plugin/plugin.json", ".codex-plugin/plugin.json", "mcp_config.json", "hooks.json", "governance.json",
-  "hooks/policy-hook-entry.mjs", "rules/AGENTS.md", "docs/INSTALL_GUIDE.md",
-  "docs/TROUBLESHOOTING.md", "docs/ROLLBACK_GUIDE.md", "assets/logo.svg", "spec.toml",
-];
-const SECRET_RES = [
-  /\bNID_AUT\s*[:=]\s*["']?[A-Za-z0-9+/=]{12,}/,
-  /\bNID_SES\s*[:=]\s*["']?[A-Za-z0-9+/=]{12,}/,
-  /\bgh[pousr]_[A-Za-z0-9]{20,}\b/,
-  /\bsk-[A-Za-z0-9_-]{24,}\b/,
-  /-----BEGIN [A-Z ]*PRIVATE KEY-----/,
-];
-const SCAN_EXT_RE = /\.(md|json|mjs|js|ts|yml|yaml|toml|sh|ps1|svg|txt)$/i;
-const MAX_SCAN_DEPTH = 32;
-const stripBom = (s) => s.replace(/^\uFEFF/, "");
-
-function safeLstat(absPath) {
-  try {
-    return lstatSync(absPath);
-  } catch {
-    return null;
-  }
-}
+import {
+  FORBIDDEN_PERSONAL_ENTRIES,
+  REQUIRED_PLUGIN_DIRS,
+  REQUIRED_PLUGIN_FILES,
+  REQUIRED_WORKSPACE_DIRS,
+  checkManifestsAndConfigs,
+  hasCompiledJs,
+  safeLstat,
+  scanPluginSecrets,
+  stripBom,
+} from "./lib/audit-checks.mjs";
 
 /**
  * Estimate CJK-weighted tokens: ceil(asciiBytes/4 + nonAsciiChars*1.3).
@@ -54,7 +34,13 @@ export function estimateCjkTokens(text) {
  */
 export function auditGeneratedWorkspace(workspaceRoot) {
   if (typeof workspaceRoot !== "string" || !workspaceRoot.trim()) {
-    return { ok: false, workspaceRoot: "", pluginRoot: "", metrics: { skills: 0, agents: 0, rules: 0, alwaysOnRules: 0, alwaysOnTokens: 0 }, errors: ["Workspace path must be non-empty"] };
+    return {
+      ok: false,
+      workspaceRoot: "",
+      pluginRoot: "",
+      metrics: { skills: 0, agents: 0, rules: 0, alwaysOnRules: 0, alwaysOnTokens: 0 },
+      errors: ["Workspace path must be non-empty"],
+    };
   }
   const wRoot = resolve(workspaceRoot);
   const pRoot = join(wRoot, "plugins", "datalab-blog-autopilot");
@@ -65,6 +51,19 @@ export function auditGeneratedWorkspace(workspaceRoot) {
     return { ok: false, workspaceRoot: wRoot, pluginRoot: pRoot, metrics, errors: [`Missing plugin bundle: ${pRoot}`] };
   }
 
+  for (const wDir of REQUIRED_WORKSPACE_DIRS) {
+    if (!safeLstat(join(wRoot, wDir))?.isDirectory()) {
+      errors.push(`Missing required workspace directory in $W: ${wDir}/`);
+    }
+  }
+  for (const pDir of REQUIRED_PLUGIN_DIRS) {
+    if (!safeLstat(join(pRoot, pDir))?.isDirectory()) {
+      errors.push(`Missing required directory in $P: ${pDir}/`);
+    }
+  }
+  if (safeLstat(join(pRoot, "dist"))?.isDirectory() && !hasCompiledJs(join(pRoot, "dist"))) {
+    errors.push("$P/dist/ must contain compiled JavaScript output (run npm run build first)");
+  }
   for (const rel of REQUIRED_PLUGIN_FILES) {
     const st = safeLstat(join(pRoot, rel));
     if (!st || !st.isFile()) errors.push(`Missing required file in $P: ${rel}`);
@@ -81,67 +80,6 @@ export function auditGeneratedWorkspace(workspaceRoot) {
   scanPluginSecrets(pRoot, errors, 0);
 
   return { ok: errors.length === 0, workspaceRoot: wRoot, pluginRoot: pRoot, metrics, errors };
-}
-
-function readJsonStrict(absPath, label, errors) {
-  const st = safeLstat(absPath);
-  if (!st || !st.isFile()) return null;
-  try {
-    const parsed = JSON.parse(stripBom(readFileSync(absPath, "utf8")));
-    if (parsed === null || typeof parsed !== "object" || Array.isArray(parsed)) {
-      errors.push(`${label} must be a JSON object`);
-      return null;
-    }
-    return parsed;
-  } catch (err) {
-    errors.push(`Invalid JSON in ${label}: ${err.message}`);
-    return null;
-  }
-}
-
-function checkManifestsAndConfigs(pRoot, errors) {
-  const plugin = readJsonStrict(join(pRoot, "plugin.json"), "$P/plugin.json", errors);
-  if (plugin) {
-    if (plugin.name !== "datalab-blog-autopilot") {
-      errors.push(`$P/plugin.json name must be "datalab-blog-autopilot" (got "${plugin.name}")`);
-    }
-    if (!/^\d+\.\d+\.\d+$/.test(String(plugin.version ?? ""))) {
-      errors.push(`$P/plugin.json requires SemVer version (got "${plugin.version ?? ""}")`);
-    }
-    const logoStr = typeof plugin.logo === "string" ? plugin.logo.trim() : "";
-    const logoUnsafe = !logoStr || isAbsolute(logoStr) || /^[A-Za-z]:/.test(logoStr) || logoStr.startsWith("\\\\");
-    const logoAbs = logoUnsafe ? "" : resolve(pRoot, logoStr);
-    const logoRel = logoAbs ? relative(pRoot, logoAbs).replace(/\\/g, "/") : "";
-    let logoRealOk = false;
-    if (!logoUnsafe && safeLstat(logoAbs)?.isFile()) {
-      try {
-        const realRel = relative(realpathSync(pRoot), realpathSync(logoAbs)).replace(/\\/g, "/");
-        logoRealOk = Boolean(realRel) && !realRel.startsWith("..") && !isAbsolute(realRel) && !/^[A-Za-z]:/.test(realRel);
-      } catch {}
-    }
-    if (logoUnsafe || !logoRel || logoRel.startsWith("..") || isAbsolute(logoRel) || /^[A-Za-z]:/.test(logoRel) || !logoRealOk) {
-      errors.push(`$P/plugin.json requires valid in-bundle logo file (got "${plugin.logo ?? ""}")`);
-    }
-    const prompts = plugin.suggestedPrompts;
-    if (!Array.isArray(prompts) || prompts.length < 1 || prompts.length > 3 || prompts.some((s) => typeof s !== "string" || !s.trim())) {
-      errors.push("$P/plugin.json requires suggestedPrompts array (1..3 non-empty items)");
-    }
-    for (const key of Object.keys(plugin)) {
-      if (!ALLOWED_PLUGIN_FIELDS.has(key)) errors.push(`Disallowed top-level field in $P/plugin.json: ${key}`);
-    }
-  }
-  for (const rel of [".claude-plugin/plugin.json", ".codex-plugin/plugin.json"]) {
-    const manifest = readJsonStrict(join(pRoot, rel), `$P/${rel}`, errors);
-    if (manifest && manifest.name !== "datalab-blog-autopilot") errors.push(`$P/${rel} name must be "datalab-blog-autopilot"`);
-  }
-  const mcp = readJsonStrict(join(pRoot, "mcp_config.json"), "$P/mcp_config.json", errors);
-  if (mcp && (!mcp.mcpServers || typeof mcp.mcpServers !== "object" || Array.isArray(mcp.mcpServers) || Object.keys(mcp.mcpServers).length === 0)) {
-    errors.push("$P/mcp_config.json must declare non-empty mcpServers object");
-  }
-  const hooks = readJsonStrict(join(pRoot, "hooks.json"), "$P/hooks.json", errors);
-  if (hooks && Object.keys(hooks).length === 0) errors.push("$P/hooks.json must not be empty {}");
-  const gov = readJsonStrict(join(pRoot, "governance.json"), "$P/governance.json", errors);
-  if (gov && Object.keys(gov).length === 0) errors.push("$P/governance.json must not be empty {}");
 }
 
 function checkRulesAndBudgets(pRoot, metrics, errors) {
@@ -197,29 +135,6 @@ function checkCollections(pRoot, metrics, errors) {
     metrics.agents = readdirSync(agentsDir, { withFileTypes: true }).filter((d) => d.isFile() && d.name.endsWith(".md")).length;
   }
   if (metrics.agents < 5) errors.push(`Expected >=5 SoD agents in $P/agents/ (found ${metrics.agents})`);
-}
-
-function scanPluginSecrets(dir, errors, depth) {
-  if (!safeLstat(dir)?.isDirectory()) return;
-  if (depth > MAX_SCAN_DEPTH) {
-    errors.push(`Directory nesting exceeds max depth (${MAX_SCAN_DEPTH}) during secret scan: ${dir}`);
-    return;
-  }
-  for (const entry of readdirSync(dir, { withFileTypes: true })) {
-    if (["node_modules", ".git", "dist"].includes(entry.name)) continue;
-    const abs = join(dir, entry.name);
-    if (entry.isSymbolicLink()) {
-      errors.push(`Symbolic link forbidden inside $P: ${abs}`);
-      continue;
-    }
-    if (entry.isDirectory()) scanPluginSecrets(abs, errors, depth + 1);
-    else if (entry.isFile() && (SCAN_EXT_RE.test(entry.name) || entry.name.startsWith(".env"))) {
-      const txt = readFileSync(abs, "utf8");
-      for (const re of SECRET_RES) {
-        if (re.test(txt)) errors.push(`Secret pattern detected in ${abs}`);
-      }
-    }
-  }
 }
 
 function parseWorkspaceArg(args) {

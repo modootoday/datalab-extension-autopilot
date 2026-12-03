@@ -6,7 +6,7 @@ Load alongside: [board-office-docs.md](../contracts/board-office-docs.md), [targ
 
 1. **Generate 3 Korean User Docs (`npm run help:generate`)**:
    - `$P/docs/INSTALL_GUIDE.md` (3-OS Day-0, proxy/TCC/firewall, per-client auto-install, PC migration)
-   - `$P/docs/TROUBLESHOOTING.md` (15+ Korean error table, Day-1 30s card, 15 recipes)
+   - `$P/docs/TROUBLESHOOTING.md` (20+ Korean error table, Day-1 30s card, 15 recipes, `recover:pending` guide)
    - `$KH` (Google Docs or `$W/docs/USER_GUIDE.docx` + template `USER_GUIDE.md`, 9 sections incl. weekly/monthly rhythm, 15–30m+ publish safety, 3,300 KRW pass, KFTC/YMYL, P0/P1 media, push setup, rollback/backup, `onboard`)
 2. **Deterministic Final Audit & Initial Tag**:
    - Run `node "<SKILL_DIR>/scripts/audit-dod.mjs" --workspace "<W>"` and `npm run secret:scan` (both MUST exit `0`).

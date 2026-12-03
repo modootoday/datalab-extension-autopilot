@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://autopilot.datalab.tools/schemas/locks.schema.json",
+  "title": "Runtime Locks, Pending Ops, Pause State & Signed Engine Probe Schemas",
+  "$defs": {
+    "hostSmarteditorLock": {
+      "type": "object",
+      "required": ["schemaVersion", "pid", "runId", "blogId", "acquiredAt", "heartbeatAt", "ttlMs"],
+      "properties": {
+        "schemaVersion": { "const": 1 },
+        "pid": { "type": "integer", "minimum": 1 },
+        "runId": { "type": "string", "minLength": 1 },
+        "blogId": { "type": "string", "minLength": 1 },
+        "acquiredAt": { "type": "string", "format": "date-time" },
+        "heartbeatAt": { "type": "string", "format": "date-time" },
+        "ttlMs": { "const": 120000 }
+      }
+    },
+    "controllerLock": {
+      "type": "object",
+      "required": ["schemaVersion", "runId", "lease", "sessionId", "blogId", "browserId", "tabId", "expectedRevision", "heartbeatAt"],
+      "properties": {
+        "schemaVersion": { "const": 1 },
+        "runId": { "type": "string", "minLength": 1 },
+        "lease": { "type": "string", "minLength": 1 },
+        "sessionId": { "type": "string", "minLength": 1 },
+        "blogId": { "type": "string", "minLength": 1 },
+        "browserId": { "type": "string" },
+        "tabId": { "type": ["string", "integer", "null"] },
+        "expectedRevision": { "type": ["string", "integer", "null"] },
+        "heartbeatAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "pendingOps": {
+      "type": "object",
+      "required": ["schemaVersion", "runId", "blogId", "pendingOperations", "reconcileStatus", "updatedAt"],
+      "properties": {
+        "schemaVersion": { "const": 1 },
+        "runId": { "type": "string", "minLength": 1 },
+        "blogId": { "type": "string", "minLength": 1 },
+        "draftId": { "type": ["string", "null"] },
+        "lastKnownRevision": { "type": ["string", "integer", "null"] },
+        "pendingOperations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["operationId", "kind", "status", "startedAt"],
+            "properties": {
+              "operationId": { "type": "string" },
+              "kind": { "type": "string" },
+              "status": { "enum": ["intent", "committed", "reconciled", "aborted"] },
+              "startedAt": { "type": "string", "format": "date-time" }
+            }
+          }
+        },
+        "reconcileStatus": { "enum": ["clean", "needs_reconcile", "reconciled", "manual_review_required"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "pauseAll": {
+      "type": "object",
+      "required": ["schemaVersion", "paused", "source", "syncedFromBoardAt", "updatedAt"],
+      "properties": {
+        "schemaVersion": { "const": 1 },
+        "paused": { "type": "boolean" },
+        "source": { "enum": ["cli", "google_sheet", "local_xlsx", "fail_closed_board_unreachable"] },
+        "syncedFromBoardAt": { "type": ["string", "null"], "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "engineProbe": {
+      "type": "object",
+      "required": ["schemaVersion", "reason", "issuedAt", "expiresAt", "hmacSha256"],
+      "properties": {
+        "schemaVersion": { "const": 1 },
+        "reason": {
+          "enum": ["MISSING_LOCAL_BINARY", "SANDBOX_RESTRICTED", "DATALAB_ONLY_FEATURE", "USER_EXPLICIT_EDITOR"]
+        },
+        "issuedAt": { "type": "string", "format": "date-time" },
+        "expiresAt": { "type": "string", "format": "date-time" },
+        "hmacSha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+      }
+    }
+  }
+}

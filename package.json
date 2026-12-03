@@ -35,6 +35,8 @@
     ".codex-plugin",
     ".agents",
     "gemini-extension.json",
+    "GEMINI.md",
+    "AGENTS.md",
     "assets",
     "skills",
     "README.md",

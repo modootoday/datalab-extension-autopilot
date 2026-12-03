@@ -146,6 +146,12 @@ function validateVersionedManifest(rootDir, rel, data, version, errors) {
       }
     }
   }
+  if (rel === "gemini-extension.json" && data.contextFileName !== undefined) {
+    const ctxAbs = isInsideRoot(rootDir, data.contextFileName) ? resolve(rootDir, data.contextFileName) : "";
+    if (!ctxAbs || !isRegularFile(ctxAbs) || !isRealPathInside(rootDir, ctxAbs)) {
+      errors.push(`${rel} contextFileName file not found inside repo: ${data.contextFileName ?? ""}`);
+    }
+  }
 }
 
 function validateMarketplaceEntries(rootDir, rel, mp, version, kind, errors) {

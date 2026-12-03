@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://autopilot.datalab.tools/schemas/headless-runner.schema.json",
+  "title": "Headless Scheduled Runner Profile ($W/.runtime/headless-runner.json)",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "runnerType",
+    "authMode",
+    "maxTurns",
+    "timeoutSec",
+    "maxRetries",
+    "backoffSec",
+    "browserRecovery",
+    "strictPauseSync"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "runnerType": {
+      "enum": ["claude-cli", "codex-cli", "gemini-cli", "agy-automation", "desktop-manual-only"]
+    },
+    "command": { "type": ["string", "null"] },
+    "nonInteractiveArgs": { "type": "array", "items": { "type": "string" } },
+    "mcpConfigFlag": { "type": ["string", "null"] },
+    "authMode": {
+      "enum": ["cli_subscription_session", "api_key_env", "agy_sidecar", "interactive_desktop_only"]
+    },
+    "meteringMode": {
+      "enum": ["api_token_priced", "subscription_run_quota"]
+    },
+    "maxTurns": { "type": "integer", "minimum": 5, "maximum": 40 },
+    "timeoutSec": { "type": "integer", "minimum": 120, "maximum": 1800 },
+    "maxRetries": { "type": "integer", "minimum": 0, "maximum": 3 },
+    "backoffSec": { "type": "integer", "minimum": 15, "maximum": 600 },
+    "browserRecovery": {
+      "type": "object",
+      "required": ["autoLaunchProfile", "waitReadySec"],
+      "properties": {
+        "autoLaunchProfile": { "type": "boolean" },
+        "browserBinary": { "type": ["string", "null"] },
+        "profileDirectory": { "type": ["string", "null"] },
+        "waitReadySec": { "type": "integer", "minimum": 5, "maximum": 60 }
+      }
+    },
+    "strictPauseSync": { "type": "boolean" },
+    "desktopOnlyFallback": { "const": "LOGIN_CATCHUP_INTERACTIVE" }
+  }
+}

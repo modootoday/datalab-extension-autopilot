@@ -14,13 +14,13 @@ R1["control-plane-router.ts: google-workspace vs local-office-fallback"]
 R2["Google Adapter: Connector 1st -> googleapis/CLI | CAS | Tab Split | activeMachineId"]
 R3["Cross-OS Office: exceljs | docx-xml | soffice | LockDetector"]
 R4["Platform: $W Cloud-Avoid+Shortcut | Client Installer | Scheduler | Binder | NFC+ASCII Stage | GUI"]
-H1["Policy Guard: 6 Hooks + $MCP Dual Guard | stdio + 127.0.0.1 HTTP | prompts+resources"]
-H2["Governance: Remote skills or L0-local-baseline + $P rules/skills + budget/usage"]
+H1["Policy Guard: 6 Hooks + Tier-A/B Parity | $MCP stdio + 127.0.0.1 HTTP | prompts+resources"]
+H2["Governance: L0 + $P governance.json(no secrets) + .runtime/notify-secrets.json + budget"]
 H3["SoD Agents: controller | researcher | media-producer | reviewer | computer-use-operator"]
-M1["$MCP: 2-tier lock | weekly-queue | engine-router | linters | error-catalog"]
-M2["Domain Core: fact-crosscheck | 7 cognitive modules | KFTC/YMYL/privacy | untrusted-envelope"]
-M3["Full-Ops Engine: src/ops/ 8 domains + cycle-runner.ts"]
-E0["Media P0 Local Forced: FFmpeg | ImageMagick v6/v7 | CJK fonts | privacy blur"]
+M1["$MCP: 2-tier lock | recover:pending | weekly-queue | engine-router | linters | error-catalog"]
+M2["Domain Core: escaped untrusted_source | fact-crosscheck | 7 cognitive | KFTC/YMYL/privacy"]
+M3["Full-Ops Engine: src/ops/ 8 domains + cycle-runner(headless-runner.json)"]
+E0["Media P0 Local Forced: FFmpeg | ImageMagick v6/v7 | exifr | Chromium/resvg | 2-tier blur"]
 E1["Media P1 Fallback: $DL photo/video/timeline + signed .runtime/engine-probe.json"]
 E2["Tier 1 Connector: $DL 19 Groups Dynamic | Multi-Account | Serial SmartEditor"]
 E3["Tier 2 Local CLI/SDK -> Tier 3 Consented Cross-OS GUI Last Resort"]
@@ -49,7 +49,7 @@ participant DL as Datalab_SmartEditor
 participant R as Reviewer
 participant CP as Board_Docs_Alerts
 participant U as Human
-T->>C: PAUSE_ALL=false -> preflight-wake-check(browser/sidepanel/login/pass/binding)
+T->>C: Pull Board PAUSE_ALL=false -> preflight-wake-check(auto-launch browser/sidepanel/login/pass/binding)
 C->>DL: blog lock -> DataLab demand/gap/AI-briefing-delta/dedup
 DL-->>C: Topic+KW (below bar -> PIVOT_ANGLE or SKIP_QUOTA_LOW_SIGNAL)
 C->>DL: 2-axis research: AI Web + Naver KiN/Blog/Cafe/News/Place
