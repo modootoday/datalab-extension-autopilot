@@ -4,6 +4,7 @@ import { accessSync, constants, copyFileSync, existsSync, mkdirSync, readdirSync
 import { dirname, posix, win32 } from "node:path";
 
 export const WORKSPACE_POINTER_FILE = ".datalab-autopilot-workspace.json";
+export const HELPER_EXTENSION_ID = "ldoknfkedngbdfgdkeicojmhnojgpdcb";
 const RETRY_CODES = new Set(["EPERM", "EBUSY", "EACCES"]);
 
 export const joinFor = (osName) => (osName === "win32" ? win32.join : posix.join);
@@ -125,6 +126,37 @@ export function readSavedWorkspacePointer(home, osName, io = {}) {
   return null;
 }
 
+function browserBinaryMap(osName, env) {
+  const localAppData = env.LOCALAPPDATA ?? "";
+  if (osName === "win32") {
+    return {
+      chrome: { paths: ["C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe", "C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe", ...(localAppData ? [win32.join(localAppData, "Google\\Chrome\\Application\\chrome.exe")] : [])], cmds: ["google-chrome", "chrome"] },
+      msedge: { paths: ["C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe", "C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe", ...(localAppData ? [win32.join(localAppData, "Microsoft\\Edge\\Application\\msedge.exe")] : [])], cmds: ["microsoft-edge", "msedge"] },
+      whale: { paths: ["C:\\Program Files\\Naver\\Naver Whale\\Application\\whale.exe", "C:\\Program Files (x86)\\Naver\\Naver Whale\\Application\\whale.exe", ...(localAppData ? [win32.join(localAppData, "Naver\\Naver Whale\\Application\\whale.exe")] : [])], cmds: ["naver-whale"] },
+    };
+  }
+  if (osName === "darwin") {
+    return {
+      chrome: { paths: ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"], cmds: ["google-chrome"] },
+      msedge: { paths: ["/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge"], cmds: ["microsoft-edge"] },
+      whale: { paths: ["/Applications/Whale.app/Contents/MacOS/Whale"], cmds: [] },
+    };
+  }
+  return {
+    chrome: { paths: [], cmds: ["google-chrome", "chromium", "chromium-browser", "chrome"] },
+    msedge: { paths: [], cmds: ["microsoft-edge", "msedge"] },
+    whale: { paths: ["/opt/naver/whale/whale"], cmds: ["naver-whale-stable", "naver-whale"] },
+  };
+}
+
+function findBrowserBinaryFor(browser, osName, env, check) {
+  const spec = browserBinaryMap(osName, env)[browser];
+  if (!spec) return null;
+  for (const p of spec.paths) if (check(p)) return p;
+  for (const cmd of spec.cmds) if (findOnPath(cmd, env, osName, check)) return cmd;
+  return null;
+}
+
 /**
  * Probe Chromium browser binary for headless infographic rendering & profile recovery.
  * @param {string} osName
@@ -132,29 +164,9 @@ export function readSavedWorkspacePointer(home, osName, io = {}) {
  * @param {(p: string) => boolean} check
  */
 export function probeBrowserBinary(osName, env, check) {
-  const localAppData = env.LOCALAPPDATA ?? "";
-  const candidates =
-    osName === "win32"
-      ? [
-          "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
-          "C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe",
-          ...(localAppData ? [win32.join(localAppData, "Google\\Chrome\\Application\\chrome.exe")] : []),
-          "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
-          "C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe",
-          ...(localAppData ? [win32.join(localAppData, "Microsoft\\Edge\\Application\\msedge.exe")] : []),
-          "C:\\Program Files\\Naver\\Naver Whale\\Application\\whale.exe",
-          "C:\\Program Files (x86)\\Naver\\Naver Whale\\Application\\whale.exe",
-          ...(localAppData ? [win32.join(localAppData, "Naver\\Naver Whale\\Application\\whale.exe")] : []),
-        ]
-      : osName === "darwin"
-        ? [
-            "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
-            "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge",
-            "/Applications/Whale.app/Contents/MacOS/Whale",
-          ]
-        : ["/opt/naver/whale/whale"];
-  for (const p of candidates) {
-    if (check(p)) return p;
+  const map = browserBinaryMap(osName, env);
+  for (const key of ["chrome", "msedge", "whale"]) {
+    for (const p of map[key].paths) if (check(p)) return p;
   }
   for (const bin of ["google-chrome", "chromium", "chromium-browser", "microsoft-edge", "msedge", "chrome", "naver-whale-stable", "naver-whale"]) {
     if (findOnPath(bin, env, osName, check)) return bin;
@@ -163,7 +175,7 @@ export function probeBrowserBinary(osName, env, check) {
 }
 
 /**
- * Enumerate existing Chromium/Edge/Whale profile directories for isolated multi-account binding.
+ * Enumerate existing Chromium/Edge/Whale profiles plus DataLab Helper extension presence.
  * @param {string} osName
  * @param {string} home
  * @param {Record<string, string | undefined>} env
@@ -196,7 +208,10 @@ export function probeBrowserProfiles(osName, home, env, check, listDir = safeLis
   for (const { browser, userDataDir } of roots) {
     if (!check(userDataDir)) continue;
     const profiles = listDir(userDataDir).filter((name) => /^(?:Default|Profile \d+)$/.test(name)).sort();
-    if (profiles.length > 0) found.push({ browser, userDataDir, profiles });
+    if (profiles.length > 0) {
+      const helperProfiles = profiles.filter((p) => check(join(userDataDir, p, "Extensions", HELPER_EXTENSION_ID)));
+      found.push({ browser, binary: findBrowserBinaryFor(browser, osName, env, check), userDataDir, profiles, helperProfiles });
+    }
   }
   return found;
 }

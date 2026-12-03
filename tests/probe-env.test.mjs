@@ -185,10 +185,20 @@ describe("probe-env cloud avoidance, Windows convert guard, and host detection",
       "win32",
       "C:\\Users\\p2",
       { LOCALAPPDATA: "C:\\Users\\p2\\AppData\\Local" },
-      (p) => p === "C:\\Users\\p2\\AppData\\Local\\Google\\Chrome\\User Data",
-      () => ["Default", "Profile 2", "System Profile"],
+      (p) =>
+        [
+          "C:\\Users\\p2\\AppData\\Local\\Google\\Chrome\\User Data",
+          "C:\\Users\\p2\\AppData\\Local\\Naver\\Naver Whale\\User Data",
+          "C:\\Program Files\\Naver\\Naver Whale\\Application\\whale.exe",
+          "C:\\Users\\p2\\AppData\\Local\\Naver\\Naver Whale\\User Data\\Profile 1\\Extensions\\ldoknfkedngbdfgdkeicojmhnojgpdcb",
+          "C:\\Users\\p2\\AppData\\Local\\Naver\\Naver Whale\\User Data\\Profile 2\\Extensions\\ldoknfkedngbdfgdkeicojmhnojgpdcb",
+        ].includes(p),
+      () => ["Default", "Profile 1", "Profile 2", "System Profile"],
     );
-    assert.deepEqual(profiles, [{ browser: "chrome", userDataDir: "C:\\Users\\p2\\AppData\\Local\\Google\\Chrome\\User Data", profiles: ["Default", "Profile 2"] }]);
+    assert.deepEqual(profiles, [
+      { browser: "chrome", binary: null, userDataDir: "C:\\Users\\p2\\AppData\\Local\\Google\\Chrome\\User Data", profiles: ["Default", "Profile 1", "Profile 2"], helperProfiles: [] },
+      { browser: "whale", binary: "C:\\Program Files\\Naver\\Naver Whale\\Application\\whale.exe", userDataDir: "C:\\Users\\p2\\AppData\\Local\\Naver\\Naver Whale\\User Data", profiles: ["Default", "Profile 1", "Profile 2"], helperProfiles: ["Profile 1", "Profile 2"] },
+    ]);
 
     assert.equal(meetsMinNodeVersion("v20.10.9"), false);
     assert.equal(meetsMinNodeVersion("v20.11.0"), true);

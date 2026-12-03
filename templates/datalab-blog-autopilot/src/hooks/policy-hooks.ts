@@ -67,7 +67,11 @@ export async function runPolicyHookCli(args: string[]): Promise<number> {
   let parsed: { tool_name?: string; toolName?: string } = {};
   if (stdinRes.text.trim()) {
     try {
-      parsed = JSON.parse(stdinRes.text.replace(/^\uFEFF/, "")) as { tool_name?: string; toolName?: string };
+      const raw = JSON.parse(stdinRes.text.replace(/^\uFEFF/, ""));
+      if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
+        return emitDeny(eventName, "CORRUPT_HOOK_INPUT: expected JSON object payload.");
+      }
+      parsed = raw as { tool_name?: string; toolName?: string };
     } catch {
       return emitDeny(eventName, "CORRUPT_HOOK_INPUT: malformed JSON payload.");
     }

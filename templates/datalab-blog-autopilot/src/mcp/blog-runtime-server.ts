@@ -1,6 +1,6 @@
 import { createInterface } from "node:readline";
-import { existsSync, readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { existsSync, readFileSync, realpathSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { evaluatePreToolUse } from "../domain/governance-guard.js";
 import { readPauseFlag, readPendingOpsCount, resolveWorkspaceRoot } from "../platform/workspace-locator.js";
@@ -30,7 +30,7 @@ const CORE_TOOLS = [
  * Handle one JSON-RPC MCP message cleanly without side effects outside $W.
  */
 export function handleMcpRequest(req: JsonRpcRequest, workspaceRoot: string | null): Record<string, unknown> | null {
-  if (req.id === undefined) return null;
+  if (!req || typeof req !== "object" || req.id === undefined) return null;
   const reply = (result: unknown) => ({ jsonrpc: "2.0", id: req.id, result });
 
   switch (req.method) {
@@ -104,6 +104,17 @@ export function startStdioMcpServer(): void {
   });
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+function isDirectEntry(): boolean {
+  if (!process.argv[1]) return false;
+  try {
+    const selfPath = realpathSync(fileURLToPath(import.meta.url));
+    const entryPath = realpathSync(resolve(process.argv[1]));
+    return process.platform === "win32" ? selfPath.toLowerCase() === entryPath.toLowerCase() : selfPath === entryPath;
+  } catch {
+    return false;
+  }
+}
+
+if (isDirectEntry()) {
   startStdioMcpServer();
 }

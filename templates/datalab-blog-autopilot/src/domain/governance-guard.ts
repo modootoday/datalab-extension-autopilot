@@ -23,10 +23,11 @@ const SHELL_TAMPER_RE = new RegExp(
   "i",
 );
 const INLINE_NET_RE =
-  /(?:\b(?:pwsh|powershell)(?:\.exe)?\b[\s\S]*?\s-(?:enc|encodedcommand)\b|\b(?:node(?:\.exe)?\s+(?:-e|--eval)\b|python3?(?:\.exe)?\s+-c\b)[\s\S]*?(?:fetch|urllib|requests|http|https|undici|axios|Invoke-WebRequest|rmSync|unlinkSync|writeFileSync|\.runtime|hooks\.json|governance\.json))/i;
+  /(?:\b(?:pwsh|powershell)(?:\.exe)?\b[\s\S]*?\s-(?:e|enc|encodedcommand)\b|\b(?:node(?:\.exe)?\s+(?:[^\n]*?\s)?(?:-e|--eval)\b|python3?(?:\.exe)?\s+(?:[^\n]*?\s)?-c\b)[\s\S]*?(?:fetch|urllib|requests|http|https|undici|axios|Invoke-WebRequest|rmSync|unlinkSync|writeFileSync|\.runtime|hooks\.json|governance\.json))/i;
 const RAW_EGRESS_RE = /\b(?:curl|wget|iwr|irm|Invoke-WebRequest|Invoke-RestMethod|Start-BitsTransfer)\b/i;
 const RAW_URL_TOKEN_RE = /https?:\/\/[^\s"'<>`]+/gi;
-const READ_OR_RECOVER_RE = /^(?:read|list|get|status|probe|recover:pending|datalab_find_tools|datalab_list_tools)$/i;
+const READ_OR_RECOVER_RE =
+  /^(?:read|list|get|status|probe|recover:pending|datalab_find_tools|datalab_list_tools|datalab_browsers|datalab_session_state|datalab_confirm_status|media_stage_status|autopilot_status|autopilot_proxy_check)$/i;
 
 function isAllowedEgressUrls(inputText: string, allowedHosts: readonly string[]): boolean {
   const allowed = new Set(allowedHosts.map((h) => h.toLowerCase()));
