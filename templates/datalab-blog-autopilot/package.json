@@ -1,6 +1,6 @@
 {
   "name": "datalab-blog-autopilot",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Minimal core security, hook, and MCP skeleton for standalone datalab-blog-autopilot workspaces.",
   "type": "module",
   "private": true,

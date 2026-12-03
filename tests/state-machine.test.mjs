@@ -62,10 +62,20 @@ describe("state-machine bootstrap-state.json persistence", () => {
       updateBootstrapState(ws, { key: "confirm3", value: { trialRun: false, activateSchedule: false } });
       assert.equal(nextResumePhase(readBootstrapState(ws)), "DONE");
 
-      // Home-dir custom workspace pointer
+      // Home-dir custom workspace pointer (API + CLI --home flag)
       writeWorkspacePointer(ws, fakeHome);
       const ptr = JSON.parse(readFileSync(join(fakeHome, WORKSPACE_POINTER_FILE), "utf8"));
       assert.equal(ptr.workspaceRoot, ws);
+
+      const cliHome = mkdtempSync(join(tmpdir(), "autopilot-cli-home-"));
+      try {
+        const ptrCli = spawnSync(process.execPath, [CLI, "pointer", "--workspace", ws, "--home", cliHome], { encoding: "utf8" });
+        assert.equal(ptrCli.status, 0, ptrCli.stderr);
+        const cliPtrJson = JSON.parse(readFileSync(join(cliHome, WORKSPACE_POINTER_FILE), "utf8"));
+        assert.equal(cliPtrJson.workspaceRoot, ws);
+      } finally {
+        rmSync(cliHome, { recursive: true, force: true });
+      }
 
       // Simulate Windows PowerShell UTF-8 BOM on persisted state
       const raw = JSON.stringify(readBootstrapState(ws), null, 2);
@@ -89,6 +99,8 @@ describe("state-machine bootstrap-state.json persistence", () => {
 
       assert.equal(run("init", "--workspace", "   ").status, 1);
       assert.equal(run("init", "--workspace", "--phase", "0").status, 1);
+      assert.equal(run("pointer", "--workspace", ws, "--home", "   ").status, 1);
+      assert.equal(run("save", "--workspace", ws, "--home", "x", "--phase", "0").status, 1);
       assert.equal(run("save", "--workspace", ws).status, 1);
       assert.equal(run("save", "--workspace", ws, "--phase", "").status, 1);
       assert.equal(run("save", "--workspace", ws, "--key", "").status, 1);

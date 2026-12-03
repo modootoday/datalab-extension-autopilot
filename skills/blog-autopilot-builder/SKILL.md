@@ -2,7 +2,7 @@
 name: blog-autopilot-builder
 description: Interactively probe the local OS and AI clients, interview the user across three Korean confirmation checkpoints, and build the standalone datalab-blog-autopilot Naver blog automation plugin, unified workspace, 5-tab board, and multi-client setup. Use when the user asks to build, bootstrap, resume, or install a full unattended Naver blog automation plugin or workspace. Not for drafting, editing, resuming, or reviewing an individual Naver blog post, card news, or short video directly.
 metadata:
-  version: 0.2.1
+  version: 0.2.2
   tier: free
   level: L5
   domain: agent-workflow

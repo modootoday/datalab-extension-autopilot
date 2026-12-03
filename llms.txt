@@ -4,7 +4,7 @@
 
 - Official Website: https://autopilot.datalab.tools/
 - Canonical Repository: https://github.com/modootoday/datalab-extension-autopilot
-- Latest Release: https://github.com/modootoday/datalab-extension-autopilot/releases/tag/v0.2.1
+- Latest Release: https://github.com/modootoday/datalab-extension-autopilot/releases/tag/v0.2.2
 - License: MIT (100% free builder plugin, local 5-tab board, offline Excel/Word mode, and manual-approval execution)
 - Optional Paid Pass (External): Unattended scheduled browser execution without extension approval popups optionally uses the Auto-Approve Pass (from 3,300 KRW/month per seat) configured inside the DataLab Tools helper browser extension settings. Not required to build, test, or run with manual approval.
 - Supported OS: Windows, macOS, Linux (Node.js >=22.0.0 for builder repo; generated runtime supports >=20.11.0)

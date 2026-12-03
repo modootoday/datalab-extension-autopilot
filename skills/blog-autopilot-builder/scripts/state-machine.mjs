@@ -10,6 +10,7 @@ export const VALID_PHASES = [0, 1, 2, 3, 4.1, 4.2, 4.3, 4, 5, 5.5, 6];
 const PHASE4_SUBS = new Set([4.1, 4.2, 4.3]);
 const CHECKPOINT_KEYS = new Set(["confirm1", "confirm2", "confirm3"]);
 const SAVE_FLAGS = new Set(["--workspace", "--phase", "--key", "--json", "--live-mode", "--handoff"]);
+const POINTER_FLAGS = new Set(["--workspace", "--home"]);
 const SIMPLE_FLAGS = new Set(["--workspace"]);
 
 const isPlainObject = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
@@ -191,10 +192,11 @@ function runCli() {
   const [cmd, ...rest] = process.argv.slice(2);
   if (!cmd || !["status", "init", "save", "pointer"].includes(cmd)) {
     throw new Error(
-      "Usage: node state-machine.mjs <status|init|save|pointer> --workspace <W> [--phase N] [--key confirm1|2|3 --json '<obj>'] [--handoff '<obj>'] [--live-mode <mode>]",
+      "Usage: node state-machine.mjs <status|init|save|pointer> --workspace <W> [--home <dir>] [--phase N] [--key confirm1|2|3 --json '<obj>'] [--handoff '<obj>'] [--live-mode <mode>]",
     );
   }
-  const flags = parseCliFlags(rest, cmd === "save" ? SAVE_FLAGS : SIMPLE_FLAGS);
+  const allowedFlags = cmd === "save" ? SAVE_FLAGS : cmd === "pointer" ? POINTER_FLAGS : SIMPLE_FLAGS;
+  const flags = parseCliFlags(rest, allowedFlags);
   const ws = assertWorkspace(flags.get("--workspace"));
 
   if (cmd === "status") {
@@ -208,7 +210,9 @@ function runCli() {
     return;
   }
   if (cmd === "pointer") {
-    const pointer = writeWorkspacePointer(ws);
+    const homeRaw = flags.has("--home") ? flags.get("--home") : undefined;
+    if (flags.has("--home") && !isNonEmptyStr(homeRaw)) throw new Error("Flag --home requires a non-empty path");
+    const pointer = writeWorkspacePointer(ws, homeRaw ?? homedir());
     console.log(JSON.stringify({ saved: true, pointer }, null, 2));
     return;
   }

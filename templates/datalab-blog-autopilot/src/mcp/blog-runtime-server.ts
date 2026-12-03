@@ -19,7 +19,7 @@ function readServerVersion(): string {
     const parsed = JSON.parse(readFileSync(pkgPath, "utf8").replace(/^\uFEFF/, "")) as { version?: unknown };
     if (typeof parsed.version === "string" && parsed.version.trim()) return parsed.version.trim();
   } catch {}
-  return "0.2.1";
+  return "0.2.2";
 }
 
 const CORE_TOOLS = [

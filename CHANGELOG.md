@@ -4,6 +4,16 @@ All notable changes to `modootoday/datalab-extension-autopilot` are documented i
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.2] - 2026-12-03
+
+### Added
+- Explicit `--home <dir>` CLI flag support on `skills/blog-autopilot-builder/scripts/state-machine.mjs pointer` (staying `<= 250` lines) alongside CLI regression assertions in `tests/state-machine.test.mjs`.
+- Strict `<meta http-equiv="Content-Security-Policy">` header in `site/index.html` covering all static scripts, styles, audio cues, and SVG assets.
+
+### Changed
+- Synchronized `skills/blog-autopilot-builder/references/contracts/datalab-19-groups.md` with the verified live `$DL` contract: `datalab_call({ tool, args, browser })`, paginated `datalab_list_tools` with `gallery` as the 19th dynamic group, top-level `media_stage_*` 6-identifier parameters, `editor_list_saved_drafts({ limit })`, `editor_insert_image({ path, ai, operationId })`, and `editor_type_text({ componentId, paragraphIndex, ops })`.
+- Added Turn-1 multi-account `15–30m+` irregular manual publish cadence guidance in `skills/blog-autopilot-builder/references/phases/phase-0-probe.md`.
+
 ## [0.2.1] - 2026-12-03
 
 ### Added
