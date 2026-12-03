@@ -1,7 +1,7 @@
 {
   "name": "datalab-blog-autopilot",
   "displayName": "DataLab Tools Blog Autopilot",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Standalone draft-only Naver Blog automation plugin with 2-tier locks, 5-tab review board, EXIF/privacy guardrails, and 8-domain ops intelligence.",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [

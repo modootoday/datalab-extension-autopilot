@@ -4,6 +4,22 @@ All notable changes to `modootoday/datalab-extension-autopilot` are documented i
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.1] - 2026-12-03
+
+### Added
+- `scripts/check-template-runtime.mjs` (`npm run check:template-runtime`) plus CI/release verification steps that install, typecheck, compile, and run `templates/datalab-blog-autopilot/tests/core-guards.test.mjs` cleanly on Ubuntu, Windows, and macOS.
+- Explicit `--template-root` CLI flag and sibling-plugin fallback resolution in `skills/blog-autopilot-builder/scripts/scaffold-workspace.mjs` for standalone skill installations.
+- MCP `ping` and strict `AGENTS.md`-only `resources/read` handlers in `templates/datalab-blog-autopilot/src/mcp/blog-runtime-server.ts` alongside fallback `$W` ancestor resolution from entry script paths.
+
+### Changed
+- Aligned public surface (`README.md`, `site/`, `llms.txt`, 8 README SVGs) and 8 regenerated v2 visual social PNGs (`docs/social/*.png`) with `v0.2.1` consumer copy (`데이터랩툴즈 헬퍼`, 2-tier privacy gate, upgrade-safe minimal skeleton).
+- Updated `SKILL.md`, `phase-1-workspace.md`, and `interviews.ko.md` with pre-scaffolded `spec.toml` checks (`specfold check`), strict non-bypass Confirm 3 resume enforcement, and upfront Turn-1 free vs 3,300 KRW pass disclosure.
+
+### Fixed
+- Fixed relative stdio MCP entrypoint (`isDirectEntry()` via `realpathSync`), allowed read-only `$DL`/`$MCP` queries while `PAUSE_ALL=true`, and added per-browser `binary` + `helperProfiles` diagnostics in `probe-helpers.mjs`.
+- Hardened `governance-guard.ts` priority ordering (`PERMANENT_DENIAL`/`TAMPER_DENIED` checked before `PAUSE_ALL`/`pendingOperationsCount`), Whale dangerous-tool/cookie/egress/inline-script coverage, `SessionStart` orphan lock reset, and `policy-hook-entry.mjs` exception/non-integer fail-closed exits.
+- Fixed `readPendingOpsCount` in `workspace-locator.ts` to match `locks.schema.json` (`reconcileStatus` `reconciled`/`needs_reconcile`/`manual_review_required`) and fixed `CORRUPT_HOOK_INPUT` non-object stdin handling in `policy-hooks.ts`.
+
 ## [0.2.0] - 2026-12-03
 
 ### Added

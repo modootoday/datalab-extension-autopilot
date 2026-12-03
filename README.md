@@ -10,7 +10,7 @@
 
 `Windows` · `macOS` · `Linux` · `MIT 무료` &nbsp;|&nbsp;
 <a href="https://autopilot.datalab.tools/" target="_blank" rel="noopener noreferrer"><strong>공식 안내 페이지 ↗</strong></a> ·
-<a href="https://github.com/modootoday/datalab-extension-autopilot/releases/tag/v0.2.0" target="_blank" rel="noopener noreferrer">v0.2.0 릴리스</a> ·
+<a href="https://github.com/modootoday/datalab-extension-autopilot/releases/tag/v0.2.1" target="_blank" rel="noopener noreferrer">v0.2.1 릴리스</a> ·
 [시작하기](#시작하기-한-줄-복사해서-맡기기) ·
 [사용자 여정](#사용자-여정) ·
 [비용과 안전](#비용과-안전-약속) ·
@@ -224,7 +224,7 @@ Windows, macOS, Linux를 모두 지원하며 Claude Code, Codex CLI, Gemini CLI,
 npm run check                   # 매니페스트 · 스킬 · 거버넌스 · 공개 표면 · v2 코어 템플릿 · 단위 테스트 · Specfold 전체 검증
 npm test                        # Cross-OS 단위 테스트 (node --test)
 npm run release:verify          # 매니페스트 버전 일관성 검증 (-- --tag vX.Y.Z 지원)
-npm run release:bump -- 0.2.0   # 모든 매니페스트·v2 코어 템플릿·SKILL.md 버전 원자적 동기화
+npm run release:bump -- 0.2.1   # 모든 매니페스트·v2 코어 템플릿·SKILL.md 버전 원자적 동기화
 ```
 
 기여 절차는 [CONTRIBUTING.md](./CONTRIBUTING.md), 행동 강령은 [CODE_OF_CONDUCT.md](./CODE_OF_CONDUCT.md), 보안 제보는 [SECURITY.md](./SECURITY.md), 변경 이력은 [CHANGELOG.md](./CHANGELOG.md)를 참고하세요.

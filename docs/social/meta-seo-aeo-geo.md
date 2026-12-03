@@ -9,7 +9,7 @@
 ### 이미 GitHub · 공식 사이트에 반영 완료된 항목
 - **공식 마케팅 사이트 (GitHub Pages + Cloudflare DNS)**: `https://autopilot.datalab.tools/` (`site/index.html`, `og.png`, `llms.txt`, `robots.txt`, `sitemap.xml`, JSON-LD 4종 완비)
 - **Repository Description (한/영 핵심 엔티티·안전·무료 선배치)**:
-  > `네이버 블로그 무인 임시저장·5탭 검수 보드 로컬 자동화 빌더(v0.2.0 무료 MIT) — 최소 핵심 뼈대 구축·안전 업그레이드·자동 발행 영구 차단. Cross-OS Naver Blog draft-only plugin for Claude, Codex, Gemini CLI & Antigravity.`
+  > `네이버 블로그 무인 임시저장·5탭 검수 보드 로컬 자동화 빌더(v0.2.1 무료 MIT) — 최소 핵심 뼈대 구축·안전 업그레이드·자동 발행 영구 차단. Cross-OS Naver Blog draft-only plugin for Claude, Codex, Gemini CLI & Antigravity.`
 - **Homepage URL**: `https://autopilot.datalab.tools/`
 - **GitHub Topics (20개, 최대치 활용)**:
   `naver-blog`, `naver-blog-automation`, `blog-automation`, `naver`, `korean`, `agent-plugin`, `ai-agent`, `claude-code`, `codex`, `codex-cli`, `gemini-cli`, `antigravity`, `autopilot`, `datalab-tools`, `draft-only`, `local-first`, `cross-os`, `content-workflow`, `specfold`, `nodejs`
@@ -102,7 +102,7 @@
       "applicationCategory": "DeveloperApplication",
       "applicationSubCategory": "Blog Content Automation Plugin",
       "operatingSystem": "Windows, macOS, Linux",
-      "softwareVersion": "0.2.0",
+      "softwareVersion": "0.2.1",
       "license": "https://opensource.org/licenses/MIT",
       "isAccessibleForFree": true,
       "offers": {
@@ -113,7 +113,7 @@
       },
       "url": "https://github.com/modootoday/datalab-extension-autopilot",
       "codeRepository": "https://github.com/modootoday/datalab-extension-autopilot",
-      "downloadUrl": "https://github.com/modootoday/datalab-extension-autopilot/releases/tag/v0.2.0",
+      "downloadUrl": "https://github.com/modootoday/datalab-extension-autopilot/releases/tag/v0.2.1",
       "image": "https://autopilot.datalab.tools/og.png",
       "author": { "@id": "https://github.com/modootoday#org" },
       "dateModified": "2026-12-03",

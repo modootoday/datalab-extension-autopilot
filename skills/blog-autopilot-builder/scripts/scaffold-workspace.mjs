@@ -54,12 +54,26 @@ function mergeGovernanceJson(src, dst, upgradeSafe, explicitTierB, tierBMode) {
   return tpl;
 }
 
-export function resolveTemplateRoot() {
-  const candidate = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "templates", "datalab-blog-autopilot");
-  if (!existsSync(join(candidate, "template-manifest.json"))) {
-    throw new Error(`Starter template bundle missing at ${candidate}`);
+export function resolveTemplateRoot(explicitRoot) {
+  if (explicitRoot !== undefined) {
+    const trimmed = typeof explicitRoot === "string" ? explicitRoot.trim() : "";
+    const explicit = trimmed ? resolve(trimmed) : "";
+    if (!explicit || !existsSync(join(explicit, "template-manifest.json"))) {
+      throw new Error(`Starter template bundle missing at --template-root "${explicitRoot}".`);
+    }
+    return explicit;
   }
-  return candidate;
+  const scriptDir = dirname(fileURLToPath(import.meta.url));
+  const candidates = [
+    resolve(scriptDir, "..", "..", "..", "templates", "datalab-blog-autopilot"),
+    resolve(scriptDir, "..", "..", "..", "plugins", "datalab-extension-autopilot", "templates", "datalab-blog-autopilot"),
+  ];
+  for (const cand of candidates) {
+    if (existsSync(join(cand, "template-manifest.json"))) return cand;
+  }
+  throw new Error(
+    `Starter template bundle missing (checked ${candidates.join(", ")}). Pass --template-root <path-to-templates/datalab-blog-autopilot> or run from the full datalab-extension-autopilot plugin bundle.`,
+  );
 }
 
 export function buildInitialHeadlessRunner(runnerType = "desktop-manual-only") {
@@ -115,7 +129,7 @@ export function scaffoldWorkspace(opts) {
   const pRoot = join(wRoot, "plugins", "datalab-blog-autopilot");
   const homeDir = opts.homeDir ?? homedir();
   const upgradeSafe = Boolean(opts.upgradeSafe);
-  const templateRoot = opts.templateRoot ? resolve(opts.templateRoot) : resolveTemplateRoot();
+  const templateRoot = resolveTemplateRoot(opts.templateRoot);
   const manifest = JSON.parse(readFileSync(join(templateRoot, "template-manifest.json"), "utf8").replace(/^\uFEFF/, ""));
 
   for (const dir of SIBLING_DIRS) mkdirSync(join(wRoot, dir), { recursive: true });
@@ -174,6 +188,7 @@ function parseArgs(args) {
     else if (flag === "--runner") out.runnerType = val;
     else if (flag === "--tier-b") out.tierBMode = val;
     else if (flag === "--home") out.homeDir = val;
+    else if (flag === "--template-root") out.templateRoot = val;
     else throw new Error(`Unknown flag "${flag}"`);
   }
   return out;

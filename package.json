@@ -1,6 +1,6 @@
 {
   "name": "@modootoday/datalab-extension-autopilot",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Cross-OS interactive v2 meta-plugin that probes the local environment, interviews the user, and scaffolds the minimal core-skeleton datalab-blog-autopilot Naver blog automation plugin.",
   "type": "module",
   "private": true,
@@ -54,6 +54,7 @@
     "check:governance": "node scripts/check-governance.mjs",
     "check:public-surface": "node scripts/check-public-surface.mjs",
     "check:templates": "node scripts/check-templates.mjs",
+    "check:template-runtime": "node scripts/check-template-runtime.mjs",
     "check:spec": "npx --yes @modootoday/specfold@0.7.2 check",
     "test": "node --test tests/*.test.mjs",
     "release:bump": "node scripts/release-bump.mjs",

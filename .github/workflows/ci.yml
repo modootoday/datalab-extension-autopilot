@@ -46,6 +46,9 @@ jobs:
       - name: Check starter template bundle
         run: npm run check:templates
 
+      - name: Compile and test starter template runtime
+        run: npm run check:template-runtime
+
       - name: Run unit tests
         run: npm test
 

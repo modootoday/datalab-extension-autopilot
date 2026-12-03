@@ -20,6 +20,32 @@ describe("datalab-blog-autopilot core guards", () => {
     assert.match(res.stdout, existsSync(distHook) ? /PAUSED_BY_USER|PERMANENT_DENIAL|Workspace root/ : /deny/);
   });
 
+  it("fails closed when dist/hooks/policy-hooks.js is corrupt, throws, or returns non-number", () => {
+    const entrySrc = readFileSync(join(PLUGIN_ROOT, "hooks", "policy-hook-entry.mjs"), "utf8");
+    for (const [label, body] of [
+      ["syntax", "export async function runPolicyHookCli( { broken"],
+      ["throw", 'export async function runPolicyHookCli() { throw new Error("boom"); }'],
+      ["undefined", "export async function runPolicyHookCli() { return undefined; }"],
+    ]) {
+      const box = mkdtempSync(join(tmpdir(), `hook-failclosed-${label}-`));
+      try {
+        mkdirSync(join(box, "hooks"), { recursive: true });
+        mkdirSync(join(box, "dist", "hooks"), { recursive: true });
+        writeFileSync(join(box, "hooks", "policy-hook-entry.mjs"), entrySrc, "utf8");
+        writeFileSync(join(box, "dist", "hooks", "policy-hooks.js"), `${body}\n`, "utf8");
+        const res = spawnSync(process.execPath, [join(box, "hooks", "policy-hook-entry.mjs"), "PreToolUse"], {
+          encoding: "utf8",
+          input: JSON.stringify({ tool_name: "read" }),
+        });
+        assert.equal(res.status, 2, `${label}: expected exit 2, got ${res.status}`);
+        const parsed = JSON.parse(res.stdout.trim());
+        assert.equal(parsed.hookSpecificOutput.permissionDecision, "deny", label);
+      } finally {
+        rmSync(box, { recursive: true, force: true });
+      }
+    }
+  });
+
   it("enforces compiled permanent denials, URL userinfo bypass block, inline script block, Stop reset, and fail-closed IO", async (t) => {
     if (!existsSync(DIST_INDEX)) {
       t.skip("compiled dist/ not built yet");

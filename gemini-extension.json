@@ -1,6 +1,6 @@
 {
   "name": "datalab-extension-autopilot",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Interactive Cross-OS v2 builder plugin that probes your environment, interviews you across three checkpoints, and scaffolds the minimal core-skeleton datalab-blog-autopilot workspace with upgrade-safe preservation.",
   "contextFileName": "GEMINI.md"
 }

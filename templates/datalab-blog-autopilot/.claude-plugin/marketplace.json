@@ -6,7 +6,7 @@
   "plugins": [
     {
       "name": "datalab-blog-autopilot",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "description": "Local standalone Naver Blog draft-only automation plugin.",
       "source": "./",
       "author": {

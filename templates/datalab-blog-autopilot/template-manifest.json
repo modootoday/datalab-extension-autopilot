@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "ownership": "core-skeleton-only",
   "name": "datalab-blog-autopilot",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "preserveOnUpgrade": [
     "rules/*",
     "skills/*",

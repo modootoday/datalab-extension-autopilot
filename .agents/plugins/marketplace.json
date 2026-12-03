@@ -6,7 +6,7 @@
   "plugins": [
     {
       "name": "datalab-extension-autopilot",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "category": "Workflow",
       "description": "Interactive Cross-OS v2 builder plugin that scaffolds the minimal core-skeleton datalab-blog-autopilot workspace with upgrade-safe preservation.",
       "policy": {

@@ -38,6 +38,9 @@ jobs:
       - name: Run full verification gate
         run: npm run check
 
+      - name: Compile and test starter template runtime
+        run: npm run check:template-runtime
+
       - name: Verify release tag lockstep
         if: startsWith(github.ref, 'refs/tags/v')
         run: node scripts/check-manifests.mjs --tag "${GITHUB_REF_NAME}"

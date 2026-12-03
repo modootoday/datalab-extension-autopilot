@@ -27,7 +27,7 @@
 **본문 (그대로 복사)**
 ```text
 네이버 블로그 준비부터 임시저장까지 AI가 맡아주는 무료 오픈소스,
-'데이터랩툴즈 블로그 오토파일럿 빌더 v0.2.0'을 공개했습니다.
+'데이터랩툴즈 블로그 오토파일럿 빌더 v0.2.1'을 공개했습니다.
 
 코딩 0줄로 최소 핵심 안전 뼈대만 세팅하고, 글쓰기 규칙은 내 폴더에서 내 방식대로 키웁니다. 안전 업그레이드 시 내 설정도 그대로 보존됩니다.
 
@@ -114,7 +114,7 @@ https://github.com/modootoday/datalab-extension-autopilot
 
 ### C안 · 초단문 저장 유도형 (이미지 `carousel-03-install.png` 1장 첨부)
 ```text
-코딩 없이 네이버 블로그 '무인 임시저장' 세팅하는 무료 오픈소스 v0.2.0.
+코딩 없이 네이버 블로그 '무인 임시저장' 세팅하는 무료 오픈소스 v0.2.1.
 데이터랩툴즈 블로그 오토파일럿 빌더입니다.
 
 AI 채팅창에 한 줄 복사 → 확인 질문 3번 → 끝.
@@ -151,7 +151,7 @@ AI 채팅창에 한 줄 복사 → 확인 질문 3번 → 끝.
 공식 안내 페이지 (한 줄 원클릭 복사 · 앱 다운로드):
 https://autopilot.datalab.tools/
 
-GitHub (v0.2.0 MIT):
+GitHub (v0.2.1 MIT):
 https://github.com/modootoday/datalab-extension-autopilot
 
 터미널 없이 시작하려면 위 사이트의 한 줄 프롬프트를 Claude Code 탭이나 ChatGPT Codex 탭에 붙여넣으세요.
@@ -206,7 +206,7 @@ AI 앱 한 줄 복사 → 확인 3회 → 주 5분 검수 완성.
 
 **Main Post (EN)**
 ```text
-DataLab Tools Blog Autopilot Builder (v0.2.0, MIT) — minimal core starter + upgrade-safe Naver Blog draft-only plugin for Claude, Codex, Gemini CLI & Antigravity.
+DataLab Tools Blog Autopilot Builder (v0.2.1, MIT) — minimal core starter + upgrade-safe Naver Blog draft-only plugin for Claude, Codex, Gemini CLI & Antigravity.
 
 - Hard-blocks auto-publish, spam & cookies
 - EXIF strip + 2-tier privacy + 5-tab board
@@ -219,7 +219,7 @@ Links ↓
 Official guide & 1-click prompt copy:
 https://autopilot.datalab.tools/
 
-GitHub repo & v0.2.0 release:
+GitHub repo & v0.2.1 release:
 https://github.com/modootoday/datalab-extension-autopilot
 
 AI-readable summary (llms.txt):
@@ -232,7 +232,7 @@ https://autopilot.datalab.tools/llms.txt
 
 ### A안 · 오픈채팅 / 단톡방 짧은 공유형 ("전체보기" 접힘 방지, 400자 이하)
 ```text
-네이버 블로그 준비·초상권 가림·EXIF 제거·임시저장까지 내 PC에서 자동 세팅해 주는 무료 오픈소스 '데이터랩툴즈 블로그 오토파일럿 빌더 v0.2.0'입니다.
+네이버 블로그 준비·초상권 가림·EXIF 제거·임시저장까지 내 PC에서 자동 세팅해 주는 무료 오픈소스 '데이터랩툴즈 블로그 오토파일럿 빌더 v0.2.1'입니다.
 
 • 최소 핵심 안전 뼈대만 세팅하고 안전 업그레이드 시 내 규칙·프로필·설정을 그대로 보존
 • 자동 발행·예약발행·댓글 영구 차단 (임시저장까지만 자동, 발행은 직접)

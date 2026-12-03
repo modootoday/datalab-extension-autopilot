@@ -123,6 +123,20 @@ describe("v2 minimal core skeleton & scaffold-workspace.mjs", () => {
       assert.throws(() => scaffoldWorkspace({ workspaceRoot: "   " }), /non-empty/);
       assert.throws(() => scaffoldWorkspace({ workspaceRoot: ws, tierBMode: "bad" }), /Invalid --tier-b/);
       assert.throws(() => buildInitialHeadlessRunner("bad-runner"), /Unsupported runnerType/);
+      assert.throws(
+        () => scaffoldWorkspace({ workspaceRoot: ws, homeDir: fakeHome, templateRoot: join(outer, "missing-tpl") }),
+        /--template-root/,
+      );
+
+      // Verify --template-root CLI flag + sibling plugin template discovery for standalone skill copies
+      const cliWs = join(outer, "ws-cli-tpl");
+      const cliRes = spawnSync(
+        process.execPath,
+        [CLI, "--workspace", cliWs, "--home", fakeHome, "--template-root", join(ROOT, "templates", "datalab-blog-autopilot")],
+        { encoding: "utf8" },
+      );
+      assert.equal(cliRes.status, 0, cliRes.stderr);
+      assert.equal(JSON.parse(cliRes.stdout).ok, true);
     } finally {
       rmSync(outer, { recursive: true, force: true });
     }
