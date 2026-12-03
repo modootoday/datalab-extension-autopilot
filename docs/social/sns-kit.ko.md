@@ -27,17 +27,13 @@
 **본문 (그대로 복사)**
 ```text
 네이버 블로그 준비부터 임시저장까지 AI가 맡아주는 무료 오픈소스,
-'데이터랩툴즈 블로그 오토파일럿 빌더'를 공개했습니다.
+'데이터랩툴즈 블로그 오토파일럿 빌더 v0.2.0'을 공개했습니다.
 
-코딩은 0줄입니다. Claude Desktop(Code 탭), ChatGPT Desktop(Codex 탭), Claude Code, Codex, Gemini, Antigravity 채팅창에 한 줄만 붙여넣으면 끝납니다.
+코딩 0줄로 최소 핵심 안전 뼈대만 세팅하고, 글쓰기 규칙은 내 폴더에서 내 방식대로 키웁니다. 안전 업그레이드 시 내 설정도 그대로 보존됩니다.
 
-단, 자동 발행은 코드로 영구 차단했습니다.
-평일에 사진·영수증만 넣어두면 주말에 AI가 교차검증 → 초상권 가림(로컬 CV 블러 또는 수동 확인) → EXIF 제거 → 공정위 점검 후 '임시저장함'에만 쌓아둡니다.
+자동 발행은 코드로 영구 차단! 평일에 사진·영수증만 넣으면 주말에 교차검증 → 2단계 초상권 보호 → EXIF 제거 → 공정위 점검 후 '임시저장함'에만 쌓아둡니다.
 
-사람은 주 5~10분, 로컬 5탭 보드에서 보고 직접 발행만 누르면 됩니다.
-빌더와 로컬 보드(오프라인 Excel·Word 포함)는 100% 무료(MIT). 주말 무인 승인 팝업 생략용 헬퍼 확장 이용권(월 3,300원~)만 선택입니다.
-
-옆으로 밀어 확인하고 저장해 두세요. 링크·한 줄 복사는 첫 댓글 ↓
+사람은 주 5~10분, 로컬 5탭 보드에서 확인 후 직접 발행하세요. 빌더·보드(Excel·Word 포함)는 100% 무료(MIT), 무인 자동승인 이용권(월 3,300원~)만 선택입니다. 링크·복사는 첫 댓글 ↓
 ```
 
 **첫 댓글 (게시 직후 바로 등록)**
@@ -104,8 +100,8 @@ Claude Desktop(Code 탭), ChatGPT Desktop(Codex 탭), Claude Code, Codex CLI, Ge
 
 **5/5**
 ```text
-빌더 플러그인, 로컬 5탭 보드, 오프라인 Excel·Word 모드, 수동 승인 실행은 100% 무료(MIT)입니다.
-주말 무인 예약 시 확장 승인 팝업만 생략하고 싶을 때 헬퍼 확장 자동승인 이용권(1시트 월 3,300원~)을 선택하면 됩니다.
+빌더는 최소 핵심 안전 뼈대만 관리하며, 안전 업그레이드 시 내 규칙·프로필·초안·알림 설정을 그대로 보존합니다.
+로컬 5탭 보드·Excel·Word 모드·수동 승인 실행은 100% 무료(MIT), 주말 무인 확장 승인 생략용 이용권(월 3,300원~)만 선택입니다.
 
 공식 안내 페이지 (1클릭 복사 · 설치 가이드):
 https://autopilot.datalab.tools/
@@ -118,11 +114,12 @@ https://github.com/modootoday/datalab-extension-autopilot
 
 ### C안 · 초단문 저장 유도형 (이미지 `carousel-03-install.png` 1장 첨부)
 ```text
-코딩 없이 네이버 블로그 '무인 임시저장' 세팅하는 무료 오픈소스.
-데이터랩툴즈 블로그 오토파일럿 빌더가 공개됐습니다.
+코딩 없이 네이버 블로그 '무인 임시저장' 세팅하는 무료 오픈소스 v0.2.0.
+데이터랩툴즈 블로그 오토파일럿 빌더입니다.
 
 AI 채팅창에 한 줄 복사 → 확인 질문 3번 → 끝.
 • 자동 발행 · 예약발행 · 댓글 · 쿠키 저장 영구 차단
+• 최소 핵심 안전 뼈대 구축 · 업그레이드 시 내 규칙/설정 보존
 • 2단계 초상권 가림 보호(로컬 CV 블러·수동 게이트) & EXIF 제거
 • Win · Mac · Linux 무료 MIT (Claude · ChatGPT Codex · Gemini · Antigravity)
 
@@ -160,14 +157,14 @@ https://github.com/modootoday/datalab-extension-autopilot
 터미널 없이 시작하려면 위 사이트의 한 줄 프롬프트를 Claude Code 탭이나 ChatGPT Codex 탭에 붙여넣으세요.
 ```
 
-**답글 (3/5 — 신뢰 경계 · 오프라인 · 투명한 비용)**
+**답글 (3/5 — 신뢰 경계 · 최소 코어 · 투명한 비용)**
 ```text
 datalab-extension-mcp와 분리된 로컬 빌더(127.0.0.1)입니다.
 
-- OneDrive/iCloud 자동 회피
-- 확장·Google 없이 Excel/Word 보드부터 구축
+- 최소 안전 뼈대 + 업그레이드 시 내 설정 보존
+- 클라우드 자동 회피 · Excel/Word 보드
 - 기본 PAUSED + PAUSE_ALL 비상정지
-- 빌더·보드 무료 / 무인 자동승인 이용권(월 3,300원~)만 선택
+- 빌더 무료 / 자동승인(월 3,300원~)만 선택
 ```
 
 **답글 (4/5 — 개발자 CLI: Claude Code · Antigravity)**
@@ -209,10 +206,10 @@ AI 앱 한 줄 복사 → 확인 3회 → 주 5분 검수 완성.
 
 **Main Post (EN)**
 ```text
-DataLab Tools Blog Autopilot Builder (v0.2.0, MIT) — zero-dep Cross-OS plugin for a local, draft-only Naver Blog workflow on Claude, ChatGPT Codex, Gemini CLI & Antigravity.
+DataLab Tools Blog Autopilot Builder (v0.2.0, MIT) — minimal core starter + upgrade-safe Naver Blog draft-only plugin for Claude, Codex, Gemini CLI & Antigravity.
 
 - Hard-blocks auto-publish, spam & cookies
-- EXIF strip + privacy blur + 5-tab board
+- EXIF strip + 2-tier privacy + 5-tab board
 
 Links ↓
 ```
@@ -235,11 +232,11 @@ https://autopilot.datalab.tools/llms.txt
 
 ### A안 · 오픈채팅 / 단톡방 짧은 공유형 ("전체보기" 접힘 방지, 400자 이하)
 ```text
-네이버 블로그 준비·초상권 가림·EXIF 제거·임시저장까지 내 PC에서 자동 세팅해 주는 무료 오픈소스 '데이터랩툴즈 블로그 오토파일럿 빌더' 공개했습니다.
+네이버 블로그 준비·초상권 가림·EXIF 제거·임시저장까지 내 PC에서 자동 세팅해 주는 무료 오픈소스 '데이터랩툴즈 블로그 오토파일럿 빌더 v0.2.0'입니다.
 
-• 자동 발행·예약발행·댓글 도배 영구 차단 (임시저장까지만 자동, 발행은 직접)
-• 코딩 없이 Claude Desktop(Code 탭)·ChatGPT Desktop(Codex 탭) 등에 한 줄 복사 설치
-• 빌더·로컬 5탭 보드·오프라인 Excel/Word 모드 100% 무료 (MIT)
+• 최소 핵심 안전 뼈대만 세팅하고 안전 업그레이드 시 내 규칙·프로필·설정을 그대로 보존
+• 자동 발행·예약발행·댓글 영구 차단 (임시저장까지만 자동, 발행은 직접)
+• 코딩 없이 Claude Desktop·ChatGPT Codex 등에 한 줄 복사 / 빌더·보드 100% 무료 (MIT)
 
 안내와 한 줄 복사 버튼:
 https://autopilot.datalab.tools/
@@ -256,8 +253,8 @@ https://autopilot.datalab.tools/
 1. 터미널 없이 한 줄 복사로 시작
 사용 중인 AI 앱(Claude Desktop Code 탭, ChatGPT Desktop Codex 탭, Claude Code, Codex CLI, Gemini CLI, Google Antigravity 등) 채팅창에 문장 한 줄을 붙여넣으면 PC 환경을 읽기 전용으로 먼저 진단하고, 쉬운 한국어 확인 질문 3번을 거쳐 설치합니다.
 
-2. 계정 안전과 프라이버시 기본 강제
-자동 공개·예약 발행, 글 삭제, 댓글·공감·이웃 자동 등록, 로그인 쿠키 저장, 영수증 없는 '내돈내산' 표기는 코드 수준에서 영구 차단됩니다. 모든 예약 스케줄은 일시정지(PAUSED) 상태로 시작하며, 1클릭 비상정지(PAUSE_ALL)로 즉시 멈출 수 있습니다.
+2. 계정 안전 · 최소 핵심 뼈대 · 업그레이드 보존
+자동 공개·예약 발행, 글 삭제, 댓글·공감·이웃 자동 등록, 로그인 쿠키 저장, 영수증 없는 '내돈내산' 표기는 코드 수준에서 영구 차단됩니다. v0.2.0부터 빌더는 최소 핵심 안전 뼈대만 세팅하고, 글쓰기 문체와 업종 규칙은 내 폴더에서 직접 키웁니다. 안전 업그레이드를 실행해도 기존 규칙·프로필·임시저장 초안·비상정지(PAUSE_ALL)·알림 설정은 덮어쓰지 않고 보존됩니다. 모든 예약 스케줄은 기본 일시정지(PAUSED) 상태로 시작합니다.
 
 3. 주 5~10분 검수 루틴 & 투명한 비용
 평일에 사진·영수증만 넣어두면(비워둬도 트렌드 자동 발굴) 주말에 초안을 임시저장함에 쌓아둡니다. 빌더, 로컬 5탭 검수 보드, 오프라인 Excel/Word 모드, 수동 승인 실행은 모두 무료(MIT)이며, 주말 무인 예약 실행 시 확장 승인 팝업만 생략하고 싶을 때 헬퍼 확장의 자동승인 이용권(1시트 월 3,300원~)을 선택할 수 있습니다.

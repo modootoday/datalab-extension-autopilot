@@ -91,6 +91,6 @@
 
     <rect x="16" y="218" width="386" height="28" rx="8" fill="#EFF6FF" stroke="#BFDBFE" />
     <circle class="led" cx="30" cy="232" r="3.8" fill="#0EA5E9" />
-    <text x="42" y="236.5" class="sans" font-size="12.5" font-weight="700" fill="#1D4ED8">계정별 브라우저 물리 격리 · EXIF 제거 · 얼굴/번호판 모자이크</text>
+    <text x="42" y="236.5" class="sans" font-size="12.5" font-weight="700" fill="#1D4ED8">계정별 브라우저 물리 격리 · EXIF 제거 · 2단계 초상권 보호</text>
   </g>
 </svg>

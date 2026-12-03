@@ -1,7 +1,7 @@
 {
   "name": "@modootoday/datalab-extension-autopilot",
   "version": "0.2.0",
-  "description": "Cross-OS interactive meta-plugin that probes the local environment, interviews the user, and builds the standalone datalab-blog-autopilot Naver blog automation plugin.",
+  "description": "Cross-OS interactive v2 meta-plugin that probes the local environment, interviews the user, and scaffolds the minimal core-skeleton datalab-blog-autopilot Naver blog automation plugin.",
   "type": "module",
   "private": true,
   "license": "MIT",

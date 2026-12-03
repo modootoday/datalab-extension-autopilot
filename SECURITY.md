@@ -7,6 +7,7 @@
 - **No credential storage**: Neither this builder nor its generated workspace stores Naver cookies (`NID_AUT`, `NID_SES`), passwords, or OAuth secrets inside Git-tracked files.
 - **Draft-only guarantee**: Generated runtime rules, hooks, and MCP guards permanently deny automated blog publishing, post deletion, automated comments/likes/neighbor actions, SNS public uploads, ad spending, and Google Drive deletion/public sharing.
 - **Explicit consent**: No local files, packages, AI client configs, or OS schedulers are created without user confirmation (`Confirm 1/2/3`), `.bak` backups, and `PAUSED` default schedules.
+- **Fail-closed minimal core skeleton (`v0.2.0+`)**: Starter workspaces receive a minimal core guard/hook/MCP skeleton (`templates/datalab-blog-autopilot/`) that fails closed (`exit 2`, `deny`) on unbuilt `dist/` or corrupt JSON/stdin. Running `--upgrade-safe` preserves user configs and extensions without ever weakening permanent denials or `denyInlineNetworkScripts: true`.
 - **Zero hidden root hooks**: Root install manifests contain no `hooks`, `env`, or `autoApprove` directives.
 
 ## Reporting a Vulnerability

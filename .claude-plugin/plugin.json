@@ -6,7 +6,7 @@
     "name": "modootoday",
     "url": "https://github.com/modootoday"
   },
-  "description": "Interactive Cross-OS builder plugin that probes your environment, interviews you across three checkpoints, and builds the standalone datalab-blog-autopilot workspace and multi-client plugin.",
+  "description": "Interactive Cross-OS v2 builder plugin that probes your environment, interviews you across three checkpoints, and scaffolds the minimal core-skeleton datalab-blog-autopilot workspace with upgrade-safe preservation.",
   "homepage": "https://autopilot.datalab.tools/",
   "repository": "https://github.com/modootoday/datalab-extension-autopilot",
   "license": "MIT",

@@ -17,6 +17,12 @@
 - Users can build and operate the entire workspace in offline local Excel (`.xlsx`) / Word (`.docx`) mode even before connecting the browser extension or any Google account.
 - Local board and services bind strictly to `127.0.0.1` loopback (`0.0.0.0` denied).
 
+## v2 Architecture (v0.2.0+): Minimal Core Skeleton & Upgrade-Safe Ownership
+
+- **Builder Responsibility (`templates/datalab-blog-autopilot/`)**: Ships only the `ownership: "core-skeleton-only"` minimal starter bundle (24 core files): multi-host manifests, non-secret `governance.json`, fail-closed `hooks/policy-hook-entry.mjs`, core `governance-guard.ts`, `workspace-locator.ts`, starter `policy-hooks.ts`, minimal stdio `blog-runtime-server.ts`, `rules/AGENTS.md`, and `tests/core-guards.test.mjs`.
+- **User Responsibility**: Writing tone, custom domain/board/media/ops modules (`skills/*`, `agents/*`, `docs/*`, `src/ops/*`, `src/adapters/*`), and customizations live in the user's own standalone workspace (`~/데이터랩툴즈`) under the user's control.
+- **Upgrade-Safe Refresh (`scaffold-workspace.mjs --upgrade-safe`)**: Re-applying template updates refreshes core manifests, `governance-guard.ts`, and `policy-hook-entry.mjs` while preserving `preserveOnUpgrade` paths, `package.json` user `dependencies`/`scripts`, user-extended `policy-hooks.ts`/`blog-runtime-server.ts`, existing Tier-B `enforcementMode`, `allowedWebhookHosts`, `executionLimits`, user `profiles/`, `board/`, `drafts/`, `PAUSE_ALL.json`, and `.runtime/notify-secrets.json`.
+
 ## Permanent Safety Guardrails (Never Bypassed)
 
 - Automated Naver Blog public publishing: **PERMANENTLY DENIED** (drafts land only in Naver SmartEditor saved drafts; humans review and publish manually at irregular 15-30m+ intervals).
@@ -55,6 +61,7 @@
 ## Key Documentation
 
 - [README (Consumer Guide & FAQ)](https://github.com/modootoday/datalab-extension-autopilot/blob/main/README.md)
+- [Minimal Core Starter Manifest](https://github.com/modootoday/datalab-extension-autopilot/blob/main/templates/datalab-blog-autopilot/template-manifest.json)
 - [Builder Skill Router](https://github.com/modootoday/datalab-extension-autopilot/blob/main/skills/blog-autopilot-builder/SKILL.md)
 - [Architecture Governance](https://github.com/modootoday/datalab-extension-autopilot/blob/main/.spec/sot/architecture-governance.sot.md)
 - [Agent Governance](https://github.com/modootoday/datalab-extension-autopilot/blob/main/.spec/sot/agent-governance.sot.md)
@@ -73,3 +80,5 @@
   A: Yes. The builder repository, local 5-tab review board, Excel/Word offline mode, and manual-approval runs are 100% free under the MIT license. Only unattended scheduled browser execution optionally uses the external helper extension's Auto-Approve Pass (from 3,300 KRW/month per seat).
 - **Q: How is it different from `modootoday/datalab-extension-mcp`?**
   A: `datalab-extension-mcp` is a browser-connection connector; `datalab-extension-autopilot` is a separate optional local builder that scaffolds a complete draft-only blog workspace, privacy/EXIF guards, and review board on the user's PC.
+- **Q: What does the builder maintain vs. what does the user own, and do upgrades overwrite user settings?**
+  A: From `v0.2.0`, the builder provides only a minimal core safety/permission/connection skeleton (`core-skeleton-only`, 24 files). Writing tone, industry rules, and custom features belong to the user inside their own workspace folder, and running an `--upgrade-safe` refresh preserves all user rules, profiles, drafts, `PAUSE_ALL.json`, and notification secrets.

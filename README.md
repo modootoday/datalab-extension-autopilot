@@ -10,6 +10,7 @@
 
 `Windows` · `macOS` · `Linux` · `MIT 무료` &nbsp;|&nbsp;
 <a href="https://autopilot.datalab.tools/" target="_blank" rel="noopener noreferrer"><strong>공식 안내 페이지 ↗</strong></a> ·
+<a href="https://github.com/modootoday/datalab-extension-autopilot/releases/tag/v0.2.0" target="_blank" rel="noopener noreferrer">v0.2.0 릴리스</a> ·
 [시작하기](#시작하기-한-줄-복사해서-맡기기) ·
 [사용자 여정](#사용자-여정) ·
 [비용과 안전](#비용과-안전-약속) ·
@@ -64,6 +65,7 @@ Node.js나 Git이 없으면 설치 방법부터 안내한 뒤 내 PC 환경 점�
 - **무료 범위**: 이 빌더, 로컬 5탭 검수 보드, 오프라인 Excel(`.xlsx`)·Word(`.docx`) 모드, 수동 승인 실행은 <strong>100% 무료(MIT)</strong>입니다. 네이버 확장이나 Google 계정을 연결하지 않은 상태에서도 바로 구축할 수 있습니다.
 - **선택 이용권**: 확장 팝업 없이 주말 무인 예약 실행을 돌릴 때만 <strong><a href="https://chromewebstore.google.com/detail/ldoknfkedngbdfgdkeicojmhnojgpdcb?hl=ko" target="_blank" rel="noopener noreferrer">데이터랩툴즈 헬퍼 확장</a> 설정 페이지</strong>에서 <strong>자동승인 이용권(1시트 월 3,300원부터)</strong>을 선택할 수 있습니다(<a href="https://datalab.tools" target="_blank" rel="noopener noreferrer">datalab.tools</a>).
 - **영구 차단 · 프라이버시**: 자동 공개·예약 발행, 글 삭제, 댓글·공감·이웃, 유료 광고, 로그인 쿠키 저장, 영수증 없는 `내돈내산` 표기를 차단합니다. 계정별 브라우저 프로필을 격리하고 사진 위치정보(EXIF) 제거와 2단계 초상권 보호(로컬 CV 선택 시 자동 블러, 기본은 업로드 전 수동 가림 확인)를 적용합니다.
+- **최소 핵심 뼈대 · 안전 업그레이드**: 빌더는 안전 차단·권한·연결의 최소 핵심 뼈대만 즉시 깔고, 글쓰기 문체와 업종 규칙은 내 폴더에서 내 방식대로 키웁니다. 나중에 안전 업그레이드를 실행해도 내 규칙·프로필·임시저장 초안·비상정지·알림 설정은 덮어쓰지 않고 보존됩니다.
 
 ---
 
@@ -183,6 +185,13 @@ Windows, macOS, Linux를 모두 지원하며 Claude Code, Codex CLI, Gemini CLI,
 
 </details>
 
+<details>
+<summary><strong>빌더가 책임지는 범위는 어디까지이고, 업그레이드해도 내 설정이 유지되나요?</strong></summary>
+
+빌더는 영구 차단·권한 보호·실행 잠금 같은 최소 핵심 안전 뼈대만 세팅하고 유지합니다. 글쓰기 문체, 업종 규칙, 개인화 기능은 내 PC 작업 폴더(<code>데이터랩툴즈</code>)에서 내 방식대로 키우고 직접 소유합니다. 나중에 안전 업그레이드를 실행해도 기존 규칙, 프로필, 임시저장 초안, 비상정지 상태, 알림 설정은 덮어쓰지 않고 그대로 보존됩니다.
+
+</details>
+
 <br />
 
 <details>
@@ -200,7 +209,7 @@ Windows, macOS, Linux를 모두 지원하며 Claude Code, Codex CLI, Gemini CLI,
 
 <br />
 
-이 저장소는 AI 기반 개발의 장기 유지보수성을 극대화하기 위해 <a href="https://github.com/modootoday/specfold" target="_blank" rel="noopener noreferrer"><code>@modootoday/specfold</code></a> 정본으로 5대 거버넌스와 배포 계약을 강제합니다.
+이 저장소는 AI 기반 개발의 장기 유지보수성을 극대화하기 위해 <a href="https://github.com/modootoday/specfold" target="_blank" rel="noopener noreferrer"><code>@modootoday/specfold</code></a> 정본으로 5대 거버넌스와 배포 계약을 강제하며, `v0.2.0`부터 [templates/datalab-blog-autopilot/](./templates/datalab-blog-autopilot/template-manifest.json)(24개 코어 파일, `ownership: "core-skeleton-only"`)과 `scaffold-workspace.mjs --upgrade-safe`로 최소 핵심 뼈대와 사용자 소유 레이어를 엄격히 분리합니다.
 
 | 거버넌스 축 | 정본 문서 | 핵심 강제 규율 |
 | :--- | :--- | :--- |

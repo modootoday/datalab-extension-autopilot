@@ -15,7 +15,7 @@
         "url": "https://github.com/modootoday"
       },
       "source": "./",
-      "description": "Interactive Cross-OS builder plugin that builds the standalone datalab-blog-autopilot workspace and multi-client plugin."
+      "description": "Interactive Cross-OS v2 builder plugin that scaffolds the minimal core-skeleton datalab-blog-autopilot workspace with upgrade-safe preservation."
     }
   ]
 }

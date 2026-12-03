@@ -9,12 +9,12 @@
 ### 이미 GitHub · 공식 사이트에 반영 완료된 항목
 - **공식 마케팅 사이트 (GitHub Pages + Cloudflare DNS)**: `https://autopilot.datalab.tools/` (`site/index.html`, `og.png`, `llms.txt`, `robots.txt`, `sitemap.xml`, JSON-LD 4종 완비)
 - **Repository Description (한/영 핵심 엔티티·안전·무료 선배치)**:
-  > `네이버 블로그 무인 임시저장·5탭 검수 보드 로컬 자동화 빌더(무료 MIT) — 한 줄 복사 설치, 자동 발행 영구 차단. Cross-OS Naver Blog draft-only plugin for Claude Code/Desktop, ChatGPT Desktop (Codex), Gemini CLI & Antigravity.`
+  > `네이버 블로그 무인 임시저장·5탭 검수 보드 로컬 자동화 빌더(v0.2.0 무료 MIT) — 최소 핵심 뼈대 구축·안전 업그레이드·자동 발행 영구 차단. Cross-OS Naver Blog draft-only plugin for Claude, Codex, Gemini CLI & Antigravity.`
 - **Homepage URL**: `https://autopilot.datalab.tools/`
 - **GitHub Topics (20개, 최대치 활용)**:
   `naver-blog`, `naver-blog-automation`, `blog-automation`, `naver`, `korean`, `agent-plugin`, `ai-agent`, `claude-code`, `codex`, `codex-cli`, `gemini-cli`, `antigravity`, `autopilot`, `datalab-tools`, `draft-only`, `local-first`, `cross-os`, `content-workflow`, `specfold`, `nodejs`
 - **AI 크롤러용 요약 인덱스**: 저장소 루트 [`llms.txt`](../../llms.txt) 및 `https://autopilot.datalab.tools/llms.txt`
-- **README 시맨틱 구조**: 단일 `<h1>` 키워드 제목 + 5대 AEO/GEO 아코디언 FAQ + 최종 업데이트 날짜(`2026-12-03`) + 공식 사이트·`llms.txt` 링크
+- **README 시맨틱 구조**: 단일 `<h1>` 키워드 제목 + 6대 AEO/GEO 아코디언 FAQ + 최종 업데이트 날짜(`2026-12-03`) + 공식 사이트·`llms.txt` 링크
 
 ### GitHub 커스텀 Social Preview 상태 (적용 완료)
 - 커스텀 `og:image` 업로드 완료 (`usesCustomOpenGraphImage: true`, [`docs/social/og-github-social-preview.png`](./og-github-social-preview.png), `1280×640`, 2:1 규격).
@@ -33,7 +33,7 @@
 <title>데이터랩툴즈 블로그 오토파일럿 빌더 — 코딩 없이 한 줄 복사로 완성하는 네이버 블로그 무인 임시저장</title>
 <meta
   name="description"
-  content="코딩 없이 AI 앱에 한 줄만 붙여넣으면 네이버 블로그 무인 임시저장·5탭 검수 보드·2단계 초상권 보호·EXIF 제거 환경을 자동 구축하는 데이터랩툴즈 무료(MIT) 로컬 플러그인. 자동 발행 영구 차단."
+  content="터미널이나 코딩을 몰라도 내 PC에 네이버 블로그 무인 임시저장, 5탭 검수 보드, EXIF 제거·2단계 초상권 보호, 최소 핵심 안전 뼈대 환경을 자동 구축하는 데이터랩툴즈 무료(MIT) 크로스 OS 플러그인. 자동 발행 영구 차단."
 />
 <link rel="canonical" href="https://autopilot.datalab.tools/" />
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
@@ -47,7 +47,7 @@
 <meta property="og:title" content="데이터랩툴즈 블로그 오토파일럿 빌더 — 코딩 없이 한 줄 복사로 완성하는 네이버 블로그 무인 임시저장" />
 <meta
   property="og:description"
-  content="자동 발행 영구 차단 · 기본 PAUSED · 2단계 초상권 가림 보호 · EXIF 제거. Claude Desktop(Code 탭), ChatGPT Desktop(Codex 탭), Claude Code, Codex CLI, Gemini CLI, Antigravity 지원 무료(MIT) 플러그인."
+  content="무료(MIT) 로컬 플러그인. 최소 핵심 안전 뼈대 구축·업그레이드 시 설정 보존·자동 발행·삭제·댓글 영구 차단·기본 PAUSED 시작. Claude Desktop(Code 탭)·ChatGPT Desktop(Codex 탭)·Antigravity·Gemini CLI 지원."
 />
 <meta
   property="og:image"
@@ -65,7 +65,7 @@
 <meta name="twitter:title" content="데이터랩툴즈 블로그 오토파일럿 빌더 — 코딩 0줄·자동 발행 영구 차단" />
 <meta
   name="twitter:description"
-  content="AI 앱에 한 줄만 붙여넣으면 5탭 검수 보드·초상권 가림 보호·EXIF 제거까지 자동 세팅. 100% 무료 MIT 오픈소스."
+  content="한 줄 붙여넣기로 내 PC에 네이버 블로그 임시저장 전용 최소 핵심 뼈대·5탭 검수 보드·2단계 초상권 보호 환경을 구축하고 안전 업그레이드로 설정을 보존합니다. 무료(MIT)."
 />
 <meta
   name="twitter:image"
@@ -109,17 +109,18 @@
         "@type": "Offer",
         "price": "0",
         "priceCurrency": "KRW",
-        "description": "빌더 플러그인, 로컬 5탭 보드, 오프라인 Excel/Word 모드, 수동 승인 실행 100% 무료(MIT). 주말 무인 예약 자동승인 이용권(월 3,300원~)은 외부 확장 설정의 선택 옵션."
+        "description": "빌더 플러그인, 로컬 5탭 보드, 오프라인 Excel/Word 모드, 수동 승인 실행, 안전 업그레이드 100% 무료(MIT). 주말 무인 예약 자동승인 이용권(월 3,300원~)은 외부 확장 설정의 선택 옵션."
       },
       "url": "https://github.com/modootoday/datalab-extension-autopilot",
       "codeRepository": "https://github.com/modootoday/datalab-extension-autopilot",
       "downloadUrl": "https://github.com/modootoday/datalab-extension-autopilot/releases/tag/v0.2.0",
-      "image": "https://raw.githubusercontent.com/modootoday/datalab-extension-autopilot/main/docs/social/og-github-social-preview.png",
+      "image": "https://autopilot.datalab.tools/og.png",
       "author": { "@id": "https://github.com/modootoday#org" },
       "dateModified": "2026-12-03",
       "inLanguage": ["ko", "en"],
       "featureList": [
         "1-line non-developer AI prompt installation",
+        "v2 minimal core safety skeleton (24 files) with upgrade-safe preservation of user rules, profiles, drafts, PAUSE_ALL, and notification secrets",
         "Permanent block on automated Naver Blog public publishing, scheduled publishing, post deletion, and social spam",
         "Automatic EXIF metadata stripping and 2-tier bystander face/license-plate privacy guard (local CV auto-blur or pre-upload manual mask gate)",
         "Local 5-tab review board on 127.0.0.1 with offline Excel/Word mode",
@@ -169,6 +170,14 @@
             "@type": "Answer",
             "text": "Windows, macOS, Linux를 모두 지원하며 Claude Code, Codex CLI, Gemini CLI, Antigravity, Cursor, Windsurf에 충돌 없이 동시 등록할 수 있습니다. 데스크톱 앱에서는 Claude Desktop의 Code 탭과 ChatGPT Desktop의 Codex 탭에서 동일하게 실행할 수 있습니다."
           }
+        },
+        {
+          "@type": "Question",
+          "name": "빌더가 책임지는 범위는 어디까지이고, 업그레이드해도 내 설정이 유지되나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "빌더는 영구 차단·권한 보호·실행 잠금 같은 최소 핵심 안전 뼈대만 세팅하고 유지합니다. 글쓰기 문체, 업종 규칙, 개인화 기능은 내 PC 작업 폴더(데이터랩툴즈)에서 내 방식대로 키우고 직접 소유합니다. 나중에 안전 업그레이드를 실행해도 기존 규칙, 프로필, 임시저장 초안, 비상정지 상태, 알림 설정은 덮어쓰지 않고 그대로 보존됩니다."
+          }
         }
       ]
     }
@@ -184,6 +193,6 @@
 | 최적화 영역 | 적용 항목 | 기대 효과 |
 | :--- | :--- | :--- |
 | **SEO (Google · Naver)** | GitHub 20개 토픽, 한/영 병기 설명, README 단일 `<h1>`, 시맨틱 `alt` 텍스트, `canonical` + OG 태그 | `"네이버 블로그 자동화"`, `"네이버 블로그 임시저장"`, `"Claude Code plugin"` 검색 유입 확보 |
-| **AEO (AI Overviews · 답변엔진)** | README 5대 직접 답변형 FAQ(40~60단어 완결 구조), `FAQPage` JSON-LD, 명확한 비용/안전 비교표 | `"네이버 블로그 자동화 저품질"`, `"무료 네이버 블로그 AI"` 질문에 즉시 답변 스니펫 추출 |
+| **AEO (AI Overviews · 답변엔진)** | README 6대 직접 답변형 FAQ(40~60단어 완결 구조), `FAQPage` JSON-LD, 명확한 비용/안전 비교표 | `"네이버 블로그 자동화 저품질"`, `"무료 네이버 블로그 AI"` 질문에 즉시 답변 스니펫 추출 |
 | **GEO (ChatGPT · Claude · Perplexity · Gemini)** | 루트 [`llms.txt`](../../llms.txt), `datalab-extension-mcp`와의 명확한 엔티티 분리, 수치·가격·버전·갱신일 명시 | AI 검색 엔진이 다른 프로젝트와 혼동 없이 정확한 기능·무료 범위·안전 원칙을 인용 |
 | **SNS 도달 (Threads · X · 카카오톡)** | `1280×640` 2:1 OG 프리뷰, `1200×675` X 와이드 카드, `1080×1350` 4:5 6장 캐러셀, 본문 외부 링크 분리 전략 | 피드 체류시간·저장률·클릭률(CTR) 동시 상승 |

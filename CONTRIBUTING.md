@@ -18,6 +18,7 @@ This repository uses **Specfold-first governance** to keep human and AI-assisted
    - Keep `AGENTS.md <= 6,000 B` and `skills/blog-autopilot-builder/SKILL.md <= 180 lines`.
    - Keep public landing docs and `suggestedPrompts` jargon-free (`npm run check:public-surface`).
    - Never add `hooks`, `agents`, `env`, or `mcpServers` to root install manifests.
+   - Keep `templates/datalab-blog-autopilot/` minimal (`ownership: "core-skeleton-only"`, `<= 30` files, `<= 250` lines per `.ts`/`.mjs` module) and pass `npm run check:templates`.
    - Never modify version fields by hand; use `npm run release:bump -- <X.Y.Z>`.
 
 ## Commit & PR Checklist
