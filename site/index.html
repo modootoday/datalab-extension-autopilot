@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="color-scheme" content="light dark" />
-  <script>try{document.querySelector('meta[name="color-scheme"]').content=localStorage.getItem("color-scheme")??"light dark";}catch{}</script>
+  <script src="./assets/js/theme-init.js"></script>
 
   <title>데이터랩툴즈 블로그 오토파일럿 빌더 — 코딩 없이 한 줄 복사로 완성하는 네이버 블로그 무인 임시저장</title>
   <meta name="description" content="터미널이나 코딩을 몰라도 내 PC에 네이버 블로그 무인 임시저장, 5탭 검수 보드, EXIF 제거·2단계 초상권 보호, 주간·월간 운영 리포트 환경을 자동 구축하는 데이터랩툴즈 무료(MIT) 크로스 OS 플러그인. 자동 발행 영구 차단." />
@@ -14,6 +14,7 @@
   <link rel="canonical" href="https://autopilot.datalab.tools/" />
   <link rel="icon" type="image/svg+xml" href="./assets/logo.svg" />
   <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet" href="./assets/css/hero-stage.css" />
 
   <!-- Open Graph -->
   <meta property="og:type" content="website" />
@@ -77,7 +78,7 @@
           "@type": "Offer",
           "price": "0",
           "priceCurrency": "KRW",
-          "description": "빌더 플러그인, 로컬 5탭 보드, 오프라인 Excel/Word 모드, 수동 승인 실행은 100% 무료(MIT). 승인 팝업 없는 주말 무인 실행 시에만 외부 데이터랩툴즈 도우미 확장의 자동승인 이용권(월 3,300원~)을 선택할 수 있습니다."
+          "description": "빌더 플러그인, 로컬 5탭 보드, 오프라인 Excel/Word 모드, 수동 승인 실행은 100% 무료(MIT). 승인 팝업 없는 주말 무인 실행 시에만 외부 데이터랩툴즈 헬퍼 확장의 자동승인 이용권(월 3,300원~)을 선택할 수 있습니다."
         },
         "featureList": [
           "코딩 없이 AI 채팅창 한 줄 복사·붙여넣기로 자동 환경 점검 및 설치",
@@ -113,7 +114,7 @@
             "name": "완전 무료인가요? 유료 이용권은 언제 필요한가요?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "빌더 플러그인, 로컬 5탭 검수 보드, 오프라인 Excel(.xlsx)·Word(.docx) 모드, 수동 승인 실행은 100% 무료(MIT)입니다. 확장 프로그램 승인 팝업 없이 주말 무인 예약 실행을 돌리고 싶을 때만 데이터랩툴즈 도우미 확장 설정 페이지에서 자동승인 이용권(1시트 월 3,300원부터)을 선택하면 됩니다."
+              "text": "빌더 플러그인, 로컬 5탭 검수 보드, 오프라인 Excel(.xlsx)·Word(.docx) 모드, 수동 승인 실행은 100% 무료(MIT)입니다. 확장 프로그램 승인 팝업 없이 주말 무인 예약 실행을 돌리고 싶을 때만 데이터랩툴즈 헬퍼 확장 설정 페이지에서 자동승인 이용권(1시트 월 3,300원부터)을 선택하면 됩니다."
             }
           },
           {
@@ -158,29 +159,116 @@
 
       <div class="bar-actions">
         <a class="icon-btn" href="https://github.com/modootoday/datalab-extension-autopilot" target="_blank" rel="noopener noreferrer">
-          GitHub ↗
+          GitHub
+          <svg class="ui-icon ui-icon-xs" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10"/></svg>
         </a>
         <button type="button" id="theme-toggle" class="icon-btn" aria-label="라이트 또는 다크 테마 전환">
-          <span class="icon-moon" aria-hidden="true">🌙</span>
-          <span class="icon-sun" aria-hidden="true">☀️</span>
+          <span class="icon-moon" aria-hidden="true">
+            <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z"/></svg>
+          </span>
+          <span class="icon-sun" aria-hidden="true">
+            <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>
+          </span>
         </button>
       </div>
     </div>
   </header>
 
   <main id="main">
-    <section id="top" class="hero">
-      <div class="eyebrow">
-        <span class="eyebrow-dot" aria-hidden="true"></span>
-        MIT 무료 · Windows · macOS · Linux · 자동 발행 영구 차단
+    <section
+      id="hero-stage"
+      class="hero-stage"
+      data-audio-base="./assets/audio/hero/ko"
+      data-logo-src="./assets/logo-light.svg"
+      data-logo-dark-src="./assets/logo-dark.svg"
+      aria-label="키노트 슬라이드 히어로"
+    >
+      <div id="top" class="hs-screen">
+        <div class="hs-frame">
+          <canvas id="hs-canvas" class="hs-canvas" aria-hidden="true"></canvas>
+
+          <div class="hs-overlay">
+            <div class="hs-brand-row">
+              <img class="hs-logo theme-light" src="./assets/logo-light.svg" width="26" height="26" alt="" />
+              <img class="hs-logo theme-dark" src="./assets/logo-dark.svg" width="26" height="26" alt="" />
+              <span id="hs-kicker" class="hs-kicker">01 · WHY AUTOPILOT</span>
+            </div>
+
+            <h1 id="hs-headline" class="hs-headline">매주 반복되는 블로그 작업, 안전하게 덜어낼 수 없을까?</h1>
+            <p id="hs-summary" class="hs-summary">
+              소재 발굴부터 사진 정리, 초상권 모자이크, 공정위 점검까지 매주 쌓이던 수동 작업을 안전하게 줄입니다.
+            </p>
+
+            <div class="hs-meta-row">
+              <span id="hs-metric" class="hs-metric">오토파일럿 · 주 5~10분 검수</span>
+              <div class="hs-mode-switch" role="group" aria-label="비교 보기 전환">
+                <button type="button" id="hs-mode-autopilot" class="hs-mode-btn" aria-pressed="true">오토파일럿</button>
+                <button type="button" id="hs-mode-manual" class="hs-mode-btn" aria-pressed="false">수동 비교</button>
+              </div>
+            </div>
+
+            <div class="hs-cta-row">
+              <button type="button" id="hs-quickstart-btn" class="hs-btn-primary">30초 퀵스타트 열기</button>
+              <a class="hs-btn-secondary" href="#start">
+                한 줄 복사 설치
+                <svg class="ui-icon ui-icon-xs" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10m0 0-3.5-3.5M8 13l3.5-3.5"/></svg>
+              </a>
+            </div>
+          </div>
+
+          <div class="hs-dock">
+            <div
+              id="hs-scrubber"
+              class="hs-scrubber-wrap"
+              role="slider"
+              tabindex="0"
+              aria-label="키노트 진행률 탐색"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-valuenow="0"
+            >
+              <progress id="hs-progress" class="hs-progress" max="100" value="0"></progress>
+              <div id="hs-chapters" class="hs-chapters"></div>
+            </div>
+
+            <div class="hs-controls">
+              <div class="hs-ctrl-group">
+                <button type="button" id="hs-prev-btn" class="hs-ctrl-btn hs-ctrl-step" aria-label="이전 슬라이드">
+                  <svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8 10 12.5"/></svg>
+                </button>
+                <button type="button" id="hs-play-btn" class="hs-ctrl-btn" aria-pressed="true">일시정지</button>
+                <button type="button" id="hs-next-btn" class="hs-ctrl-btn hs-ctrl-step" aria-label="다음 슬라이드">
+                  <svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg>
+                </button>
+                <button type="button" id="hs-sound-btn" class="hs-ctrl-btn" aria-pressed="false">
+                  <span class="hs-eq" aria-hidden="true"><i></i><i></i><i></i></span>
+                  <span class="hs-sound-label">음성 OFF</span>
+                </button>
+                <button type="button" id="hs-motion-btn" class="hs-ctrl-btn" aria-pressed="false" title="배경 모션 끄기 (0fps)">0fps</button>
+                <button type="button" id="hs-transcript-btn" class="hs-ctrl-btn">대본 보기</button>
+              </div>
+              <div class="hs-status-group">
+                <span id="hs-slide-counter" class="hs-slide-counter">01 / 07</span>
+                <span id="hs-timecode" class="hs-timecode">00:00 / 02:32</span>
+              </div>
+            </div>
+
+            <p id="hs-caption" class="hs-caption" aria-live="polite">
+              네이버 블로그를 꾸준히 운영하려면 소재 발굴부터 사진 정리, 초상권 모자이크, 글쓰기까지 매주 몇 시간씩 반복 작업이 쌓입니다.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="site-container">
+    <section id="start" class="section start-section">
+      <div class="section-head">
+        <h2>한 줄 복사로 바로 시작</h2>
+        <p>터미널을 몰라도 내 PC에 임시저장 전용 작업 폴더, 5탭 검수 보드, 사진 위치정보 제거·2단계 초상권 보호, 주간 운영 리포트 환경을 자동 세팅합니다.</p>
       </div>
 
-      <h1>코딩 없이 한 줄 복사로 완성하는 네이버 블로그 무인 임시저장</h1>
-      <p class="hero-sub">
-        터미널을 몰라도 내 PC에 임시저장 전용 작업 폴더, 5탭 검수 보드, 사진 위치정보 제거·2단계 초상권 보호, 주간 운영 리포트 환경을 자동 세팅합니다.
-      </p>
-
-      <div id="start" class="prompt-card">
+      <div class="prompt-card">
         <div class="prompt-card-bar">
           <span>AI 앱 채팅창에 그대로 붙여넣기</span>
           <span class="copy-wrap">
@@ -200,31 +288,75 @@ Node.js나 Git이 없으면 설치 방법부터 안내한 뒤 내 PC 환경 점�
       </p>
 
       <div class="hero-actions">
-        <a class="btn-secondary" href="#apps">지원 AI 앱 · 공식 다운로드 ↓</a>
-        <a class="btn-secondary" href="https://github.com/modootoday/datalab-extension-autopilot" target="_blank" rel="noopener noreferrer">GitHub 저장소 ↗</a>
-        <a class="btn-secondary" href="https://github.com/modootoday/datalab-extension-autopilot/releases" target="_blank" rel="noopener noreferrer">릴리스 v0.1.0 ↗</a>
+        <a class="btn-secondary" href="#apps">
+          지원 AI 앱 · 공식 다운로드
+          <svg class="ui-icon ui-icon-xs" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10m0 0-3.5-3.5M8 13l3.5-3.5"/></svg>
+        </a>
+        <a class="btn-secondary" href="https://github.com/modootoday/datalab-extension-autopilot" target="_blank" rel="noopener noreferrer">
+          GitHub 저장소
+          <svg class="ui-icon ui-icon-xs" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10"/></svg>
+        </a>
+        <a class="btn-secondary" href="https://github.com/modootoday/datalab-extension-autopilot/releases" target="_blank" rel="noopener noreferrer">
+          릴리스 v0.1.0
+          <svg class="ui-icon ui-icon-xs" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10"/></svg>
+        </a>
       </div>
-
-      <figure class="diagram-frame">
-        <img class="theme-light" src="./assets/readme-hero-light.svg" width="860" height="330" alt="데이터랩툴즈 블로그 오토파일럿 빌더 핵심 기능 및 한 줄 세팅 미리보기" />
-        <img class="theme-dark" src="./assets/readme-hero-dark.svg" width="860" height="330" alt="데이터랩툴즈 블로그 오토파일럿 빌더 핵심 기능 및 한 줄 세팅 미리보기 (다크 모드)" />
-      </figure>
     </section>
 
     <section id="journey" class="section">
       <div class="section-head">
-        <h2>처음 설치부터 매일 운영까지 (사용자 여정)</h2>
+        <h2>운영 리듬과 추천 대상</h2>
         <p>첫날 약 10분 세팅만 마치면, 평일엔 사진·영수증만 넣어두고 주말에 만들어진 임시저장본을 주 5~10분 검수해 직접 발행합니다.</p>
       </div>
 
-      <figure class="diagram-frame">
-        <img class="theme-light" src="./assets/readme-journey-light.svg" width="860" height="360" loading="lazy" alt="첫날 10분 세팅부터 평일 드롭, 주말 무인 제작, 주 5~10분 검수 및 직접 발행까지 4단계 사용자 여정" />
-        <img class="theme-dark" src="./assets/readme-journey-dark.svg" width="860" height="360" loading="lazy" alt="첫날 10분 세팅부터 평일 드롭, 주말 무인 제작, 주 5~10분 검수 및 직접 발행까지 4단계 사용자 여정 (다크 모드)" />
-      </figure>
+      <div class="journey-grid">
+        <article class="journey-card">
+          <span class="journey-step">STEP 01</span>
+          <h3>첫날 10분 세팅</h3>
+          <p>AI 앱 채팅창에 한 줄 붙여넣고 읽기 전용 점검과 쉬운 확인 질문 3회를 거칩니다.</p>
+        </article>
+        <article class="journey-card">
+          <span class="journey-step">STEP 02</span>
+          <h3>평일 0~2분 드롭</h3>
+          <p>사진·영수증을 넣어두거나 비워두면 주말에 검색 트렌드로 소재를 자동 발굴합니다.</p>
+        </article>
+        <article class="journey-card">
+          <span class="journey-step">STEP 03</span>
+          <h3>주말 무인 임시저장</h3>
+          <p>위치정보(EXIF) 제거, 2단계 초상권 보호, 공정위 표기 점검 후 임시저장합니다.</p>
+        </article>
+        <article class="journey-card">
+          <span class="journey-step">STEP 04</span>
+          <h3>주 5~10분 검수·발행</h3>
+          <p>로컬 5탭 보드에서 확인 뒤 임시저장함에서 15~30분 이상 간격으로 직접 발행합니다.</p>
+        </article>
+      </div>
 
-      <p class="caption-note">
-        평일에 자료를 넣지 않아도 주말에 검색 트렌드로 소재를 자동 발굴하며, 최종 공개 발행은 네이버 임시저장함에서 15~30분 이상 불규칙 간격으로 직접 진행합니다.
-      </p>
+      <div id="audience" class="audience-sub">
+        <h3 class="audience-title">누구에게 맞나요?</h3>
+        <div class="persona-grid">
+          <div class="persona-cell">
+            <h3>비개발자 1인 블로거</h3>
+            <p>명령어 없이 한 줄로 설치하고, 임시저장본만 주 5~10분 검수해 직접 발행하고 싶은 분</p>
+          </div>
+          <div class="persona-cell">
+            <h3>다중 블로그 · 매장 · 브랜드 운영자</h3>
+            <p>계정 혼선 차단, 공정위 경제적 이해관계 표기 점검, 2단계 초상권 가림 보호, 주간·월간 성과 리포트가 필요한 분</p>
+          </div>
+          <div class="persona-cell">
+            <h3>로컬 · 보안 중시 사용자</h3>
+            <p>Google 연동 없이 오프라인 Excel/Word 보드와 내 PC 전용(<code>127.0.0.1</code>) 환경으로 안전하게 쓰고 싶은 분</p>
+          </div>
+          <div class="persona-cell">
+            <h3>AI 파워유저 · 개발자</h3>
+            <p>여러 AI 앱에 충돌 없이 동시 등록하고 백업·롤백·안전 업그레이드까지 관리하고 싶은 분</p>
+          </div>
+        </div>
+
+        <p class="callout-note">
+          지금 바로 글 1편만 가볍게 쓰려는 경우라면 이 빌더를 실행하지 않아도 됩니다. 독립된 무인 자동화 환경 전체를 내 PC에 구축할 때 사용하세요.
+        </p>
+      </div>
     </section>
 
     <section id="safety" class="section">
@@ -233,10 +365,14 @@ Node.js나 Git이 없으면 설치 방법부터 안내한 뒤 내 PC 환경 점�
         <p>설치하기 전에 무료 범위, 선택 유료 이용권, 영구 차단 규칙, 커넥터와의 신뢰 경계를 투명하게 공개합니다.</p>
       </div>
 
-      <figure class="diagram-frame">
-        <img class="theme-light" src="./assets/readme-safety-shield-light.svg" width="860" height="360" loading="lazy" alt="분리된 신뢰 경계, 자동 발행 영구 차단 방화벽, 무료 범위 및 월 3,300원 선택 이용권 안내" />
-        <img class="theme-dark" src="./assets/readme-safety-shield-dark.svg" width="860" height="360" loading="lazy" alt="분리된 신뢰 경계, 자동 발행 영구 차단 방화벽, 무료 범위 및 월 3,300원 선택 이용권 안내 (다크 모드)" />
-      </figure>
+      <div class="firewall-strip" aria-label="영구 차단 항목">
+        <span class="fw-pill"><svg class="ui-icon ui-icon-xs" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 4.5l7 7m0-7-7 7"/></svg>자동 공개 발행 차단</span>
+        <span class="fw-pill"><svg class="ui-icon ui-icon-xs" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 4.5l7 7m0-7-7 7"/></svg>예약 발행 차단</span>
+        <span class="fw-pill"><svg class="ui-icon ui-icon-xs" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 4.5l7 7m0-7-7 7"/></svg>글 삭제 차단</span>
+        <span class="fw-pill"><svg class="ui-icon ui-icon-xs" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 4.5l7 7m0-7-7 7"/></svg>댓글·공감·이웃 차단</span>
+        <span class="fw-pill"><svg class="ui-icon ui-icon-xs" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 4.5l7 7m0-7-7 7"/></svg>유료 광고 집행 차단</span>
+        <span class="fw-pill"><svg class="ui-icon ui-icon-xs" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 4.5l7 7m0-7-7 7"/></svg>로그인 쿠키 저장 차단</span>
+      </div>
 
       <div class="commit-grid">
         <article class="commit-card">
@@ -252,7 +388,7 @@ Node.js나 Git이 없으면 설치 방법부터 안내한 뒤 내 PC 환경 점�
           <h3>주말 무인 예약 실행 시</h3>
           <p>
             승인 팝업 없이 주말 무인 실행을 돌릴 때만
-            <a href="https://chromewebstore.google.com/detail/ldoknfkedngbdfgdkeicojmhnojgpdcb?hl=ko" target="_blank" rel="noopener noreferrer">데이터랩툴즈 도우미 확장</a>
+            <a href="https://chromewebstore.google.com/detail/ldoknfkedngbdfgdkeicojmhnojgpdcb?hl=ko" target="_blank" rel="noopener noreferrer">데이터랩툴즈 헬퍼 확장</a>
             설정에서 <strong>자동승인 이용권(월 3,300원~)</strong>을 선택할 수 있습니다
             (<a href="https://datalab.tools" target="_blank" rel="noopener noreferrer">datalab.tools</a>).
           </p>
@@ -268,35 +404,6 @@ Node.js나 Git이 없으면 설치 방법부터 안내한 뒤 내 PC 환경 점�
       </div>
     </section>
 
-    <section id="audience" class="section">
-      <div class="section-head">
-        <h2>누구에게 맞나요?</h2>
-      </div>
-
-      <div class="persona-grid">
-        <div class="persona-cell">
-          <h3>비개발자 1인 블로거</h3>
-          <p>명령어 없이 한 줄로 설치하고, 임시저장본만 주 5~10분 검수해 직접 발행하고 싶은 분</p>
-        </div>
-        <div class="persona-cell">
-          <h3>다중 블로그 · 매장 · 브랜드 운영자</h3>
-          <p>계정 혼선 차단, 공정위 경제적 이해관계 표기 점검, 2단계 초상권 가림 보호, 주간·월간 성과 리포트가 필요한 분</p>
-        </div>
-        <div class="persona-cell">
-          <h3>로컬 · 보안 중시 사용자</h3>
-          <p>Google 연동 없이 오프라인 Excel/Word 보드와 내 PC 전용(<code>127.0.0.1</code>) 환경으로 안전하게 쓰고 싶은 분</p>
-        </div>
-        <div class="persona-cell">
-          <h3>AI 파워유저 · 개발자</h3>
-          <p>여러 AI 앱에 충돌 없이 동시 등록하고 백업·롤백·안전 업그레이드까지 관리하고 싶은 분</p>
-        </div>
-      </div>
-
-      <p class="callout-note">
-        지금 바로 글 1편만 가볍게 쓰려는 경우라면 이 빌더를 실행하지 않아도 됩니다. 독립된 무인 자동화 환경 전체를 내 PC에 구축할 때 사용하세요.
-      </p>
-    </section>
-
     <section id="apps" class="section">
       <div class="section-head">
         <h2>지원 AI 앱 및 공식 다운로드</h2>
@@ -308,7 +415,7 @@ Node.js나 Git이 없으면 설치 방법부터 안내한 뒤 내 PC 환경 점�
         <a href="https://nodejs.org/ko/download" target="_blank" rel="noopener noreferrer">Node.js</a> <code>&gt;=22.0.0</code> ·
         <a href="https://git-scm.com/downloads" target="_blank" rel="noopener noreferrer">Git</a> ·
         선택 연동:
-        <a href="https://chromewebstore.google.com/detail/ldoknfkedngbdfgdkeicojmhnojgpdcb?hl=ko" target="_blank" rel="noopener noreferrer">데이터랩툴즈 도우미 확장</a>
+        <a href="https://chromewebstore.google.com/detail/ldoknfkedngbdfgdkeicojmhnojgpdcb?hl=ko" target="_blank" rel="noopener noreferrer">데이터랩툴즈 헬퍼 확장</a>
         (<a href="https://datalab.tools" target="_blank" rel="noopener noreferrer">datalab.tools</a>)
       </p>
 
@@ -326,8 +433,8 @@ Node.js나 Git이 없으면 설치 방법부터 안내한 뒤 내 PC 환경 점�
               <td><strong>Claude</strong></td>
               <td>
                 <span class="app-links">
-                  <a href="https://claude.com/download" target="_blank" rel="noopener noreferrer">Claude Desktop ↗</a>
-                  <a href="https://claude.com/product/claude-code" target="_blank" rel="noopener noreferrer">Claude Code ↗</a>
+                  <a href="https://claude.com/download" target="_blank" rel="noopener noreferrer">Claude Desktop <svg class="ui-icon ui-icon-xs" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10"/></svg></a>
+                  <a href="https://claude.com/product/claude-code" target="_blank" rel="noopener noreferrer">Claude Code <svg class="ui-icon ui-icon-xs" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10"/></svg></a>
                 </span>
               </td>
               <td>Desktop <strong>Code 탭</strong> 또는 CLI에서 한 줄 복사</td>
@@ -336,8 +443,8 @@ Node.js나 Git이 없으면 설치 방법부터 안내한 뒤 내 PC 환경 점�
               <td><strong>ChatGPT / Codex</strong></td>
               <td>
                 <span class="app-links">
-                  <a href="https://openai.com/chatgpt/download/" target="_blank" rel="noopener noreferrer">ChatGPT Desktop ↗</a>
-                  <a href="https://openai.com/codex/" target="_blank" rel="noopener noreferrer">OpenAI Codex ↗</a>
+                  <a href="https://openai.com/chatgpt/download/" target="_blank" rel="noopener noreferrer">ChatGPT Desktop <svg class="ui-icon ui-icon-xs" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10"/></svg></a>
+                  <a href="https://openai.com/codex/" target="_blank" rel="noopener noreferrer">OpenAI Codex <svg class="ui-icon ui-icon-xs" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10"/></svg></a>
                 </span>
               </td>
               <td>Desktop <strong>Codex 탭</strong> 또는 CLI에서 한 줄 복사</td>
@@ -346,7 +453,7 @@ Node.js나 Git이 없으면 설치 방법부터 안내한 뒤 내 PC 환경 점�
               <td><strong>Google Antigravity</strong></td>
               <td>
                 <span class="app-links">
-                  <a href="https://antigravity.google" target="_blank" rel="noopener noreferrer">antigravity.google ↗</a>
+                  <a href="https://antigravity.google" target="_blank" rel="noopener noreferrer">antigravity.google <svg class="ui-icon ui-icon-xs" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10"/></svg></a>
                 </span>
               </td>
               <td>루트 <code>plugin.json</code> 추가 또는 채팅창 한 줄 복사</td>
@@ -355,8 +462,8 @@ Node.js나 Git이 없으면 설치 방법부터 안내한 뒤 내 PC 환경 점�
               <td><strong>Gemini CLI</strong></td>
               <td>
                 <span class="app-links">
-                  <a href="https://geminicli.com" target="_blank" rel="noopener noreferrer">geminicli.com ↗</a>
-                  <a href="https://github.com/google-gemini/gemini-cli" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+                  <a href="https://geminicli.com" target="_blank" rel="noopener noreferrer">geminicli.com <svg class="ui-icon ui-icon-xs" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10"/></svg></a>
+                  <a href="https://github.com/google-gemini/gemini-cli" target="_blank" rel="noopener noreferrer">GitHub <svg class="ui-icon ui-icon-xs" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10"/></svg></a>
                 </span>
               </td>
               <td>확장 1줄 설치 (<code>--auto-update</code>)</td>
@@ -365,8 +472,8 @@ Node.js나 Git이 없으면 설치 방법부터 안내한 뒤 내 PC 환경 점�
               <td><strong>Cursor / Windsurf</strong></td>
               <td>
                 <span class="app-links">
-                  <a href="https://cursor.com/download" target="_blank" rel="noopener noreferrer">Cursor ↗</a>
-                  <a href="https://windsurf.com" target="_blank" rel="noopener noreferrer">Windsurf ↗</a>
+                  <a href="https://cursor.com/download" target="_blank" rel="noopener noreferrer">Cursor <svg class="ui-icon ui-icon-xs" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10"/></svg></a>
+                  <a href="https://windsurf.com" target="_blank" rel="noopener noreferrer">Windsurf <svg class="ui-icon ui-icon-xs" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10"/></svg></a>
                 </span>
               </td>
               <td>채팅창 한 줄 복사 또는 스킬 폴더 복사</td>
@@ -471,7 +578,7 @@ codex plugin add datalab-extension-autopilot@datalab-autopilot</code></pre>
         <details>
           <summary>완전 무료인가요? 유료 이용권은 언제 필요한가요?</summary>
           <div class="details-body">
-            <p>빌더 플러그인, 로컬 5탭 검수 보드, 오프라인 Excel(<code>.xlsx</code>)·Word(<code>.docx</code>) 모드, 수동 승인 실행은 <strong>100% 무료(MIT)</strong>입니다. 확장 승인 팝업 없이 주말 무인 예약 실행을 돌릴 때만 <a href="https://chromewebstore.google.com/detail/ldoknfkedngbdfgdkeicojmhnojgpdcb?hl=ko" target="_blank" rel="noopener noreferrer">데이터랩툴즈 도우미 확장</a> 설정 페이지에서 <strong>자동승인 이용권(1시트 월 3,300원부터)</strong>을 선택하면 됩니다.</p>
+            <p>빌더 플러그인, 로컬 5탭 검수 보드, 오프라인 Excel(<code>.xlsx</code>)·Word(<code>.docx</code>) 모드, 수동 승인 실행은 <strong>100% 무료(MIT)</strong>입니다. 확장 승인 팝업 없이 주말 무인 예약 실행을 돌릴 때만 <a href="https://chromewebstore.google.com/detail/ldoknfkedngbdfgdkeicojmhnojgpdcb?hl=ko" target="_blank" rel="noopener noreferrer">데이터랩툴즈 헬퍼 확장</a> 설정 페이지에서 <strong>자동승인 이용권(1시트 월 3,300원부터)</strong>을 선택하면 됩니다.</p>
           </div>
         </details>
 
@@ -490,6 +597,7 @@ codex plugin add datalab-extension-autopilot@datalab-autopilot</code></pre>
         </details>
       </div>
     </section>
+    </div>
   </main>
 
   <footer>
@@ -503,6 +611,71 @@ codex plugin add datalab-extension-autopilot@datalab-autopilot</code></pre>
     </div>
   </footer>
 
+  <dialog id="hs-modal-transcript" class="hs-dialog" closedby="any" aria-labelledby="hs-transcript-title">
+    <div class="hs-dialog-head">
+      <h2 id="hs-transcript-title">전체 나레이션 대본</h2>
+      <button type="button" class="icon-btn hs-dialog-close" autofocus aria-label="대본 모달 닫기">닫기</button>
+    </div>
+    <div class="hs-dialog-body">
+      <ol id="hs-transcript-list" class="hs-transcript-list"></ol>
+    </div>
+  </dialog>
+
+  <dialog id="hs-modal-quickstart" class="hs-dialog" closedby="any" aria-labelledby="hs-quickstart-title">
+    <div class="hs-dialog-head">
+      <h2 id="hs-quickstart-title">30초 퀵스타트 — 바로 복사해서 시작</h2>
+      <button type="button" class="icon-btn hs-dialog-close" autofocus aria-label="퀵스타트 모달 닫기">닫기</button>
+    </div>
+    <div class="hs-dialog-body">
+      <p class="hs-qs-lead">
+        AI 앱 채팅창에 아래 프롬프트를 붙여넣거나, 터미널 명령어 중 편한 방법을 복사해 실행하세요. 확인 질문 3회를 거치기 전까지는 파일이나 설정을 변경하지 않습니다.
+      </p>
+
+      <div class="hs-qs-block">
+        <h3>1) AI 앱 채팅창 한 줄 프롬프트 (비개발자 추천)</h3>
+        <div class="code-box">
+          <pre><code id="hs-qs-prompt">https://github.com/modootoday/datalab-extension-autopilot 저장소를 내 AI 앱에 설치하고,
+Node.js나 Git이 없으면 설치 방법부터 안내한 뒤 내 PC 환경 점검과 첫 확인 질문부터 시작해 줘.</code></pre>
+          <span class="copy-wrap">
+            <button type="button" class="copy-btn" command="--copy" commandfor="hs-qs-prompt" aria-label="한 줄 프롬프트 복사">복사</button>
+            <span class="copy-tip" role="status"></span>
+          </span>
+        </div>
+      </div>
+
+      <div class="hs-qs-block">
+        <h3>2) Claude Code / Claude Desktop (Code 탭)</h3>
+        <div class="code-box">
+          <pre><code id="hs-qs-claude">claude plugin marketplace add modootoday/datalab-extension-autopilot
+claude plugin install datalab-extension-autopilot@datalab-autopilot --scope user</code></pre>
+          <span class="copy-wrap">
+            <button type="button" class="copy-btn copy-btn-subtle" command="--copy" commandfor="hs-qs-claude" aria-label="Claude Code 명령 복사">복사</button>
+            <span class="copy-tip" role="status"></span>
+          </span>
+        </div>
+      </div>
+
+      <div class="hs-qs-block">
+        <h3>3) Gemini CLI</h3>
+        <div class="code-box">
+          <pre><code id="hs-qs-gemini">gemini extensions install https://github.com/modootoday/datalab-extension-autopilot --auto-update --consent</code></pre>
+          <span class="copy-wrap">
+            <button type="button" class="copy-btn copy-btn-subtle" command="--copy" commandfor="hs-qs-gemini" aria-label="Gemini CLI 명령 복사">복사</button>
+            <span class="copy-tip" role="status"></span>
+          </span>
+        </div>
+      </div>
+
+      <div class="hs-qs-footer">
+        <a class="btn-secondary" href="#apps">
+          지원 앱 전체 보기
+          <svg class="ui-icon ui-icon-xs" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10m0 0-3.5-3.5M8 13l3.5-3.5"/></svg>
+        </a>
+      </div>
+    </div>
+  </dialog>
+
   <script type="module" src="./app.js"></script>
+  <script type="module" src="./assets/js/hero-stage.js"></script>
 </body>
 </html>

@@ -14,12 +14,19 @@ function readStoredScheme() {
 
 function applyScheme(value) {
   if (metaScheme) metaScheme.content = value ?? "light dark";
+  const sysDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+  const resolved = value === "dark" || value === "light" ? value : (sysDark ? "dark" : "light");
+  if (document.documentElement.dataset.theme !== resolved) {
+    document.documentElement.dataset.theme = resolved;
+  }
 }
 
 function toggleScheme() {
   const sysDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
   const sysScheme = sysDark ? "dark" : "light";
-  const current = readStoredScheme() ?? sysScheme;
+  const attrTheme = document.documentElement.dataset.theme;
+  const rendered = attrTheme === "dark" || attrTheme === "light" ? attrTheme : sysScheme;
+  const current = readStoredScheme() ?? rendered;
   const target = current === "dark" ? "light" : "dark";
   try {
     if (target === sysScheme) localStorage.removeItem(SCHEME_KEY);
@@ -64,7 +71,7 @@ function legacyCopy(text) {
   const prev = document.activeElement;
   const field = Object.assign(document.createElement("textarea"), { value: text });
   field.setAttribute("readonly", "");
-  field.style.cssText = "position:fixed;inset-block-start:0;opacity:0";
+  field.className = "sr-only";
   document.body.append(field);
   field.select();
   try {
