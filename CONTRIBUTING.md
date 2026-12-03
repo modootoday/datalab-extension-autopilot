@@ -23,7 +23,8 @@ This repository uses **Specfold-first governance** to keep human and AI-assisted
 
 ## Commit & PR Checklist
 
-- Use Conventional Commits (`feat(scope): ...`, `fix(scope): ...`, `docs: ...`, `spec: ...`, `ci: ...`).
+- **PR-Only `main` Policy**: Direct pushes to `main` are blocked by `main-ci-policy` ruleset. Always branch via `arks switch -c <branch>`, push via `arks push -u origin <branch>`, and open a PR (`arks pr create --base main`).
+- Use Conventional Commits (`feat(scope): ...`, `fix(scope): ...`, `docs: ...`, `spec: ...`, `ci: ...`) and attach one `Arks-Change-Id: chg-<8-16 hex>` trailer per logical commit.
 - Run `npm run check` locally and confirm `exit 0`.
 - Update `evals/` when changing `SKILL.md` triggers or checkpoint behavior.
-- Fill out all sections of `.github/PULL_REQUEST_TEMPLATE.md`.
+- Fill out all sections of `.github/PULL_REQUEST_TEMPLATE.md`. After opening the PR, `.github/workflows/pr-automerge.yml` arms squash auto-merge once 3-OS `ci-policy-gate` passes (attach `hold` label or keep as Draft to pause auto-merge).

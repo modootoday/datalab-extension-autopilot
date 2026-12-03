@@ -32,9 +32,14 @@ const REQUIRED_GOVERNANCE_FILES = [
   "spec.toml",
   ".github/CODEOWNERS",
   ".github/PULL_REQUEST_TEMPLATE.md",
+  ".github/rulesets/main-ci-policy.json",
+  ".github/workflows/ci-policy-reusable.yml",
   ".github/workflows/ci.yml",
   ".github/workflows/release.yml",
   ".github/workflows/governance-audit.yml",
+  ".github/workflows/pr-automerge.yml",
+  "qa/verification-catalog.json",
+  "qa/ci-policy.json",
   ".spec/sot/architecture-governance.sot.md",
   ".spec/sot/agent-governance.sot.md",
   ".spec/sot/human-governance.sot.md",
@@ -106,8 +111,12 @@ function checkInstructionBudgets(rootDir, errors) {
   if (isRegularFile(agentsPath)) {
     const bytes = byteSize(agentsPath);
     if (bytes > MAX_AGENTS_MD_BYTES) errors.push(`AGENTS.md is ${bytes} bytes (max ${MAX_AGENTS_MD_BYTES})`);
-    if (/^---[ \t]*\n/.test(readText(agentsPath).replace(/^\uFEFF/, ""))) {
+    const agentsText = readText(agentsPath).replace(/^\uFEFF/, "");
+    if (/^---[ \t]*\n/.test(agentsText)) {
       errors.push("AGENTS.md must be plain markdown without YAML frontmatter");
+    }
+    if (!agentsText.includes("ci-policy-gate") || !agentsText.includes("pr-automerge.yml")) {
+      errors.push("AGENTS.md must document PR-only CI policy (ci-policy-gate and pr-automerge.yml)");
     }
   }
   for (const thinFile of ["CLAUDE.md", "GEMINI.md"]) {
