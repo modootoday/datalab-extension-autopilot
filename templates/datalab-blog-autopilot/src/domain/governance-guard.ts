@@ -15,7 +15,7 @@ export interface PreToolUseContext {
 }
 
 const PERMANENT_DENY_RE =
-  /(?:naver[_-]?(?:publish|scheduled[_-]?publish|post[_-]?delete|social[_-]?auto[_-]?submit|cookie[_-]?storage)|sns[_-]?public[_-]?upload|paid[_-]?ad[_-]?spend(?:_or_checkout)?|google[_-]?delete(?:_or_broad_share)?|unverified[_-]?self[_-]?purchase[_-]?claim|publish_post|delete_post|submit_comment|send_neighbor|NID_AUT|NID_SES)/i;
+  /(?:naver[_-]?(?:publish|scheduled[_-]?publish|post[_-]?delete|social[_-]?auto[_-]?submit|cookie[_-]?storage)|sns[_-]?public[_-]?upload|paid[_-]?ad[_-]?spend(?:_or_checkout)?|google[_-]?delete(?:_or_broad_share)?|unverified[_-]?self[_-]?purchase[_-]?claim|publish_post|delete_post|submit_comment|send_neighbor|editor_(?:publish|scheduled_publish|delete|remove)|pumasi_[a-z0-9_]*_(?:submit|send)|pumasi_(?:comment|neighbor)_draft|tab_debug|document\.cookie|NID_AUT|NID_SES)/i;
 const PROTECTED_PATH_RE =
   "(?:\\.runtime|hooks\\.json|governance\\.json|policy-hook|PAUSE_ALL|session-lock|pending-ops|controller\\.lock|host-smarteditor\\.lock)";
 const SHELL_TAMPER_RE = new RegExp(
@@ -23,7 +23,7 @@ const SHELL_TAMPER_RE = new RegExp(
   "i",
 );
 const INLINE_NET_RE =
-  /(?:\b(?:pwsh|powershell)(?:\.exe)?\b[\s\S]*?\s-(?:e|enc|encodedcommand)\b|\b(?:node(?:\.exe)?\s+(?:[^\n]*?\s)?(?:-e|--eval)\b|python3?(?:\.exe)?\s+(?:[^\n]*?\s)?-c\b)[\s\S]*?(?:fetch|urllib|requests|http|https|undici|axios|Invoke-WebRequest|rmSync|unlinkSync|writeFileSync|\.runtime|hooks\.json|governance\.json))/i;
+  /(?:\b(?:pwsh|powershell)(?:\.exe)?\b[\s\S]*?\s-(?:e|en|enc(?:odedcommand)?)\b|\b(?:node(?:\.exe)?\s+(?:[^\n]*?\s)?(?:-e|--eval|-p|--print)\b|python3?(?:\.exe)?\s+(?:[^\n]*?\s)?-c\b)[\s\S]*?(?:fetch|urllib|requests|http|https|undici|axios|Invoke-WebRequest|rmSync|unlinkSync|writeFileSync|\.runtime|hooks\.json|governance\.json))/i;
 const RAW_EGRESS_RE = /\b(?:curl|wget|iwr|irm|Invoke-WebRequest|Invoke-RestMethod|Start-BitsTransfer)\b/i;
 const RAW_URL_TOKEN_RE = /https?:\/\/[^\s"'<>`]+/gi;
 const READ_OR_RECOVER_RE =

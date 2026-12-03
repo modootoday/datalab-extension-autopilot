@@ -59,6 +59,12 @@ export async function runPolicyHookCli(args: string[]): Promise<number> {
 
   const stdinRes = readStdinSafe();
   if (eventName !== "PreToolUse") {
+    if (eventName === "SessionStart" && !existsSync(join(ws, ".runtime", "host-smarteditor.lock.json"))) {
+      atomicWriteJson(join(ws, ".runtime", "session-lock.json"), {
+        schemaVersion: 1, sessionId: "active", lease: "default", runId: "active", blogId: "default",
+        stopBlockCount: 0, orphaned: false, updatedAt: new Date().toISOString(),
+      });
+    }
     appendAuditLog(ws, eventName, { ok: stdinRes.ok });
     return 0;
   }
