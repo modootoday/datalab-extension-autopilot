@@ -185,34 +185,38 @@
     >
       <div id="top" class="hs-screen">
         <div class="hs-frame">
-          <canvas id="hs-canvas" class="hs-canvas" aria-hidden="true"></canvas>
+          <div class="hs-stage-main">
+            <div class="hs-overlay">
+              <div class="hs-brand-row">
+                <img class="hs-logo theme-light" src="./assets/logo-light.svg" width="26" height="26" alt="" />
+                <img class="hs-logo theme-dark" src="./assets/logo-dark.svg" width="26" height="26" alt="" />
+                <span id="hs-kicker" class="hs-kicker">01 · WHY AUTOPILOT</span>
+              </div>
 
-          <div class="hs-overlay">
-            <div class="hs-brand-row">
-              <img class="hs-logo theme-light" src="./assets/logo-light.svg" width="26" height="26" alt="" />
-              <img class="hs-logo theme-dark" src="./assets/logo-dark.svg" width="26" height="26" alt="" />
-              <span id="hs-kicker" class="hs-kicker">01 · WHY AUTOPILOT</span>
-            </div>
+              <h1 id="hs-headline" class="hs-headline">매주 반복되는 블로그 작업, 안전하게 덜어낼 수 없을까?</h1>
+              <p id="hs-summary" class="hs-summary">
+                소재 발굴부터 사진 정리, 초상권 모자이크, 공정위 점검까지 매주 쌓이던 수동 작업을 안전하게 줄입니다.
+              </p>
 
-            <h1 id="hs-headline" class="hs-headline">매주 반복되는 블로그 작업, 안전하게 덜어낼 수 없을까?</h1>
-            <p id="hs-summary" class="hs-summary">
-              소재 발굴부터 사진 정리, 초상권 모자이크, 공정위 점검까지 매주 쌓이던 수동 작업을 안전하게 줄입니다.
-            </p>
+              <div class="hs-meta-row">
+                <span id="hs-metric" class="hs-metric">오토파일럿 · 주 5~10분 검수</span>
+                <div class="hs-mode-switch" role="group" aria-label="비교 보기 전환">
+                  <button type="button" id="hs-mode-autopilot" class="hs-mode-btn" aria-pressed="true">오토파일럿</button>
+                  <button type="button" id="hs-mode-manual" class="hs-mode-btn" aria-pressed="false">수동 비교</button>
+                </div>
+              </div>
 
-            <div class="hs-meta-row">
-              <span id="hs-metric" class="hs-metric">오토파일럿 · 주 5~10분 검수</span>
-              <div class="hs-mode-switch" role="group" aria-label="비교 보기 전환">
-                <button type="button" id="hs-mode-autopilot" class="hs-mode-btn" aria-pressed="true">오토파일럿</button>
-                <button type="button" id="hs-mode-manual" class="hs-mode-btn" aria-pressed="false">수동 비교</button>
+              <div class="hs-cta-row">
+                <button type="button" id="hs-quickstart-btn" class="hs-btn-primary">30초 퀵스타트 열기</button>
+                <a class="hs-btn-secondary" href="#start">
+                  한 줄 복사 설치
+                  <svg class="ui-icon ui-icon-xs" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10m0 0-3.5-3.5M8 13l3.5-3.5"/></svg>
+                </a>
               </div>
             </div>
 
-            <div class="hs-cta-row">
-              <button type="button" id="hs-quickstart-btn" class="hs-btn-primary">30초 퀵스타트 열기</button>
-              <a class="hs-btn-secondary" href="#start">
-                한 줄 복사 설치
-                <svg class="ui-icon ui-icon-xs" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10m0 0-3.5-3.5M8 13l3.5-3.5"/></svg>
-              </a>
+            <div class="hs-visual">
+              <canvas id="hs-canvas" class="hs-canvas" aria-hidden="true"></canvas>
             </div>
           </div>
 

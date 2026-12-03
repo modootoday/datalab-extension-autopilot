@@ -14,6 +14,7 @@ function initHeroStage() {
   const { signal } = ctrl;
   const motionMql = window.matchMedia("(prefers-reduced-motion: reduce)");
 
+  const visualEl = root.querySelector(".hs-visual") || canvas;
   const state = {
     theme: resolveActiveTheme(),
     reducedMotion: motionMql.matches,
@@ -30,9 +31,8 @@ function initHeroStage() {
     activeVoices: 0,
     t: 0,
     sceneAlpha: 1,
-    width: 960,
-    height: 520,
-    dockHeight: 118,
+    width: 560,
+    height: 380,
     dpr: Math.min(2, window.devicePixelRatio || 1),
   };
 
@@ -54,10 +54,8 @@ function initHeroStage() {
   }
 
   function resizeCanvas() {
-    const rect = canvas.getBoundingClientRect();
+    const rect = visualEl.getBoundingClientRect();
     if (rect.width <= 0 || rect.height <= 0) return;
-    const dockEl = root.querySelector(".hs-dock");
-    state.dockHeight = dockEl ? Math.round(dockEl.getBoundingClientRect().height) : 118;
     state.dpr = Math.min(2, window.devicePixelRatio || 1);
     state.width = Math.round(rect.width);
     state.height = Math.round(rect.height);
@@ -201,7 +199,7 @@ function initHeroStage() {
   });
 
   const ro = new ResizeObserver(() => resizeCanvas());
-  ro.observe(canvas);
+  ro.observe(visualEl);
 
   const io = new IntersectionObserver(
     (entries) => {

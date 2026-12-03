@@ -194,11 +194,8 @@ const SCENES = {
 
 export function renderHeroFrame(ctx, w, h, state, pal, logos) {
   drawBackdropGrid(ctx, w, h, state.t, pal, state.reducedMotion);
-  const desktop = w >= 960;
-  const dockH = state.dockHeight || 118;
-  const rect = desktop
-    ? { x: Math.round(w * 0.48), y: 20, w: Math.round(w * 0.49), h: Math.max(240, h - dockH - 34) }
-    : { x: 10, y: 8, w: Math.max(240, w - 20), h: Math.max(190, h - 16) };
+  const pad = w < 380 ? 8 : 14;
+  const rect = { x: pad, y: pad, w: Math.max(220, w - pad * 2), h: Math.max(180, h - pad * 2) };
 
   const fn = SCENES[state.slideId] ?? drawScene_problem;
   ctx.save();
