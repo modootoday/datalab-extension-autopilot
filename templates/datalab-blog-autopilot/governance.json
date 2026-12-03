@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "permanentDenials": [
+    "naver_publish",
+    "naver_scheduled_publish",
+    "naver_post_delete",
+    "naver_social_auto_submit",
+    "sns_public_upload",
+    "paid_ad_spend_or_checkout",
+    "google_delete_or_broad_share",
+    "naver_cookie_storage",
+    "unverified_self_purchase_claim"
+  ],
+  "hostHookMatrix": {
+    "tierA": [
+      "claude-code",
+      "antigravity",
+      "codex-cli-trusted"
+    ],
+    "tierB": {
+      "hosts": [
+        "gemini-cli",
+        "cursor",
+        "windsurf",
+        "codex-cli-untrusted"
+      ],
+      "enforcementMode": "mcp_proxy_only"
+    }
+  },
+  "egressPolicy": {
+    "allowedWebhookHosts": [
+      "api.telegram.org",
+      "hooks.slack.com",
+      "discord.com"
+    ],
+    "denyInlineNetworkScripts": true
+  },
+  "executionLimits": {
+    "maxRetries": 2,
+    "pollTimeoutSec": 180,
+    "runTimeoutSec": 900,
+    "maxTurns": 24
+  },
+  "notifyConfigRef": ".runtime/notify-secrets.json"
+}

@@ -209,13 +209,13 @@ Windows, macOS, Linux를 모두 지원하며 Claude Code, Codex CLI, Gemini CLI,
 | **Human** | <a href="https://github.com/modootoday/datalab-extension-autopilot/blob/main/.spec/sot/human-governance.sot.md" target="_blank" rel="noopener noreferrer"><code>human-governance.sot.md</code></a> | `Confirm 1/2/3` 승인, 자동 공개 발행 영구 차단, 기본 `PAUSED` 스케줄, `.bak` 백업 기반 설정 병합 |
 | **Persona & Journey** | <a href="https://github.com/modootoday/datalab-extension-autopilot/blob/main/.spec/sot/persona-journey-governance.sot.md" target="_blank" rel="noopener noreferrer"><code>persona-journey-governance.sot.md</code></a> | 5대 타겟 페르소나(`P1`–`P5`), 5단계 사용자 여정, 공개 표면 투명성 및 비개발자 용어 가드, 10종 회귀 `evals/` |
 | **Convention** | <a href="https://github.com/modootoday/datalab-extension-autopilot/blob/main/.spec/sot/convention-governance.sot.md" target="_blank" rel="noopener noreferrer"><code>convention-governance.sot.md</code></a> | 4계층 네임스페이스 분리, Node 22 ESM + `node --test`, Conventional Commits, 단일 명령 SemVer 동기화(`npm run release:bump`) |
-| **Distribution** | <a href="https://github.com/modootoday/datalab-extension-autopilot/blob/main/.spec/sot/builder-distribution.sot.md" target="_blank" rel="noopener noreferrer"><code>builder-distribution.sot.md</code></a> | 6종 멀티 호스트 루트 매니페스트 정합성, 제로 훅 계약, 릴리스 스테이지 링크·호스트 CLI 검증 |
+| **Distribution** | <a href="https://github.com/modootoday/datalab-extension-autopilot/blob/main/.spec/sot/builder-distribution.sot.md" target="_blank" rel="noopener noreferrer"><code>builder-distribution.sot.md</code></a> | 6종 멀티 호스트 루트 매니페스트 정합성, 제로 훅 계약, v2 최소 코어 뼈대(`templates/`), 릴리스 스테이지 링크·호스트 CLI 검증 |
 
 ```bash
-npm run check                   # 매니페스트 · 스킬 · 거버넌스 · 공개 표면 · 단위 테스트 · Specfold 전체 검증
+npm run check                   # 매니페스트 · 스킬 · 거버넌스 · 공개 표면 · v2 코어 템플릿 · 단위 테스트 · Specfold 전체 검증
 npm test                        # Cross-OS 단위 테스트 (node --test)
 npm run release:verify          # 매니페스트 버전 일관성 검증 (-- --tag vX.Y.Z 지원)
-npm run release:bump -- 0.1.1   # 모든 매니페스트·SKILL.md 버전 원자적 동기화
+npm run release:bump -- 0.2.0   # 모든 매니페스트·v2 코어 템플릿·SKILL.md 버전 원자적 동기화
 ```
 
 기여 절차는 [CONTRIBUTING.md](./CONTRIBUTING.md), 행동 강령은 [CODE_OF_CONDUCT.md](./CODE_OF_CONDUCT.md), 보안 제보는 [SECURITY.md](./SECURITY.md), 변경 이력은 [CHANGELOG.md](./CHANGELOG.md)를 참고하세요.

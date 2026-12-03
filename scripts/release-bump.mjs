@@ -16,6 +16,16 @@ const MARKETPLACE_FILES = [
   ".agents/plugins/marketplace.json",
 ];
 
+const TEMPLATE_ROOT_REL = "templates/datalab-blog-autopilot";
+const TEMPLATE_JSON_FILES = [
+  "template-manifest.json",
+  "package.json",
+  "plugin.json",
+  ".claude-plugin/plugin.json",
+  ".codex-plugin/plugin.json",
+  "gemini-extension.json",
+];
+
 const SKILL_MD_REL = "skills/blog-autopilot-builder/SKILL.md";
 
 function replaceMetadataVersion(frontmatter, nextVersion) {
@@ -85,6 +95,31 @@ export function bumpReleaseVersion(rootDir, nextVersion, opts = {}) {
       plugin.version = nextVersion;
     }
     stagedJson.push({ rel, abs, data });
+  }
+
+  const templateDir = join(rootDir, TEMPLATE_ROOT_REL);
+  if (existsSync(templateDir)) {
+    for (const tplRel of TEMPLATE_JSON_FILES) {
+      const rel = `${TEMPLATE_ROOT_REL}/${tplRel}`;
+      const abs = join(rootDir, rel);
+      if (!existsSync(abs)) return { ok: false, updated: [], error: `Missing template manifest file: ${rel}` };
+      const data = readJson(abs);
+      if (data === null || typeof data !== "object" || Array.isArray(data)) {
+        return { ok: false, updated: [], error: `${rel} must contain a JSON object` };
+      }
+      data.version = nextVersion;
+      stagedJson.push({ rel, abs, data });
+    }
+    const tplMpRel = `${TEMPLATE_ROOT_REL}/.claude-plugin/marketplace.json`;
+    const tplMpAbs = join(rootDir, tplMpRel);
+    if (existsSync(tplMpAbs)) {
+      const data = readJson(tplMpAbs);
+      if (!Array.isArray(data?.plugins) || data.plugins.length === 0) {
+        return { ok: false, updated: [], error: `${tplMpRel} plugins must be a non-empty array` };
+      }
+      for (const p of data.plugins) p.version = nextVersion;
+      stagedJson.push({ rel: tplMpRel, abs: tplMpAbs, data });
+    }
   }
 
   const skillAbs = join(rootDir, SKILL_MD_REL);

@@ -3,16 +3,19 @@ id: sot:root/architecture-governance
 title: "Architecture Governance: SRP, Modularity and Trust Boundaries"
 status: active
 created: 2026-12-02T10:59:04Z
-updated: 2026-12-03T03:20:00Z
+updated: 2026-12-03T04:00:00Z
 verify:
   - npm run check:governance
   - npm run check:manifests
+  - npm run check:templates
 rel:
   governs:
     - package.json
     - spec.toml
     - scripts/lib
     - scripts/check-governance.mjs
+    - scripts/check-templates.mjs
+    - templates/datalab-blog-autopilot/template-manifest.json
     - skills/blog-autopilot-builder/scripts
     - tests
 ---
@@ -47,7 +50,7 @@ flowchart LR
 
 ### 3. Phased Evolution Contract (v1 -> v2)
 - **v1 (`0.1.x`)**: Progressive-disclosure instruction builder + 10 canonical Draft 2020-12 JSON Schemas (`references/schemas/*.schema.json` covering governance, locks/session-lock/pending-ops, headless runner, cycle receipts, browser binding, profile, draft meta, notify secrets, pending board patch, and fact ledger) + zero-dependency Node verification/probing helpers (`scripts/{probe-env,state-machine,audit-dod}.mjs`, `scripts/lib/{audit-checks,audit-config-checks,probe-helpers,social-checks}.mjs`).
-- **v2 (`0.2.x+`)**: Optional deterministic scaffold templates under `templates/` pinned by GitHub Release tags, keeping the exact same 4-layer boundary and `upgrade:safe` migration contract.
+- **v2 (`0.2.x+`, Active — Minimal Core Skeleton Only)**: Deterministic minimal core skeleton under `templates/datalab-blog-autopilot/` (`ownership: "core-skeleton-only"`, `<= 30` files: multi-host manifests, non-secret `governance.json`, fail-closed `hooks/policy-hook-entry.mjs`, core `PreToolUse`/`Stop` `governance-guard.ts` + `policy-hooks.ts`, `workspace-locator.ts`, and minimal stdio `blog-runtime-server.ts` seam). Scaffolded via `skills/blog-autopilot-builder/scripts/scaffold-workspace.mjs` (`--upgrade-safe` preserves all user-owned layers) and verified in CI via `scripts/check-templates.mjs`. All user-facing rules, skills, agents, docs, and domain/board/media/ops modules remain user-owned and maintained outside the core template.
 
 ## Why
 

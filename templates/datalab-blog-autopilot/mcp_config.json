@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "datalab-blog-autopilot-runtime": {
+      "command": "node",
+      "args": [
+        "dist/mcp/blog-runtime-server.js"
+      ]
+    }
+  }
+}

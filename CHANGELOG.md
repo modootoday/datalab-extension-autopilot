@@ -4,6 +4,16 @@ All notable changes to `modootoday/datalab-extension-autopilot` are documented i
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.0] - 2026-12-03
+
+### Added
+- Minimal core-only v2 starter skeleton under `templates/datalab-blog-autopilot/` (`ownership: "core-skeleton-only"`, 24 core files: multi-host manifests, non-secret `governance.json`, fail-closed `hooks/policy-hook-entry.mjs`, core `governance-guard.ts` / `workspace-locator.ts` / `policy-hooks.ts` / minimal stdio `blog-runtime-server.ts`, `rules/AGENTS.md`, and `tests/core-guards.test.mjs`).
+- Deterministic workspace scaffolder `skills/blog-autopilot-builder/scripts/scaffold-workspace.mjs` (`--upgrade-safe` preserves all user-owned rules, skills, agents, docs, profiles, boards, drafts, `PAUSE_ALL.json`, and `.runtime/notify-secrets.json`).
+- Automated template integrity checker `scripts/check-templates.mjs` (`npm run check:templates`) and `tests/scaffold-workspace.test.mjs`, wired into `npm run check`, `ci.yml`, `release.yml`, and `scripts/release-bump.mjs`.
+
+### Changed
+- Activated the v2 (`0.2.x+`) minimal core skeleton contract in `.spec/sot/architecture-governance.sot.md`, `.spec/sot/builder-distribution.sot.md`, `.spec/sot/convention-governance.sot.md`, `SKILL.md`, `phase-1-workspace.md`, and `phase-4-build.md`, keeping all user-facing rules, skills, agents, docs, and domain/board/media/ops modules user-owned and maintained in Phases 4–6.
+
 ## [0.1.1] - 2026-12-03
 
 ### Added

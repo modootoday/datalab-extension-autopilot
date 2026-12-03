@@ -154,7 +154,7 @@ AI 채팅창에 한 줄 복사 → 확인 질문 3번 → 끝.
 공식 안내 페이지 (한 줄 원클릭 복사 · 앱 다운로드):
 https://autopilot.datalab.tools/
 
-GitHub (v0.1.1 MIT):
+GitHub (v0.2.0 MIT):
 https://github.com/modootoday/datalab-extension-autopilot
 
 터미널 없이 시작하려면 위 사이트의 한 줄 프롬프트를 Claude Code 탭이나 ChatGPT Codex 탭에 붙여넣으세요.
@@ -209,7 +209,7 @@ AI 앱 한 줄 복사 → 확인 3회 → 주 5분 검수 완성.
 
 **Main Post (EN)**
 ```text
-DataLab Tools Blog Autopilot Builder (v0.1.1, MIT) — zero-dep Cross-OS plugin for a local, draft-only Naver Blog workflow on Claude, ChatGPT Codex, Gemini CLI & Antigravity.
+DataLab Tools Blog Autopilot Builder (v0.2.0, MIT) — zero-dep Cross-OS plugin for a local, draft-only Naver Blog workflow on Claude, ChatGPT Codex, Gemini CLI & Antigravity.
 
 - Hard-blocks auto-publish, spam & cookies
 - EXIF strip + privacy blur + 5-tab board
@@ -222,7 +222,7 @@ Links ↓
 Official guide & 1-click prompt copy:
 https://autopilot.datalab.tools/
 
-GitHub repo & v0.1.1 release:
+GitHub repo & v0.2.0 release:
 https://github.com/modootoday/datalab-extension-autopilot
 
 AI-readable summary (llms.txt):

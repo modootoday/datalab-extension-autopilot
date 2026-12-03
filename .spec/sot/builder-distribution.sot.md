@@ -3,7 +3,7 @@ id: sot:root/builder-distribution
 title: "Multi-Host Distribution and Progressive-Disclosure Builder Contract"
 status: active
 created: 2026-12-02T10:59:14Z
-updated: 2026-12-03T02:40:00Z
+updated: 2026-12-03T04:00:00Z
 verify:
   - npm run check:manifests
   - npm run check:skills
@@ -42,7 +42,7 @@ The builder repository itself MUST NOT declare host-level `hooks` or `mcpServers
   - Pure ASCII English `description` (`>=40` chars, explicit `Use when` trigger + `Not for` negative boundary)
   - `metadata.tier: free`, `level: L5`, `domain: agent-workflow`, `install: optional`, `approval: scripts`, `locales: [ko]`
   - `metadata.requires`: `{ bin: [node, git] }` (do NOT hard-require `mcp: [datalab]` so Day-0 offline fallback works)
-- All 137 domain invariants from the v4 Hybrid SSOT specification MUST be preserved across `references/phases/phase-0..6.md`, `references/contracts/*.md`, and `references/interviews.ko.md` with zero broken relative links.
+- All 137 domain invariants from the v4 Hybrid SSOT specification MUST be preserved across `references/phases/phase-0..6.md`, `references/contracts/*.md`, and `references/interviews.ko.md` with zero broken relative links, complemented by the deterministic v2 starter bundle under `templates/datalab-blog-autopilot/` included in release archives and `package.json#files`.
 
 ## Why
 

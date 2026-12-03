@@ -1,0 +1,109 @@
+import { createInterface } from "node:readline";
+import { existsSync, readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { evaluatePreToolUse } from "../domain/governance-guard.js";
+import { readPauseFlag, readPendingOpsCount, resolveWorkspaceRoot } from "../platform/workspace-locator.js";
+
+interface JsonRpcRequest {
+  jsonrpc: "2.0";
+  id?: string | number | null;
+  method: string;
+  params?: Record<string, unknown>;
+}
+
+function readServerVersion(): string {
+  try {
+    const pkgPath = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "package.json");
+    const parsed = JSON.parse(readFileSync(pkgPath, "utf8").replace(/^\uFEFF/, "")) as { version?: unknown };
+    if (typeof parsed.version === "string" && parsed.version.trim()) return parsed.version.trim();
+  } catch {}
+  return "0.2.0";
+}
+
+const CORE_TOOLS = [
+  { name: "autopilot_status", description: "Read current $W workspace path, PAUSE_ALL state, and pending ops count.", inputSchema: { type: "object", properties: {} } },
+  { name: "autopilot_proxy_check", description: "Evaluate a candidate tool call against PreToolUse governance rules (Tier-B proxy gate).", inputSchema: { type: "object", required: ["toolName", "inputText"], properties: { toolName: { type: "string" }, inputText: { type: "string" } } } },
+];
+
+/**
+ * Handle one JSON-RPC MCP message cleanly without side effects outside $W.
+ */
+export function handleMcpRequest(req: JsonRpcRequest, workspaceRoot: string | null): Record<string, unknown> | null {
+  if (req.id === undefined) return null;
+  const reply = (result: unknown) => ({ jsonrpc: "2.0", id: req.id, result });
+
+  switch (req.method) {
+    case "initialize":
+      return reply({
+        protocolVersion: "2024-11-05",
+        capabilities: { tools: {}, prompts: {}, resources: {} },
+        serverInfo: { name: "datalab-blog-autopilot-runtime", version: readServerVersion() },
+      });
+    case "tools/list":
+      return reply({ tools: CORE_TOOLS });
+    case "prompts/list":
+      return reply({ prompts: [] });
+    case "resources/list":
+      return reply({
+        resources: workspaceRoot
+          ? [{ uri: pathToFileURL(join(workspaceRoot, "plugins", "datalab-blog-autopilot", "rules", "AGENTS.md")).href, name: "AGENTS.md", mimeType: "text/markdown" }]
+          : [],
+      });
+    case "tools/call": {
+      const name = String(req.params?.name ?? "");
+      const args = (req.params?.arguments ?? {}) as Record<string, unknown>;
+      if (name === "autopilot_status") {
+        const pause = workspaceRoot ? readPauseFlag(workspaceRoot) : null;
+        const pendingOperationsCount = workspaceRoot ? readPendingOpsCount(workspaceRoot) : 0;
+        return reply({ content: [{ type: "text", text: JSON.stringify({ workspaceRoot, pause, pendingOperationsCount }) }] });
+      }
+      if (name === "autopilot_proxy_check") {
+        const paused = workspaceRoot ? readPauseFlag(workspaceRoot).paused : true;
+        const pendingOperationsCount = workspaceRoot ? readPendingOpsCount(workspaceRoot) : 1;
+        const govPath = workspaceRoot ? join(workspaceRoot, "plugins", "datalab-blog-autopilot", "governance.json") : "";
+        let allowedHosts: string[] = [];
+        if (govPath && existsSync(govPath)) {
+          try {
+            const gov = JSON.parse(readFileSync(govPath, "utf8").replace(/^\uFEFF/, "")) as { egressPolicy?: { allowedWebhookHosts?: unknown } };
+            if (Array.isArray(gov?.egressPolicy?.allowedWebhookHosts)) {
+              allowedHosts = gov.egressPolicy.allowedWebhookHosts.filter((h): h is string => typeof h === "string");
+            }
+          } catch {
+            return reply({ content: [{ type: "text", text: JSON.stringify({ allow: false, code: "CORRUPT_GOVERNANCE", reason: "Failed to parse governance.json." }) }] });
+          }
+        }
+        const decision = evaluatePreToolUse({
+          toolName: String(args.toolName ?? ""),
+          inputText: String(args.inputText ?? ""),
+          paused,
+          pendingOperationsCount,
+          allowedWebhookHosts: allowedHosts,
+        });
+        return reply({ content: [{ type: "text", text: JSON.stringify(decision) }] });
+      }
+      return { jsonrpc: "2.0", id: req.id, error: { code: -32601, message: `Unknown tool: ${name}` } };
+    }
+    default:
+      return { jsonrpc: "2.0", id: req.id, error: { code: -32601, message: `Method not found: ${req.method}` } };
+  }
+}
+
+export function startStdioMcpServer(): void {
+  const ws = resolveWorkspaceRoot();
+  const rl = createInterface({ input: process.stdin, crlfDelay: Infinity });
+  rl.on("line", (line: string) => {
+    if (!line.trim()) return;
+    try {
+      const req = JSON.parse(line) as JsonRpcRequest;
+      const res = handleMcpRequest(req, ws);
+      if (res) process.stdout.write(`${JSON.stringify(res)}\n`);
+    } catch {
+      process.stdout.write(`${JSON.stringify({ jsonrpc: "2.0", id: null, error: { code: -32700, message: "Parse error" } })}\n`);
+    }
+  });
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+  startStdioMcpServer();
+}

@@ -102,7 +102,7 @@
       "applicationCategory": "DeveloperApplication",
       "applicationSubCategory": "Blog Content Automation Plugin",
       "operatingSystem": "Windows, macOS, Linux",
-      "softwareVersion": "0.1.1",
+      "softwareVersion": "0.2.0",
       "license": "https://opensource.org/licenses/MIT",
       "isAccessibleForFree": true,
       "offers": {
@@ -113,7 +113,7 @@
       },
       "url": "https://github.com/modootoday/datalab-extension-autopilot",
       "codeRepository": "https://github.com/modootoday/datalab-extension-autopilot",
-      "downloadUrl": "https://github.com/modootoday/datalab-extension-autopilot/releases/tag/v0.1.1",
+      "downloadUrl": "https://github.com/modootoday/datalab-extension-autopilot/releases/tag/v0.2.0",
       "image": "https://raw.githubusercontent.com/modootoday/datalab-extension-autopilot/main/docs/social/og-github-social-preview.png",
       "author": { "@id": "https://github.com/modootoday#org" },
       "dateModified": "2026-12-03",

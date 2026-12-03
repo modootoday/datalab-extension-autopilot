@@ -1,0 +1,21 @@
+{
+  "name": "datalab-blog-autopilot",
+  "version": "0.2.0",
+  "description": "Minimal core security, hook, and MCP skeleton for standalone datalab-blog-autopilot workspaces.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.11.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.7.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "node --test tests/*.test.mjs",
+    "check": "npm run typecheck && npm run build && npm test"
+  }
+}

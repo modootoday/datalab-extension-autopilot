@@ -1,0 +1,27 @@
+{
+  "name": "datalab-blog-autopilot",
+  "version": "0.2.0",
+  "description": "Standalone draft-only Naver Blog automation plugin built inside ~/데이터랩툴즈.",
+  "author": {
+    "name": "local-user"
+  },
+  "license": "MIT",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "DataLab Tools Blog Autopilot",
+    "shortDescription": "네이버 블로그 무인 임시저장 · 5탭 검수 보드 로컬 자동화 플러그인",
+    "developerName": "local-user",
+    "category": "Productivity",
+    "capabilities": [
+      "Interactive",
+      "Write"
+    ],
+    "logo": "./assets/logo.svg",
+    "composerIcon": "./assets/logo.svg",
+    "defaultPrompt": [
+      "데이터랩툴즈 블로그 오토파일럿 상태를 점검하고 오늘 검수 보드 요약을 보여 줘",
+      "대기 중인 원고 파이프라인과 주간 운영 리포트를 확인해 줘",
+      "비상 정지 상태를 전환하거나 보류 중인 작업을 복구해 줘"
+    ]
+  }
+}

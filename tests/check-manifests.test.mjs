@@ -21,6 +21,7 @@ function copyManifestFixture(tmp) {
     "GEMINI.md",
     "assets",
     "skills",
+    "templates",
   ]) {
     cpSync(join(ROOT, rel), join(tmp, rel), { recursive: true });
   }
@@ -116,6 +117,8 @@ describe("check-manifests and release-bump", () => {
       const bump = bumpReleaseVersion(tmp, "0.2.0");
       assert.equal(bump.ok, true, bump.error);
       assert.equal(checkManifests(tmp, { tag: "v0.2.0" }).ok, true);
+      assert.equal(readJson(join(tmp, "templates/datalab-blog-autopilot/template-manifest.json")).version, "0.2.0");
+      assert.equal(readJson(join(tmp, "templates/datalab-blog-autopilot/package.json")).version, "0.2.0");
       const updatedSkill = readText(skillPath);
       assert.match(updatedSkill, /^version: 9\.9\.9$/m);
       assert.match(updatedSkill, /^  version: "0\.2\.0"$/m);

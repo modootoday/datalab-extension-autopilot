@@ -1,0 +1,17 @@
+{
+  "name": "datalab-blog-autopilot-local",
+  "owner": {
+    "name": "local-user"
+  },
+  "plugins": [
+    {
+      "name": "datalab-blog-autopilot",
+      "version": "0.2.0",
+      "description": "Local standalone Naver Blog draft-only automation plugin.",
+      "source": "./",
+      "author": {
+        "name": "local-user"
+      }
+    }
+  ]
+}

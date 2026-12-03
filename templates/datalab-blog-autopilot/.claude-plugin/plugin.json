@@ -1,0 +1,10 @@
+{
+  "name": "datalab-blog-autopilot",
+  "version": "0.2.0",
+  "description": "Standalone draft-only Naver Blog automation plugin built inside ~/데이터랩툴즈.",
+  "author": {
+    "name": "local-user"
+  },
+  "license": "MIT",
+  "skills": "./skills/"
+}

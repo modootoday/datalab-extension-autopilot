@@ -29,8 +29,9 @@ This repository is governed by 6 Specfold SOTs, 1 ADR, and 1 Runbook under `.spe
 ## 3. Repository Module Map (SRP Boundaries)
 
 - `plugin.json`, `.claude-plugin/`, `.codex-plugin/`, `.agents/`, `gemini-extension.json` — multi-host manifests (zero hooks/env/mcpServers in root manifests).
-- `skills/blog-autopilot-builder/` — lean `SKILL.md` router + `skills/blog-autopilot-builder/references/` + pure-Node `skills/blog-autopilot-builder/scripts/probe-env.mjs`, `skills/blog-autopilot-builder/scripts/state-machine.mjs`, `skills/blog-autopilot-builder/scripts/audit-dod.mjs`.
-- `scripts/` — CI & governance checkers (`scripts/lib/fs-utils.mjs`, `scripts/check-manifests.mjs`, `scripts/check-skills.mjs`, `scripts/check-governance.mjs`, `scripts/check-public-surface.mjs`, `scripts/check-staged-links.mjs`, `scripts/release-bump.mjs`).
+- `skills/blog-autopilot-builder/` — lean `SKILL.md` router + `skills/blog-autopilot-builder/references/` + pure-Node `probe-env.mjs`, `scaffold-workspace.mjs`, `state-machine.mjs`, `audit-dod.mjs`.
+- `templates/datalab-blog-autopilot/` — v2 (`0.2.x+`) minimal core skeleton only (`template-manifest.json`, manifests, `governance.json`, fail-closed `policy-hook-entry.mjs`, core TS guard/locator/hook/MCP seam; `<= 30` files; user-owned layers built in Phases 4–6).
+- `scripts/` — CI & governance checkers (`scripts/lib/`, `check-manifests.mjs`, `check-skills.mjs`, `check-governance.mjs`, `check-public-surface.mjs`, `check-templates.mjs`, `check-staged-links.mjs`, `release-bump.mjs`).
 - `tests/` — deterministic cross-OS unit tests (`node --test`).
 - `evals/` — behavioral regression prompts & graders.
 - `.spec/` — Specfold SOTs, ADRs, and Runbooks.
@@ -38,5 +39,5 @@ This repository is governed by 6 Specfold SOTs, 1 ADR, and 1 Runbook under `.spe
 ## 4. Verification Commands
 
 - Full gate: `npm run check`
-- Individual gates: `npm run check:manifests`, `npm run check:skills`, `npm run check:governance`, `npm run check:public-surface`, `npm test`, `npm run check:spec`
+- Individual gates: `npm run check:manifests`, `npm run check:skills`, `npm run check:governance`, `npm run check:public-surface`, `npm run check:templates`, `npm test`, `npm run check:spec`
 - Release prep: `npm run release:bump -- <X.Y.Z>` then `node scripts/check-manifests.mjs --tag v<X.Y.Z>` (see `runbook:root/release-and-governance`).

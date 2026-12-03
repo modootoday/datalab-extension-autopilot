@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "ownership": "core-skeleton-only",
+  "name": "datalab-blog-autopilot",
+  "version": "0.2.0",
+  "preserveOnUpgrade": [
+    "rules/*",
+    "skills/*",
+    "agents/*",
+    "docs/*",
+    "src/ops/*",
+    "src/adapters/*"
+  ],
+  "files": [
+    ".claude-plugin/marketplace.json",
+    ".claude-plugin/plugin.json",
+    ".codex-plugin/plugin.json",
+    ".editorconfig",
+    ".gitattributes",
+    ".gitignore",
+    "assets/logo.svg",
+    "gemini-extension.json",
+    "GEMINI.md",
+    "governance.json",
+    "hooks/policy-hook-entry.mjs",
+    "hooks.json",
+    "mcp_config.json",
+    "package.json",
+    "plugin.json",
+    "rules/AGENTS.md",
+    "spec.toml",
+    "src/domain/governance-guard.ts",
+    "src/hooks/policy-hooks.ts",
+    "src/index.ts",
+    "src/mcp/blog-runtime-server.ts",
+    "src/platform/workspace-locator.ts",
+    "tests/core-guards.test.mjs",
+    "tsconfig.json"
+  ]
+}
