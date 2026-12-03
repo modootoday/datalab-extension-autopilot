@@ -42,3 +42,9 @@ This repository is governed by 7 Specfold SOTs, 1 ADR, and 2 Runbooks under `.sp
 - Full gate: `npm run check`
 - Individual gates: `npm run check:manifests`, `npm run check:skills`, `npm run check:governance`, `npm run check:public-surface`, `npm run check:templates`, `npm run check:qa-governance`, `npm run check:ci-policy`, `npm run qa:converge -- --profile=ci --strict`, `npm test`, `npm run check:spec`
 - Release prep: `npm run release:bump -- <X.Y.Z>` then `node scripts/check-manifests.mjs --tag v<X.Y.Z>` (see `runbook:root/release-and-governance`).
+
+## 5. PR-Only Delivery & Unattended CI (Mandatory)
+
+- **No Direct Push to `main`**: Blocked by live GitHub Ruleset `main-ci-policy` (`id: 28642212`). Always work on a branch (`arks switch -c <branch>`), commit with `Arks-Change-Id: chg-<8-16 hex>`, run `arks push -u origin <branch>`, and open a PR (`arks pr create --base main`).
+- **Auto-Merge (`pr-automerge.yml`)**: Automatically arms squash auto-merge on verified same-repo PRs (`hold` label or Draft pauses merge). Once 3-OS `ci-policy-gate` passes, GitHub squash-merges and deletes the branch.
+- **Releases**: Land a release branch via PR first, pull `main`, then push annotated tag `vX.Y.Z`.

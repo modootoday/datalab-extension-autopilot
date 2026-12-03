@@ -3,7 +3,7 @@ id: sot:root/agent-governance
 title: "Agent Governance: AI-First Maintainability and Verification Discipline"
 status: active
 created: 2026-12-02T10:59:06Z
-updated: 2026-12-03T03:20:00Z
+updated: 2026-12-03T09:20:00Z
 verify:
   - npm run check:governance
   - npm run check:skills
@@ -27,7 +27,8 @@ Every AI coding agent modifying this repository MUST follow this deterministic l
 1. Run `npx @modootoday/specfold context <target-path>` before editing code, manifests, or skill instructions.
 2. Run `npx @modootoday/specfold graph impact <doc-id>` before changing any governance rule, manifest schema, or phase contract.
 3. Update governing `.spec/` documents alongside code changes using `spec edit` / `spec set` / `spec new` so specs never drift behind implementation.
-4. Run `npm run check` (`check:manifests`, `check:skills`, `check:governance`, `check:public-surface`, `test`, `check:spec`) and verify exit code `0` before declaring work complete.
+4. Run `npm run check` (`check:manifests`, `check:skills`, `check:governance`, `check:public-surface`, `check:templates`, `check:qa-governance`, `check:ci-policy`, `test`, `check:spec`) and verify exit code `0` before committing.
+5. **PR-Only Delivery**: NEVER push directly to `main`; deliver every diff via feature branch + `arks pr create --base main` with an `Arks-Change-Id: chg-<8-16 hex>` trailer, wait for 3-OS `ci-policy-gate` + unattended squash auto-merge (`.github/workflows/pr-automerge.yml`), or pause auto-merge with a `hold` label / Draft PR when manual review is required.
 
 ### 2. Progressive Disclosure & Context Tax Budgets
 - Root `AGENTS.md` MUST remain concise and plain Markdown (`<=6,000` UTF-8 bytes) so every agent session pays minimal startup context tax. `CLAUDE.md` MUST stay a thin pointer (`<=1,000` bytes) to `AGENTS.md` without duplicating rules.

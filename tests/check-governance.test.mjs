@@ -33,6 +33,7 @@ describe("check-governance 5-pillar invariants", () => {
         ".github",
         ".spec",
         "evals",
+        "qa",
         "scripts",
       ]) {
         cpSync(join(ROOT, rel), join(tmp, rel), { recursive: true });
@@ -57,6 +58,7 @@ describe("check-governance 5-pillar invariants", () => {
       assert.equal(res.errors.some((e) => e.includes("0 runtime dependencies")), true);
       assert.equal(res.errors.some((e) => e.includes("AGENTS.md is")), true);
       assert.equal(res.errors.some((e) => e.includes("AGENTS.md must be plain markdown without YAML frontmatter")), true);
+      assert.equal(res.errors.some((e) => e.includes("AGENTS.md must document PR-only CI policy")), true);
       assert.equal(res.errors.some((e) => e.includes("UTF-8 BOM forbidden in AGENTS.md")), true);
       assert.equal(res.errors.some((e) => e.includes("SRP line cap exceeded")), true);
       assert.equal(res.errors.some((e) => e.includes("CRLF") && e.includes("CODEOWNERS")), true);
