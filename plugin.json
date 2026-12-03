@@ -2,7 +2,7 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "datalab-extension-autopilot",
   "displayName": "DataLab Tools Blog Autopilot Builder",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Interactive Cross-OS builder plugin that probes your environment, interviews you across three checkpoints, and builds the standalone datalab-blog-autopilot workspace and multi-client plugin.",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [

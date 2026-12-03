@@ -66,7 +66,7 @@
         "alternateName": ["데이터랩툴즈 블로그 오토파일럿", "datalab-extension-autopilot"],
         "applicationCategory": "ProductivityApplication",
         "operatingSystem": "Windows, macOS, Linux",
-        "softwareVersion": "0.1.0",
+        "softwareVersion": "0.1.1",
         "license": "https://opensource.org/licenses/MIT",
         "isAccessibleForFree": true,
         "url": "https://autopilot.datalab.tools/",
@@ -232,24 +232,28 @@
             </div>
 
             <div class="hs-controls">
-              <div class="hs-ctrl-group">
-                <button type="button" id="hs-prev-btn" class="hs-ctrl-btn hs-ctrl-step" aria-label="이전 슬라이드">
-                  <svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8 10 12.5"/></svg>
-                </button>
-                <button type="button" id="hs-play-btn" class="hs-ctrl-btn" aria-pressed="true">일시정지</button>
-                <button type="button" id="hs-next-btn" class="hs-ctrl-btn hs-ctrl-step" aria-label="다음 슬라이드">
-                  <svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg>
-                </button>
+              <div class="hs-ctrl-transport">
+                <div class="hs-ctrl-group">
+                  <button type="button" id="hs-prev-btn" class="hs-ctrl-btn hs-ctrl-step" aria-label="이전 슬라이드">
+                    <svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8 10 12.5"/></svg>
+                  </button>
+                  <button type="button" id="hs-play-btn" class="hs-ctrl-btn" aria-pressed="true">일시정지</button>
+                  <button type="button" id="hs-next-btn" class="hs-ctrl-btn hs-ctrl-step" aria-label="다음 슬라이드">
+                    <svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg>
+                  </button>
+                </div>
+                <div class="hs-status-group">
+                  <span id="hs-slide-counter" class="hs-slide-counter">01 / 07</span>
+                  <span id="hs-timecode" class="hs-timecode">00:00 / 02:32</span>
+                </div>
+              </div>
+              <div class="hs-ctrl-utils">
                 <button type="button" id="hs-sound-btn" class="hs-ctrl-btn" aria-pressed="false">
                   <span class="hs-eq" aria-hidden="true"><i></i><i></i><i></i></span>
                   <span class="hs-sound-label">음성 OFF</span>
                 </button>
                 <button type="button" id="hs-motion-btn" class="hs-ctrl-btn" aria-pressed="false" title="배경 모션 끄기 (0fps)">0fps</button>
                 <button type="button" id="hs-transcript-btn" class="hs-ctrl-btn">대본 보기</button>
-              </div>
-              <div class="hs-status-group">
-                <span id="hs-slide-counter" class="hs-slide-counter">01 / 07</span>
-                <span id="hs-timecode" class="hs-timecode">00:00 / 02:32</span>
               </div>
             </div>
 
@@ -297,7 +301,7 @@ Node.js나 Git이 없으면 설치 방법부터 안내한 뒤 내 PC 환경 점�
           <svg class="ui-icon ui-icon-xs" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10"/></svg>
         </a>
         <a class="btn-secondary" href="https://github.com/modootoday/datalab-extension-autopilot/releases" target="_blank" rel="noopener noreferrer">
-          릴리스 v0.1.0
+          릴리스 v0.1.1
           <svg class="ui-icon ui-icon-xs" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10"/></svg>
         </a>
       </div>
