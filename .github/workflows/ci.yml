@@ -49,6 +49,12 @@ jobs:
       - name: Compile and test starter template runtime
         run: npm run check:template-runtime
 
+      - name: Check QA governance catalog & drift
+        run: npm run check:qa-governance
+
+      - name: Run deterministic QA convergence suite
+        run: npm run qa:converge -- --profile=ci --strict
+
       - name: Run unit tests
         run: npm test
 

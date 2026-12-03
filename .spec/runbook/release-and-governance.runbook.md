@@ -23,7 +23,8 @@ Use this runbook whenever cutting a new SemVer release (`vX.Y.Z`), synchronizing
 ### 1. Pre-Release Governance & Quality Gate
 1. Confirm clean working tree on `main`: `git status --short`.
 2. Run Specfold context and integrity check: `npx @modootoday/specfold check`.
-3. Run the full automated gate: `npm run check` (runs `check:manifests`, `check:skills`, `check:governance`, `check:public-surface`, `node --test`, and `check:spec`).
+3. Run the full automated gate (incl. `check:qa-governance`): `npm run check` (runs `check:manifests`, `check:skills`, `check:governance`, `check:public-surface`, `check:templates`, `check:qa-governance`, `node --test`, and `check:spec`).
+4. Run strict QA convergence verification (`[[runbook:root/iterative-qa-convergence]]`): `npm run qa:converge -- --profile=ci --strict`.
 
 ### 2. Deterministic Version Bump & Changelog
 1. Bump all manifests and `SKILL.md` atomically:

@@ -41,7 +41,9 @@ const REQUIRED_GOVERNANCE_FILES = [
   ".spec/sot/persona-journey-governance.sot.md",
   ".spec/sot/convention-governance.sot.md",
   ".spec/sot/builder-distribution.sot.md",
+  ".spec/sot/verification-convergence-governance.sot.md",
   ".spec/runbook/release-and-governance.runbook.md",
+  ".spec/runbook/iterative-qa-convergence.runbook.md",
 ];
 
 // Built dynamically so this checker can scan itself without false positives.

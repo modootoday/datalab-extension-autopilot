@@ -24,3 +24,9 @@ jobs:
 
       - name: Run full Specfold & 5-pillar governance audit
         run: npm run check
+
+      - name: Compile and test starter template runtime
+        run: npm run check:template-runtime
+
+      - name: Run deterministic QA convergence verification
+        run: npm run qa:converge -- --profile=ci --strict

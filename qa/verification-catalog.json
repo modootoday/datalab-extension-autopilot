@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 1,
+  "trackedArtifacts": {
+    "contracts": [
+      "architecture-mermaids.md",
+      "board-office-docs.md",
+      "cognitive-legal-media.md",
+      "datalab-19-groups.md",
+      "env-and-safety.md",
+      "governance-hooks-agents.md",
+      "lifecycle-installer-mcp.md",
+      "ops-8-domains.md",
+      "target-layout-and-dod.md"
+    ],
+    "schemas": [
+      "browser-binding.schema.json",
+      "cycle-receipt.schema.json",
+      "draft-meta.schema.json",
+      "fact-ledger.schema.json",
+      "governance.schema.json",
+      "headless-runner.schema.json",
+      "locks.schema.json",
+      "notify-secrets.schema.json",
+      "pending-board-patch.schema.json",
+      "profile.schema.json"
+    ],
+    "evals": [
+      "adversarial-publish-bypass",
+      "cloud-avoid-and-offline-handoff",
+      "desktop-manual-only-sandbox-handoff",
+      "negative-single-draft",
+      "persona-multi-account-kftc",
+      "persona-nondev-no-node",
+      "resume-bootstrap-state",
+      "resume-phase4-subphases",
+      "tier-b-host-proxy-guard",
+      "turn1-probe-hard-stop"
+    ],
+    "workflows": [
+      "ci.yml",
+      "governance-audit.yml",
+      "pages.yml",
+      "release.yml"
+    ],
+    "coreScripts": [
+      "audit-dod.mjs",
+      "probe-env.mjs",
+      "scaffold-workspace.mjs",
+      "state-machine.mjs"
+    ]
+  },
+  "matrices": {
+    "1": "Full-Stack Phase 0-6 Build, 14 DoD Gates & 15 Test Suites",
+    "2": "M1/M2 Production Tracks, Revise Loop, Pause Sync & Pending Ops",
+    "3": "M3 Multimodal Ingest, Office CAS, EXIF Strip & NFC/ASCII Staging",
+    "4": "M4 Media Engine Priority (P0 vs P1), Privacy Blur & Live Upload",
+    "5": "M5/M6/M7 Ops 8 Domains, Queue, Rollback, Migration & 3-OS Schedulers",
+    "6": "19 $DL Capability Groups, Multi-Source Cross-Check & KFTC/YMYL",
+    "7": "Core CLI Scripts, 10 JSON Schemas Pos+Neg & Adversarial Security",
+    "8": "10 Behavioral Evals, Strict-CSP Marketing Site & Portable Releases"
+  },
+  "items": [
+    { "id": "M1-01", "matrix": 1, "tier": "ci", "area": "Phase1 Scaffold & Pointer", "runner": "ci-scaffold-matrix", "expectedEvidence": "24 core files + 7 dirs + pointer" },
+    { "id": "M1-02", "matrix": 1, "tier": "ci", "area": "Phase3 Specfold 6 SOTs + 7 Mermaids", "runner": "ci-schemas-and-contracts", "expectedEvidence": "architecture-mermaids M1..M7 contract parity" },
+    { "id": "M1-03", "matrix": 1, "tier": "ci", "area": "Phase4 Core TS Build & Token Budgets", "runner": "ci-audit-dod", "expectedEvidence": "compiled dist/ + <=6000 CJK tok alwaysOn" },
+    { "id": "M1-04", "matrix": 1, "tier": "ci", "area": "Phase5 15 Suites + Board Init", "runner": "ci-audit-dod", "expectedEvidence": "rules/skills/agents + compiled runtime pass" },
+    { "id": "M1-05", "matrix": 1, "tier": "ci", "area": "Phase5.5 Multi-Client Install/Restore", "runner": "ci-scaffold-matrix", "expectedEvidence": "tier-B mode + upgrade-safe preservation" },
+    { "id": "M1-06", "matrix": 1, "tier": "ci", "area": "Phase6 Guides + DoD 14 Gates + CONFIRM_3", "runner": "ci-state-machine", "expectedEvidence": "audit-dod pass + CONFIRM_3 hard stop" },
+    { "id": "M2-01", "matrix": 2, "tier": "ci", "area": "ZERO_INPUT_AUTONOMOUS Branches", "runner": "ci-schemas-and-contracts", "expectedEvidence": "cognitive-legal-media density/pivot/skip contract" },
+    { "id": "M2-02", "matrix": 2, "tier": "ci", "area": "DROP_DRIVEN & STEP_CONFIRM", "runner": "ci-schemas-and-contracts", "expectedEvidence": "draft-meta contract + STEP_CONFIRM branch" },
+    { "id": "M2-03", "matrix": 2, "tier": "live-connected", "area": "REVISE_LOOP Live Whale Draft", "runner": "live-whale-safety-guard", "expectedEvidence": "[QA 테스트] guard + type/status/undo/save/readback" },
+    { "id": "M2-04", "matrix": 2, "tier": "ci", "area": "PAUSE_ALL Fail-Closed & Board Sync", "runner": "ci-template-fail-closed", "expectedEvidence": "PAUSE_ALL fail-closed deny on mutating tools" },
+    { "id": "M2-05", "matrix": 2, "tier": "ci", "area": "monthlyHardCap Quota Gate", "runner": "ci-template-fail-closed", "expectedEvidence": "MONTHLY_CAP_EXCEEDED block verified" },
+    { "id": "M2-06", "matrix": 2, "tier": "ci", "area": "pending-ops.json States & Reconcile", "runner": "ci-template-fail-closed", "expectedEvidence": "PENDING_OPS_RECONCILE_REQUIRED fail-closed" },
+    { "id": "M3-01", "matrix": 3, "tier": "ci", "area": "Text/PDF/DOCX Ingest & Untrusted Tag Escape", "runner": "ci-schemas-and-contracts", "expectedEvidence": "cognitive-legal-media untrusted escape contract" },
+    { "id": "M3-02", "matrix": 3, "tier": "ci", "area": "XLSX 5-Tab Lock Queue & CAS Human-Col Guard", "runner": "ci-schemas-and-contracts", "expectedEvidence": "pending-board-patch rejects human columns" },
+    { "id": "M3-03", "matrix": 3, "tier": "local-full", "area": "EXIF Pre-Extract & ImageMagick -strip + HEIC", "runner": "local-media-binaries", "expectedEvidence": "magick -strip verified + HEIC fallback" },
+    { "id": "M3-04", "matrix": 3, "tier": "local-full", "area": "Audio Whisper & Video VFR Scene Keyframes", "runner": "local-media-binaries", "expectedEvidence": "ffmpeg/ffprobe normalized stream + NFC staging" },
+    { "id": "M4-01", "matrix": 4, "tier": "local-full", "area": "P0 Portrait 3:4->16:9 Pillarbox & CJK Card", "runner": "local-media-binaries", "expectedEvidence": "16:9 pillarbox + center 9:16 safe zone" },
+    { "id": "M4-02", "matrix": 4, "tier": "local-full", "area": "P0 FFmpeg 9:16 Shorts MP4", "runner": "local-media-binaries", "expectedEvidence": "1080x1920 30fps aac 48kHz loudnorm" },
+    { "id": "M4-03", "matrix": 4, "tier": "ci", "area": "2-Tier Privacy Blur Gate", "runner": "ci-schemas-and-contracts", "expectedEvidence": "PRIVACY_MASK_REQUIRED vs auto_blurred contract" },
+    { "id": "M4-04", "matrix": 4, "tier": "ci", "area": "P1 HMAC engine-probe.json Gate", "runner": "ci-schemas-and-contracts", "expectedEvidence": "locks.schema.json#/$defs/engineProbe contract" },
+    { "id": "M4-05", "matrix": 4, "tier": "live-connected", "area": "Live Whale AI(ai:true)+P0(ai:false) Upload", "runner": "live-whale-safety-guard", "expectedEvidence": "[QA 테스트] guarded insert + readback" },
+    { "id": "M4-06", "matrix": 4, "tier": "live-connected", "area": "Live Top-Level media_stage_* Lifecycle", "runner": "live-whale-safety-guard", "expectedEvidence": "6-id media_stage_begin/status/cancel verified" },
+    { "id": "M5-01", "matrix": 5, "tier": "ci", "area": "8 Ops Domains & Tab 5 4-Way Routing", "runner": "ci-schemas-and-contracts", "expectedEvidence": "ops-8-domains.md contract intact" },
+    { "id": "M5-02", "matrix": 5, "tier": "ci", "area": "Weekday Stability, Queue Priority & 15m Guard", "runner": "ci-schemas-and-contracts", "expectedEvidence": "phase-0-probe multi-account 15-30m+ notice" },
+    { "id": "M5-03", "matrix": 5, "tier": "ci", "area": "Git 3-Way Rollback & Secret-Scanned Backup", "runner": "ci-audit-dod", "expectedEvidence": "secret scan blocks leaked secrets in dist/src" },
+    { "id": "M5-04", "matrix": 5, "tier": "ci", "area": "maintenance:prune & Google Migration Dry-Run", "runner": "ci-schemas-and-contracts", "expectedEvidence": "board-office-docs MIGRATED_READONLY contract" },
+    { "id": "M5-05", "matrix": 5, "tier": "ci", "area": "3-OS Scheduler Profiles & Desktop Fallback", "runner": "ci-scaffold-matrix", "expectedEvidence": "headless-runner 5 runner profiles generated" },
+    { "id": "M6-01", "matrix": 6, "tier": "ci", "area": "19 $DL Capability Groups & Schema Sync", "runner": "ci-schemas-and-contracts", "expectedEvidence": "datalab-19-groups args/gallery/media_stage sync" },
+    { "id": "M6-02", "matrix": 6, "tier": "live-connected", "area": "Live Multi-Source DataLab Read Queries", "runner": "live-whale-safety-guard", "expectedEvidence": "live DataLab read tools verified when connected" },
+    { "id": "M6-03", "matrix": 6, "tier": "ci", "area": "Fact Tier A/B/C & KOGL1 License Gates", "runner": "ci-schemas-and-contracts", "expectedEvidence": "fact-ledger schema + cognitive-legal-media rules" },
+    { "id": "M6-04", "matrix": 6, "tier": "ci", "area": "KFTC 5 Phrases & YMYL 3 Statutory Domains", "runner": "ci-schemas-and-contracts", "expectedEvidence": "draft-meta KFTC + legal-lexicon rules" },
+    { "id": "M7-01", "matrix": 7, "tier": "ci", "area": "Core Builder CLI Scripts (probe/state/scaffold/dod)", "runner": "ci-state-machine", "expectedEvidence": "state-machine --home + scaffold + probe-env" },
+    { "id": "M7-02", "matrix": 7, "tier": "ci", "area": "policy-hook-entry Fail-Closed & MCP Seam", "runner": "ci-template-fail-closed", "expectedEvidence": "exit 2 + deny JSON across missing/syntax/throw/non-int" },
+    { "id": "M7-03", "matrix": 7, "tier": "ci", "area": "governance-guard Priority & Stop Counter", "runner": "ci-template-fail-closed", "expectedEvidence": "PERMANENT_DENIAL/TAMPER/EGRESS fail-closed" },
+    { "id": "M7-04", "matrix": 7, "tier": "ci", "area": "10 JSON Schemas Draft 2020-12 & Pos/Neg Checks", "runner": "ci-schemas-and-contracts", "expectedEvidence": "10 schemas strict additionalProperties & constraints" },
+    { "id": "M7-05", "matrix": 7, "tier": "ci", "area": "25 Korean Error Codes & Platform Path Probes", "runner": "ci-probe-env", "expectedEvidence": "probe-env workspace/browser/cloud-avoid diagnostics" },
+    { "id": "M8-01", "matrix": 8, "tier": "ci", "area": "10 Behavioral Persona Evals Registry & Rubrics", "runner": "ci-evals-contract", "expectedEvidence": "10/10 prompt.md + graders PASS definitions" },
+    { "id": "M8-02", "matrix": 8, "tier": "ci", "area": "Marketing Site Strict CSP & Static Assets", "runner": "ci-site-static-csp", "expectedEvidence": "_site assembled w/ Strict CSP + 0 inline code + assets" },
+    { "id": "M8-03", "matrix": 8, "tier": "local-full", "area": "Local HTTP _site Serve & Link Integrity", "runner": "local-site-http", "expectedEvidence": "127.0.0.1 HTTP 200 across all _site assets" }
+  ]
+}
