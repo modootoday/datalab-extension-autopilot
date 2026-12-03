@@ -1,6 +1,6 @@
 # SEO · AEO · GEO 메타데이터 및 GitHub OG 링크 최적화 가이드
 
-이 문서는 [`modootoday/datalab-extension-autopilot`](https://github.com/modootoday/datalab-extension-autopilot) 저장소가 **검색엔진(SEO: Google/Naver)**, **답변엔진(AEO: AI Overviews/Featured Snippets)**, **생성형 AI 검색(GEO: ChatGPT/Claude/Perplexity/Gemini)**, 그리고 **SNS 링크 카드(Threads/X/카카오톡/Slack/Discord)**에서 일관되고 정확하게 노출·인용되도록 구성한 메타데이터 정본입니다.
+이 문서는 [`modootoday/datalab-extension-autopilot`](https://github.com/modootoday/datalab-extension-autopilot) 저장소가 <strong>검색엔진(SEO: Google/Naver)</strong>, <strong>답변엔진(AEO: AI Overviews/Featured Snippets)</strong>, <strong>생성형 AI 검색(GEO: ChatGPT/Claude/Perplexity/Gemini)</strong>, 그리고 <strong>SNS 링크 카드(Threads/X/카카오톡/Slack/Discord)</strong>에서 일관되고 정확하게 노출·인용되도록 구성한 메타데이터 정본입니다.
 
 ---
 
@@ -16,15 +16,12 @@
 - **AI 크롤러용 요약 인덱스**: 저장소 루트 [`llms.txt`](../../llms.txt) 및 `https://autopilot.datalab.tools/llms.txt`
 - **README 시맨틱 구조**: 단일 `<h1>` 키워드 제목 + 5대 AEO/GEO 아코디언 FAQ + 최종 업데이트 날짜(`2026-12-03`) + 공식 사이트·`llms.txt` 링크
 
-### 1분 수동 업로드 필요 (GitHub API 미지원 영역)
-GitHub 커스텀 Social Preview(`og:image` / `twitter:image:src`)는 GitHub 웹 설정 화면에서만 업로드할 수 있습니다.
-1. 아래 주소 열기:  
-   https://github.com/modootoday/datalab-extension-autopilot/settings
-2. **General → Social preview → Edit → Upload an image...** 클릭
-3. 이 저장소의 [`docs/social/og-github-social-preview.png`](./og-github-social-preview.png) (`1280×640`, `453 kB`, GitHub 공식 2:1 규격) 업로드
-4. 업로드 후 아래 디버거에서 캐시 갱신 확인:
-   - X Card Validator / Composer 미리보기: https://x.com/compose/post
-   - OpenGraph 미리보기 확인: https://www.opengraph.xyz/url/https%3A%2F%2Fgithub.com%2Fmodootoday%2Fdatalab-extension-autopilot
+### GitHub 커스텀 Social Preview 상태 (적용 완료)
+- 커스텀 `og:image` 업로드 완료 (`usesCustomOpenGraphImage: true`, [`docs/social/og-github-social-preview.png`](./og-github-social-preview.png), `1280×640`, 2:1 규격).
+- 공식 사이트 OG 이미지 역시 `https://autopilot.datalab.tools/og.png`로 동일하게 배포되어 있습니다.
+- 추후 디자인을 갱신할 때는 GitHub Settings (`https://github.com/modootoday/datalab-extension-autopilot/settings` → **General → Social preview**)에 새 PNG를 재업로드한 뒤 아래 도구로 캐시를 확인합니다:
+  - X Composer 미리보기: https://x.com/compose/post
+  - OpenGraph 미리보기 확인: https://www.opengraph.xyz/url/https%3A%2F%2Fautopilot.datalab.tools%2F
 
 ---
 
@@ -33,28 +30,28 @@ GitHub 커스텀 Social Preview(`og:image` / `twitter:image:src`)는 GitHub 웹 
 별도 소개 페이지나 GitHub Pages에 연결할 때 그대로 복사해 사용할 수 있는 SEO + Open Graph + Twitter Card 정본입니다.
 
 ```html
-<title>데이터랩툴즈 블로그 오토파일럿 빌더 — 네이버 블로그 무인 임시저장 로컬 자동화 (무료 MIT)</title>
+<title>데이터랩툴즈 블로그 오토파일럿 빌더 — 코딩 없이 한 줄 복사로 완성하는 네이버 블로그 무인 임시저장</title>
 <meta
   name="description"
-  content="코딩 없이 AI 앱에 한 줄만 붙여넣으면 네이버 블로그 무인 임시저장·5탭 검수 보드·초상권 모자이크·EXIF 제거 환경을 자동 구축합니다. 자동 발행 영구 차단, 100% 무료 MIT 오픈소스."
+  content="코딩 없이 AI 앱에 한 줄만 붙여넣으면 네이버 블로그 무인 임시저장·5탭 검수 보드·초상권 모자이크·EXIF 제거 환경을 자동 구축하는 데이터랩툴즈 무료(MIT) 로컬 플러그인. 자동 발행 영구 차단."
 />
-<link rel="canonical" href="https://github.com/modootoday/datalab-extension-autopilot" />
+<link rel="canonical" href="https://autopilot.datalab.tools/" />
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
 
 <!-- Open Graph (Threads, KakaoTalk, Facebook, Slack, Discord, LinkedIn) -->
 <meta property="og:type" content="website" />
 <meta property="og:locale" content="ko_KR" />
 <meta property="og:locale:alternate" content="en_US" />
-<meta property="og:site_name" content="modootoday" />
-<meta property="og:url" content="https://github.com/modootoday/datalab-extension-autopilot" />
-<meta property="og:title" content="네이버 블로그 무인 임시저장 빌더 — 한 줄 복사 설치 (무료 MIT)" />
+<meta property="og:site_name" content="데이터랩툴즈 블로그 오토파일럿" />
+<meta property="og:url" content="https://autopilot.datalab.tools/" />
+<meta property="og:title" content="데이터랩툴즈 블로그 오토파일럿 빌더 — 코딩 없이 한 줄 복사로 완성하는 네이버 블로그 무인 임시저장" />
 <meta
   property="og:description"
-  content="자동 발행 영구 차단 · 기본 PAUSED · 초상권 모자이크 · EXIF 제거. Claude Code, Codex CLI, Gemini CLI, Antigravity에서 한 줄로 세팅하는 로컬 블로그 자동화 플러그인."
+  content="자동 발행 영구 차단 · 기본 PAUSED · 초상권 모자이크 · EXIF 제거. Claude Desktop(Code 탭), ChatGPT Desktop(Codex 탭), Claude Code, Codex CLI, Gemini CLI, Antigravity 지원 무료(MIT) 플러그인."
 />
 <meta
   property="og:image"
-  content="https://raw.githubusercontent.com/modootoday/datalab-extension-autopilot/main/docs/social/og-github-social-preview.png"
+  content="https://autopilot.datalab.tools/og.png"
 />
 <meta property="og:image:width" content="1280" />
 <meta property="og:image:height" content="640" />
@@ -65,14 +62,14 @@ GitHub 커스텀 Social Preview(`og:image` / `twitter:image:src`)는 GitHub 웹 
 
 <!-- X (Twitter) Card -->
 <meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" content="네이버 블로그 무인 임시저장 빌더 — 코딩 0줄·자동 발행 영구 차단" />
+<meta name="twitter:title" content="데이터랩툴즈 블로그 오토파일럿 빌더 — 코딩 0줄·자동 발행 영구 차단" />
 <meta
   name="twitter:description"
   content="AI 앱에 한 줄만 붙여넣으면 5탭 검수 보드·얼굴 모자이크·EXIF 제거까지 자동 세팅. 100% 무료 MIT 오픈소스."
 />
 <meta
   name="twitter:image"
-  content="https://raw.githubusercontent.com/modootoday/datalab-extension-autopilot/main/docs/social/og-github-social-preview.png"
+  content="https://autopilot.datalab.tools/og.png"
 />
 <meta
   name="twitter:image:alt"
