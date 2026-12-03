@@ -41,6 +41,7 @@
       "ci.yml",
       "governance-audit.yml",
       "pages.yml",
+      "pr-automerge.yml",
       "release.yml"
     ],
     "coreScripts": [

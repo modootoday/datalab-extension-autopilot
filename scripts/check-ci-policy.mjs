@@ -30,6 +30,25 @@ function validateRuleset(rootDir, policy, errors) {
   if (!contexts.includes(policy.requiredStatusCheckName)) {
     errors.push(`Ruleset must require status check "${policy.requiredStatusCheckName}".`);
   }
+  if (policy.prPolicy?.requirePullRequestRule) {
+    const prRule = rules.find((r) => r.type === "pull_request");
+    if (!prRule) {
+      errors.push("Ruleset missing required pull_request rule to block direct pushes.");
+    } else {
+      if (!prRule.parameters?.dismiss_stale_reviews_on_push) {
+        errors.push("Ruleset pull_request rule must set dismiss_stale_reviews_on_push=true.");
+      }
+      if (!prRule.parameters?.required_review_thread_resolution) {
+        errors.push("Ruleset pull_request rule must set required_review_thread_resolution=true.");
+      }
+      if (
+        policy.prPolicy.requiredApprovingReviewCount !== undefined &&
+        prRule.parameters?.required_approving_review_count !== policy.prPolicy.requiredApprovingReviewCount
+      ) {
+        errors.push(`Ruleset pull_request rule must set required_approving_review_count=${policy.prPolicy.requiredApprovingReviewCount}.`);
+      }
+    }
+  }
 }
 
 function validateWorkflowFile(wfPath, relName, policy, errors) {
@@ -129,6 +148,31 @@ function validatePolicyContracts(rootDir, policy, wfMap, errors) {
   const auditText = wfMap.get(auditName);
   if (!auditText || !auditText.includes(`./${policy.reusableWorkflow}`)) {
     errors.push(`${auditName ?? "governance-audit.yml"}: must call ./${policy.reusableWorkflow}.`);
+  } else {
+    if (!/^\s*schedule:\s*$/m.test(auditText)) errors.push(`${auditName}: missing schedule trigger.`);
+    if (policy.dailyAuditCron && !auditText.includes(policy.dailyAuditCron)) {
+      errors.push(`${auditName}: missing daily cron "${policy.dailyAuditCron}".`);
+    }
+    if (!/^\s{2}alert-on-failure:/m.test(auditText)) {
+      errors.push(`${auditName}: missing alert-on-failure notification job.`);
+    }
+  }
+  const prMergeName = policy.callerWorkflows?.prAutomerge?.split("/").pop();
+  const prMergeText = wfMap.get(prMergeName);
+  if (!prMergeText) {
+    errors.push(`Missing PR auto-merge workflow "${policy.callerWorkflows?.prAutomerge}".`);
+  } else {
+    if (policy.prPolicy?.sameRepoOnly && !prMergeText.includes("github.event.pull_request.head.repo.full_name == github.repository")) {
+      errors.push(`${prMergeName}: missing same-repo non-fork guard (head.repo.full_name == github.repository).`);
+    }
+    if (!prMergeText.includes("author_association")) errors.push(`${prMergeName}: missing author_association guard.`);
+    if (prMergeText.includes("actions/checkout")) errors.push(`${prMergeName}: must not run actions/checkout.`);
+    if (!prMergeText.includes("github.event.pull_request.draft")) errors.push(`${prMergeName}: missing draft check.`);
+    const hold = policy.prPolicy?.holdLabel ?? "hold";
+    if (!prMergeText.includes(`'${hold}'`) || !prMergeText.includes("--disable-auto")) {
+      errors.push(`${prMergeName}: must disarm (--disable-auto) when '${hold}' label is present.`);
+    }
+    if (!prMergeText.includes("--auto --squash")) errors.push(`${prMergeName}: must arm gh pr merge --auto --squash.`);
   }
   const pkg = readJson(join(rootDir, "package.json"));
   if (!pkg.scripts?.["check:ci-policy"]) errors.push("package.json missing check:ci-policy script.");
