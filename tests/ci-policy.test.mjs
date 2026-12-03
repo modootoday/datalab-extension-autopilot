@@ -114,7 +114,7 @@ test("checkCiPolicy rejects ruleset missing pull_request rule", (t) => {
 test("checkCiPolicy rejects pr-automerge.yml missing same-repo non-fork guard", (t) => {
   const dir = makeSandboxRepo(t);
   const wfPath = join(dir, ".github/workflows/pr-automerge.yml");
-  const patched = readFileSync(wfPath, "utf8").replace(
+  const patched = readFileSync(wfPath, "utf8").replaceAll(
     "github.event.pull_request.head.repo.full_name == github.repository",
     "true",
   );
