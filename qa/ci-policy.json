@@ -8,11 +8,22 @@
     "macos-latest"
   ],
   "nodeVersion": "22",
+  "dailyAuditCron": "0 2 * * *",
   "reusableWorkflow": ".github/workflows/ci-policy-reusable.yml",
   "rulesetBlueprint": ".github/rulesets/main-ci-policy.json",
   "callerWorkflows": {
     "ci": ".github/workflows/ci.yml",
-    "governanceAudit": ".github/workflows/governance-audit.yml"
+    "governanceAudit": ".github/workflows/governance-audit.yml",
+    "prAutomerge": ".github/workflows/pr-automerge.yml"
+  },
+  "prPolicy": {
+    "requirePullRequestRule": true,
+    "requiredApprovingReviewCount": 0,
+    "requireReviewThreadResolution": true,
+    "dismissStaleReviewsOnPush": true,
+    "holdLabel": "hold",
+    "sameRepoOnly": true,
+    "mergeMethod": "squash"
   },
   "supplyChainPolicy": {
     "requireCommitShaPinning": true,

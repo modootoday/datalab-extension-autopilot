@@ -2,7 +2,7 @@ name: Governance Audit
 
 on:
   schedule:
-    - cron: "0 1 * * 1"
+    - cron: "0 2 * * *"
   workflow_dispatch:
 
 permissions:
@@ -21,3 +21,26 @@ jobs:
       strict: true
       run_template_runtime: false
       upload_receipt: true
+
+  alert-on-failure:
+    name: Alert on Daily Audit Failure
+    needs: [audit]
+    if: failure()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Open or comment on daily governance failure issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          TITLE="[CI Policy] Daily Governance Audit Failed"
+          EXISTING=$(gh issue list --state open --search "$TITLE in:title" --json number,title --jq '.[] | select(.title == "[CI Policy] Daily Governance Audit Failed") | .number' | head -n 1)
+          if [ -n "$EXISTING" ]; then
+            gh issue comment "$EXISTING" --body "Daily unattended Governance Audit failed again: ${RUN_URL}"
+          else
+            gh issue create --title "$TITLE" --body "Daily unattended Governance Audit failed: ${RUN_URL}"
+          fi

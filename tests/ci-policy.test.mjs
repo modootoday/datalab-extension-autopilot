@@ -100,6 +100,40 @@ test("checkCiPolicy rejects unapproved third-party action prefix", (t) => {
   assert.ok(res.errors.some((e) => e.includes("unapproved external action")));
 });
 
+test("checkCiPolicy rejects ruleset missing pull_request rule", (t) => {
+  const dir = makeSandboxRepo(t);
+  const rsPath = join(dir, ".github/rulesets/main-ci-policy.json");
+  const rs = JSON.parse(readFileSync(rsPath, "utf8"));
+  rs.rules = rs.rules.filter((r) => r.type !== "pull_request");
+  writeFileSync(rsPath, `${JSON.stringify(rs, null, 2)}\n`, "utf8");
+  const res = checkCiPolicy(dir);
+  assert.equal(res.ok, false);
+  assert.ok(res.errors.some((e) => e.includes("pull_request rule")));
+});
+
+test("checkCiPolicy rejects pr-automerge.yml missing same-repo non-fork guard", (t) => {
+  const dir = makeSandboxRepo(t);
+  const wfPath = join(dir, ".github/workflows/pr-automerge.yml");
+  const patched = readFileSync(wfPath, "utf8").replace(
+    "github.event.pull_request.head.repo.full_name == github.repository",
+    "true",
+  );
+  writeFileSync(wfPath, patched, "utf8");
+  const res = checkCiPolicy(dir);
+  assert.equal(res.ok, false);
+  assert.ok(res.errors.some((e) => e.includes("same-repo non-fork guard")));
+});
+
+test("checkCiPolicy rejects pr-automerge.yml missing --disable-auto disarm on hold", (t) => {
+  const dir = makeSandboxRepo(t);
+  const wfPath = join(dir, ".github/workflows/pr-automerge.yml");
+  const patched = readFileSync(wfPath, "utf8").replace("--disable-auto", "--noop");
+  writeFileSync(wfPath, patched, "utf8");
+  const res = checkCiPolicy(dir);
+  assert.equal(res.ok, false);
+  assert.ok(res.errors.some((e) => e.includes("--disable-auto")));
+});
+
 test("qa-converge --github-summary writes Markdown receipt cleanly", (t) => {
   const dir = makeSandboxRepo(t);
   const summaryPath = join(dir, "step-summary.md");

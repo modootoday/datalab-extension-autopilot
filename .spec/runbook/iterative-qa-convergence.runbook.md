@@ -3,7 +3,7 @@ id: runbook:root/iterative-qa-convergence
 title: "Iterative Full-Architecture QA & Convergence Runbook"
 status: active
 created: 2026-12-03T08:20:00Z
-updated: 2026-12-03T08:40:00Z
+updated: 2026-12-03T08:50:00Z
 rel:
   governs:
     - qa/verification-catalog.json
@@ -11,9 +11,10 @@ rel:
     - .github/rulesets/main-ci-policy.json
     - .github/workflows/ci-policy-reusable.yml
     - .github/workflows/ci.yml
+    - .github/workflows/governance-audit.yml
+    - .github/workflows/pr-automerge.yml
     - scripts/qa-converge.mjs
     - scripts/check-ci-policy.mjs
-    - .github/workflows/governance-audit.yml
 ---
 
 # Iterative Full-Architecture QA & Convergence Runbook
@@ -46,18 +47,19 @@ npm run qa:converge -- --profile=local-full
 2. Run `Pass 1` (`npm run qa:converge -- --profile=live-connected --allow-live-whale` plus full Phase 1–6 & 10-eval grading).
 3. Remediate every discovered defect Specfold-first, obtain independent read-only verifier approval (`VERDICT: PASS (P0: 0 | P1: 0)`), and re-run `Pass N+1` until `unverifiedCount === 0`, `openDefects === 0`, and `newChangesInLastPass === 0`.
 
-### 4. GitHub Actions CI Policy & Branch Ruleset Adoption
-1. Validate policy SSOT, SHA pinning, least-privilege permissions, and caller wiring locally:
+### 4. Unattended PR-Managed CI Policy & Branch Ruleset Adoption
+1. Validate policy SSOT, SHA pinning, least-privilege permissions, PR auto-merge guards, and caller wiring locally:
    ```bash
    npm run check:ci-policy
    ```
-2. Apply (create or update) the repository ruleset on `main` using GitHub CLI from `.github/rulesets/main-ci-policy.json`:
+2. Configure repository auto-merge, least-privilege workflow token defaults, and `main-ci-policy` ruleset (idempotent):
    ```bash
+   gh api --method PATCH repos/modootoday/datalab-extension-autopilot -F allow_auto_merge=true -F delete_branch_on_merge=true -F allow_update_branch=true
+   gh api --method PUT repos/modootoday/datalab-extension-autopilot/actions/permissions/workflow -f default_workflow_permissions=read -F can_approve_pull_request_reviews=false
    gh api --method POST repos/modootoday/datalab-extension-autopilot/rulesets --input .github/rulesets/main-ci-policy.json
-   # If "main-ci-policy" already exists, query its ID and update with PUT:
-   # gh api --method PUT repos/modootoday/datalab-extension-autopilot/rulesets/<RULESET_ID> --input .github/rulesets/main-ci-policy.json
+   # To update existing ruleset: gh api --method PUT repos/modootoday/datalab-extension-autopilot/rulesets/<RULESET_ID> --input .github/rulesets/main-ci-policy.json
    ```
-3. Verify the `ci-policy-gate` required check succeeds across `ubuntu-latest`, `windows-latest`, and `macos-latest` and produces downloadable `qa-receipt-*` artifacts.
+3. Unattended PR workflow: branch via `arks switch -c <branch>`, push via `arks push -u origin <branch>`, and open PR via `arks pr create --base main`. `pr-automerge.yml` arms native squash auto-merge unless the `hold` label is attached; once `ci-policy-gate` passes across all 3 OSes (`qa-receipt-*` uploaded), GitHub merges and deletes the branch automatically.
 
 ## Rollback
 

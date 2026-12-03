@@ -18,7 +18,7 @@ This repository is governed by 7 Specfold SOTs, 1 ADR, and 2 Runbooks under `.sp
 - **Persona & Journey** (`sot:root/persona-journey-governance`): 5 consumer persona cohorts (`P1`–`P5`), 5-stage Day-0→Day-365 user journey, jargon-free public landing & `suggestedPrompts`, upfront 3,300 KRW pass transparency, and jailbreak/bypass immunity.
 - **Convention** (`sot:root/convention-governance`): 4-tier namespace isolation, pure Node 22 ESM (`.mjs`) + JSDoc + `node --test`, LF/UTF-8 NFC, Conventional Commits, lockstep bumps via `npm run release:bump -- <X.Y.Z>`.
 - **Distribution** (`sot:root/builder-distribution`): 6 multi-host manifests + `evals/` + `blog-autopilot-builder` skill contract.
-- **Verification & Convergence** (`sot:root/verification-convergence-governance`, `runbook:root/iterative-qa-convergence`): SSOT 8-matrix `qa/verification-catalog.json` + portable CI policy `qa/ci-policy.json` (0-drift parity, honest `ci`/`local-full`/`live-connected` tiers, `os.tmpdir()` cleanup, `[QA 테스트]` Whale write guard, SHA-pinned reusable Actions + `ci-policy-gate`).
+- **Verification & Convergence** (`sot:root/verification-convergence-governance`, `runbook:root/iterative-qa-convergence`): SSOT 8-matrix `qa/verification-catalog.json` + portable PR-managed CI policy `qa/ci-policy.json` (0-drift parity, honest `ci`/`local-full`/`live-connected` tiers, `os.tmpdir()` cleanup, `[QA 테스트]` Whale write guard, SHA-pinned reusable Actions, `ci-policy-gate`, `pr-automerge.yml`).
 
 ## 2. 4-Tier Namespace Invariants (Never Violate)
 
