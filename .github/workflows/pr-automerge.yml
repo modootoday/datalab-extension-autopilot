@@ -3,18 +3,21 @@ name: PR Auto-Merge
 on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review, converted_to_draft, labeled, unlabeled, closed]
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
 
 permissions:
   contents: read
 
 concurrency:
-  group: pr-automerge-${{ github.event.pull_request.number }}
+  group: pr-automerge-${{ github.event.pull_request.number || github.event.workflow_run.head_branch }}
   cancel-in-progress: true
 
 jobs:
   arm-automerge:
     name: Arm Unattended Auto-Merge
-    if: github.event.action != 'closed' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.repo.id == github.event.pull_request.base.repo.id
+    if: github.event_name == 'pull_request' && github.event.action != 'closed' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.repo.id == github.event.pull_request.base.repo.id
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -54,17 +57,39 @@ jobs:
 
   cleanup-merged-branch:
     name: Delete Merged Head Branch
-    if: github.event.action == 'closed' && github.event.pull_request.merged == true && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.repo.id == github.event.pull_request.base.repo.id && github.event.pull_request.head.ref != github.event.repository.default_branch
+    if: (github.event_name == 'pull_request' && github.event.action == 'closed' && github.event.pull_request.merged == true && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.repo.id == github.event.pull_request.base.repo.id && github.event.pull_request.head.ref != github.event.repository.default_branch) || (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.head_repository.full_name == github.repository && github.event.workflow_run.head_branch != github.event.repository.default_branch)
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      pull-requests: read
     steps:
       - name: Delete merged remote head branch if still present
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          EVENT_NAME: ${{ github.event_name }}
+          HEAD_REF: ${{ github.event.pull_request.head.ref || github.event.workflow_run.head_branch }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.event.workflow_run.head_sha }}
         run: |
+          if [ "$EVENT_NAME" = "workflow_run" ]; then
+            MERGED_MATCH=0
+            for i in 1 2 3 4 5 6 7 8; do
+              MERGED_MATCH=$(gh pr list --state merged --head "$HEAD_REF" --json number,headRefOid,isCrossRepository | jq --arg sha "$HEAD_SHA" 'map(select(.isCrossRepository == false and .headRefOid == $sha)) | length')
+              if [ "$MERGED_MATCH" -gt 0 ]; then
+                break
+              fi
+              sleep 4
+            done
+            if [ "$MERGED_MATCH" -eq 0 ]; then
+              echo "PR for ${HEAD_REF} (${HEAD_SHA}) not yet merged; skipping cleanup"
+              exit 0
+            fi
+          fi
+          OPEN_COUNT=$(gh pr list --state open --head "$HEAD_REF" --json number --jq 'length')
+          if [ "$OPEN_COUNT" != "0" ]; then
+            echo "Branch ${HEAD_REF} still has ${OPEN_COUNT} open PR(s); skipping cleanup"
+            exit 0
+          fi
           if gh api "repos/${GH_REPO}/git/ref/heads/${HEAD_REF}" >/dev/null 2>&1; then
             gh api --method DELETE "repos/${GH_REPO}/git/refs/heads/${HEAD_REF}"
             echo "Deleted merged branch ${HEAD_REF}"
