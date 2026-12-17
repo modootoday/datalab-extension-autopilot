@@ -21,7 +21,7 @@ Examples of unacceptable behavior:
 
 ## Enforcement
 
-Instances of abusive, harassing, or otherwise unacceptable behavior may be reported privately to the repository maintainer at `help@myso.kr` or via GitHub Private Vulnerability Reporting. Maintainers will review and respond promptly and fairly.
+Instances of abusive, harassing, or otherwise unacceptable behavior may be reported privately to the repository maintainer at `support@modoo.today` or via GitHub Private Vulnerability Reporting. Maintainers will review and respond promptly and fairly.
 
 ## Attribution
 
